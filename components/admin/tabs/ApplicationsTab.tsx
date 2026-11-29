@@ -679,7 +679,7 @@ export default function ApplicationsTab({
                     ? app.submittedAt.toDate().toLocaleDateString("en-IN", { month: "short", day: "numeric" })
                     : app.submittedAt
                     ? new Date(app.submittedAt).toLocaleDateString("en-IN", { month: "short", day: "numeric" })
-                    : "—";
+                    : "-";
 
                   const rawInterests = (Array.isArray(app.interests) && app.interests.length > 0)
                     ? app.interests

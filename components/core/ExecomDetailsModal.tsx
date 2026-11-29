@@ -230,7 +230,7 @@ export default function ExecomDetailsModal({
                                                     {key.replace(/_/g, " ")}
                                                 </span>
                                                 <div className="text-[#2c2e2a] text-xs leading-relaxed whitespace-pre-wrap">
-                                                    {Array.isArray(value) ? value.join(", ") : String(value || "—")}
+                                                    {Array.isArray(value) ? value.join(", ") : String(value || "-")}
                                                 </div>
                                             </div>
                                         ))}

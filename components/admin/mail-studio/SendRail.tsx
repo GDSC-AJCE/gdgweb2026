@@ -62,7 +62,7 @@ function ReadinessRow({ item }: { item: ReadinessItem }) {
         <span className="min-w-0 flex-1">
           <span className="block text-body-semibold text-text-primary">
             {item.label}
-            <span className="sr-only">{item.ok ? " — ready" : " — needs attention"}</span>
+            <span className="sr-only">{item.ok ? " - ready" : " - needs attention"}</span>
           </span>
           <span className="block truncate text-caption-1-regular text-text-secondary">{item.detail}</span>
         </span>

@@ -67,7 +67,7 @@ export default function MailStudio() {
     if (!active) return;
     const patch: { subject?: string; whatsappLink?: string } = {};
     if (eventWhatsapp && !active.whatsappLink) patch.whatsappLink = eventWhatsapp;
-    if (eventTitle && !active.subject) patch.subject = `Update regarding ${eventTitle} — GDG on Campus AJCE`;
+    if (eventTitle && !active.subject) patch.subject = `Update regarding ${eventTitle} - GDG on Campus AJCE`;
     if (Object.keys(patch).length) setDetails(patch);
   }, [active, eventTitle, eventWhatsapp, setDetails]);
 
@@ -197,7 +197,7 @@ export default function MailStudio() {
     : delivery.gatewayStatus.tested
       ? delivery.gatewayStatus.online
         ? "Online · tested"
-        : "Offline — check settings"
+        : "Offline - check settings"
       : `From ${delivery.settings.senderEmail}`;
 
   const readiness: ReadinessItem[] = useMemo(
@@ -206,7 +206,7 @@ export default function MailStudio() {
         id: "template",
         label: "Template",
         ok: Boolean(active?.content.trim()),
-        detail: !active ? "Pick a template" : editorDirty ? "Unsaved design changes — saved before sending" : active.name,
+        detail: !active ? "Pick a template" : editorDirty ? "Unsaved design changes - saved before sending" : active.name,
         icon: RiFileTextLine,
         tone: "bg-status-yellow-background text-status-yellow-text",
         onFix: () => scrollToId("mail-templates-heading"),

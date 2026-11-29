@@ -651,7 +651,7 @@ export default function UploadPreviousExecomModal({
                           </td>
                           <td className="px-4 py-2.5 font-mono text-[10px] text-[#80827f]">{cand.dept}</td>
                           <td className="px-4 py-2.5 text-[11px] text-[#80827f] truncate max-w-[180px]">
-                            {cand.email || "—"}
+                            {cand.email || "-"}
                           </td>
                           <td className="px-4 py-2.5 text-right">
                             <button

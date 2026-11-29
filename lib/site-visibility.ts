@@ -76,7 +76,6 @@ export const SITE_PAGES_SCHEMA: SitePageSchema[] = [
       { id: "pillars", label: "Core Pillars", description: "Three core pillars of GDG on Campus AJCE." },
       { id: "execom", label: "Executive Committee & Leads", description: "Year selector and team member showcase grid." },
       { id: "faq", label: "Frequently Asked Questions", description: "Expandable FAQ accordion." },
-      { id: "contactBox", label: "Chapter Info & Contact Box", description: "Bottom chapter details and quick contact links." },
     ],
   },
   {

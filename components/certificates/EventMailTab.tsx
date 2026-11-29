@@ -102,7 +102,7 @@ Best regards,
 Amal Jyothi College of Engineering`.trim();
 
     // Message Editor state
-    const [subject, setSubject] = useState(`Important Update regarding ${eventTitle} — GDG on Campus AJCE`);
+    const [subject, setSubject] = useState(`Important Update regarding ${eventTitle} - GDG on Campus AJCE`);
     const [markdownBody, setMarkdownBody] = useState(generateDefaultBody(effectiveWhatsapp));
 
     // Update default body if effectiveWhatsapp loads asynchronously
@@ -176,7 +176,7 @@ Amal Jyothi College of Engineering`.trim();
     // Quick Template Switcher
     const applyTemplate = (type: "confirmation" | "reminder" | "certificate" | "custom") => {
         if (type === "confirmation") {
-            setSubject(`Registration Confirmed: ${eventTitle} — GDG AJCE`);
+            setSubject(`Registration Confirmed: ${eventTitle} - GDG AJCE`);
             setMarkdownBody(
 `Hello {{name}},
 

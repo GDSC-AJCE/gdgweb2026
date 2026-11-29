@@ -1098,7 +1098,7 @@ Amal Jyothi College of Engineering
                                                 return (
                                                     <option key={p.id} value={p.id}>
                                                         {issued ? "✓ [ISSUED] " : "○ "}
-                                                        {p.name} — {p.email} {p.department ? `(${p.department})` : ""}
+                                                        {p.name} - {p.email} {p.department ? `(${p.department})` : ""}
                                                     </option>
                                                 );
                                             })

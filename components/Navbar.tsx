@@ -286,91 +286,69 @@ export default function Navbar() {
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
         <SheetContent
           side="right"
-          className="w-[88%] sm:max-w-sm bg-white border-l border-slate-200 p-0 flex flex-col h-full select-none overflow-hidden"
+          className="w-[88%] sm:max-w-sm bg-[#f8fafc] border-l border-slate-200 p-0 flex flex-col h-full select-none overflow-hidden"
         >
-          {/* Top 4-color Google Accent Strip */}
-          <div className="h-1 w-full grid grid-cols-4 shrink-0">
-            <div className="bg-[#2563EB]" />
-            <div className="bg-[#EF4444]" />
-            <div className="bg-[#F59E0B]" />
-            <div className="bg-[#10B981]" />
-          </div>
-
-          <SheetHeader className="px-6 py-4 border-b border-slate-100 text-left shrink-0">
+          <SheetHeader className="px-7 py-6 border-b border-slate-200/80 bg-white text-left shrink-0">
             <div className="flex items-center gap-2.5">
-              <GDGLogoMark width={40} height={24} />
+              <GDGLogoMark width={38} height={22} />
               <div>
-                <SheetTitle className="text-[16px] font-bold text-[#0f172a] leading-none">
+                <SheetTitle className="text-[15px] font-bold text-[#0f172a] leading-none">
                   GDG AJCE
                 </SheetTitle>
-                <p className="text-[11px] text-slate-500 mt-0.5">
-                  On Campus Navigation
+                <p className="text-[11px] font-mono uppercase tracking-wider text-slate-400 mt-1">
+                  Index
                 </p>
               </div>
             </div>
           </SheetHeader>
 
-          <div className="flex-1 overflow-y-auto px-5 py-5 space-y-6">
+          <div className="flex-1 overflow-y-auto px-7 py-6 space-y-7">
             {DRAWER_SECTIONS.map((section, sectionIdx) => (
               <motion.div
                 key={section.title}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, delay: 0.05 + sectionIdx * 0.06, ease: [0.16, 1, 0.3, 1] }}
-                className="space-y-1.5"
+                transition={{ duration: 0.24, delay: 0.04 + sectionIdx * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                className="space-y-2.5"
               >
-                <p className="px-3 text-[11px] font-mono uppercase tracking-wider text-slate-400 font-semibold">
-                  {section.title}
+                <p className="text-[10px] font-mono uppercase tracking-[0.16em] text-slate-400 font-semibold">
+                  0{sectionIdx + 1} / {section.title}
                 </p>
-                <div className="space-y-1">
+                <div className="divide-y divide-slate-200/70 border-t border-slate-200/70">
                   {section.items.map((item, itemIdx) => {
-                    const Icon = item.icon;
                     const active = isRouteActive(item.href, (item as any).exact);
                     return (
                       <motion.div
                         key={item.href}
-                        initial={{ opacity: 0, x: 14 }}
+                        initial={{ opacity: 0, x: 10 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{
-                          duration: 0.24,
-                          delay: 0.08 + sectionIdx * 0.06 + itemIdx * 0.035,
+                          duration: 0.22,
+                          delay: 0.06 + sectionIdx * 0.05 + itemIdx * 0.03,
                           ease: [0.16, 1, 0.3, 1],
                         }}
-                        whileHover={{ x: 3 }}
-                        whileTap={{ scale: 0.985 }}
+                        whileHover={{ x: 4 }}
+                        whileTap={{ scale: 0.99 }}
                       >
                         <Link
                           href={item.href}
                           onClick={() => setDrawerOpen(false)}
-                          className={`group px-3 py-2.5 rounded-2xl text-[14px] transition-colors flex items-center justify-between border ${
+                          className={`group py-3 flex items-center justify-between text-[19px] tracking-[-0.02em] transition-colors ${
                             active
-                              ? "bg-[#2563EB]/10 text-[#2563EB] border-[#2563EB]/20 font-semibold shadow-2xs"
-                              : "bg-transparent text-slate-700 hover:bg-slate-50 border-transparent hover:border-slate-200/70 font-medium"
+                              ? "text-[#2563EB] font-bold"
+                              : "text-[#0f172a] hover:text-[#2563EB] font-medium"
                           }`}
                         >
-                          <span className="flex items-center gap-3 min-w-0">
-                            <span
-                              className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                                active
-                                  ? "bg-[#2563EB] text-white shadow-xs"
-                                  : "bg-slate-100 text-slate-500 group-hover:bg-white group-hover:text-[#0f172a] group-hover:shadow-2xs"
-                              }`}
-                            >
-                              <Icon className="w-4 h-4" />
-                            </span>
-                            <span className="truncate">{item.label}</span>
-                          </span>
+                          <span className="truncate">{item.label}</span>
                           <span className="flex items-center gap-2 shrink-0">
                             {(item as any).badge && (
                               <Badge className="bg-[#10B981] hover:bg-[#10B981] text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0 border-0">
                                 {(item as any).badge}
                               </Badge>
                             )}
-                            <ChevronRight
-                              className={`w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 ${
-                                active ? "text-[#2563EB]" : "text-slate-300 group-hover:text-slate-500"
-                              }`}
-                            />
+                            {active && (
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]" />
+                            )}
                           </span>
                         </Link>
                       </motion.div>
@@ -383,69 +361,52 @@ export default function Navbar() {
             {/* Account Section when signed in */}
             {user && (
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.28, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                className="space-y-1.5"
+                transition={{ duration: 0.25, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                className="space-y-2.5"
               >
-                <p className="px-3 text-[11px] font-mono uppercase tracking-wider text-slate-400 font-semibold">
-                  Account
+                <p className="text-[10px] font-mono uppercase tracking-[0.16em] text-slate-400 font-semibold">
+                  0{DRAWER_SECTIONS.length + 1} / Account
                 </p>
-                <div className="space-y-1">
-                  <motion.div whileHover={{ x: 3 }} whileTap={{ scale: 0.985 }}>
+                <div className="divide-y divide-slate-200/70 border-t border-slate-200/70">
+                  <motion.div whileHover={{ x: 4 }} whileTap={{ scale: 0.99 }}>
                     <Link
                       href="/profile"
                       onClick={() => setDrawerOpen(false)}
-                      className={`group px-3 py-2.5 rounded-2xl text-[14px] transition-colors flex items-center justify-between border ${
+                      className={`py-3 flex items-center justify-between text-[17px] tracking-[-0.015em] transition-colors ${
                         isRouteActive("/profile", true)
-                          ? "bg-[#2563EB]/10 text-[#2563EB] border-[#2563EB]/20 font-semibold shadow-2xs"
-                          : "text-slate-700 hover:bg-slate-50 border-transparent hover:border-slate-200/70 font-medium"
+                          ? "text-[#2563EB] font-bold"
+                          : "text-[#0f172a] hover:text-[#2563EB] font-medium"
                       }`}
                     >
-                      <span className="flex items-center gap-3">
-                        <span className="w-8 h-8 rounded-xl bg-[#2563EB]/10 text-[#2563EB] flex items-center justify-center shrink-0">
-                          <User className="w-4 h-4" />
-                        </span>
-                        <span>Profile &amp; Tracks</span>
-                      </span>
-                      <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-slate-500 transition-transform duration-200 group-hover:translate-x-0.5" />
+                      <span>Profile &amp; Tracks</span>
                     </Link>
                   </motion.div>
 
-                  <motion.div whileHover={{ x: 3 }} whileTap={{ scale: 0.985 }}>
+                  <motion.div whileHover={{ x: 4 }} whileTap={{ scale: 0.99 }}>
                     <Link
                       href="/profile/certificates"
                       onClick={() => setDrawerOpen(false)}
-                      className={`group px-3 py-2.5 rounded-2xl text-[14px] transition-colors flex items-center justify-between border ${
+                      className={`py-3 flex items-center justify-between text-[17px] tracking-[-0.015em] transition-colors ${
                         isRouteActive("/profile/certificates")
-                          ? "bg-[#10B981]/10 text-[#059669] border-[#10B981]/20 font-semibold shadow-2xs"
-                          : "text-slate-700 hover:bg-slate-50 border-transparent hover:border-slate-200/70 font-medium"
+                          ? "text-[#10B981] font-bold"
+                          : "text-[#0f172a] hover:text-[#10B981] font-medium"
                       }`}
                     >
-                      <span className="flex items-center gap-3">
-                        <span className="w-8 h-8 rounded-xl bg-[#10B981]/10 text-[#10B981] flex items-center justify-center shrink-0">
-                          <Award className="w-4 h-4" />
-                        </span>
-                        <span>My Certificates</span>
-                      </span>
-                      <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-slate-500 transition-transform duration-200 group-hover:translate-x-0.5" />
+                      <span>My Certificates</span>
                     </Link>
                   </motion.div>
 
                   {isCoreOrAdmin && (
-                    <motion.div whileHover={{ x: 3 }} whileTap={{ scale: 0.985 }}>
+                    <motion.div whileHover={{ x: 4 }} whileTap={{ scale: 0.99 }}>
                       <Link
                         href="/admin"
                         onClick={() => setDrawerOpen(false)}
-                        className="group px-3 py-2.5 rounded-2xl text-[14px] font-semibold text-[#2563EB] bg-blue-50 hover:bg-blue-100/80 border border-blue-100 transition-colors flex items-center justify-between"
+                        className="py-3 flex items-center justify-between text-[17px] tracking-[-0.015em] font-semibold text-[#2563EB]"
                       >
-                        <span className="flex items-center gap-3">
-                          <span className="w-8 h-8 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shrink-0">
-                            <Shield className="w-4 h-4" />
-                          </span>
-                          <span>Admin Console</span>
-                        </span>
-                        <ChevronRight className="w-4 h-4 text-[#2563EB]/70 transition-transform duration-200 group-hover:translate-x-0.5" />
+                        <span>Admin Console</span>
+                        <Shield className="w-4 h-4" />
                       </Link>
                     </motion.div>
                   )}
@@ -458,8 +419,8 @@ export default function Navbar() {
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25, delay: 0.2 }}
-            className="p-5 border-t border-slate-100 bg-[#f8fafc]/70 shrink-0"
+            transition={{ duration: 0.25, delay: 0.18 }}
+            className="p-6 border-t border-slate-200/80 bg-white shrink-0"
           >
             {!user ? (
               <Button
@@ -468,19 +429,19 @@ export default function Navbar() {
                   handleLogin();
                   setDrawerOpen(false);
                 }}
-                className="w-full h-11 rounded-full bg-[#2563EB] hover:bg-[#1d4ed8] text-white font-semibold text-sm shadow-xs cursor-pointer"
+                className="w-full h-11 rounded-full bg-[#0f172a] hover:bg-[#2563EB] text-white font-semibold text-sm transition-colors cursor-pointer"
               >
                 Get Started
               </Button>
             ) : (
-              <div className="space-y-3">
-                <div className="p-3 rounded-2xl bg-white border border-slate-200 flex items-center gap-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <CreativeProfileAvatar
                     src={user.photoURL}
                     name={user.displayName || user.email}
                     size="md"
                   />
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0">
                     <p className="text-xs font-bold text-[#0f172a] truncate">
                       {user.displayName}
                     </p>
@@ -489,11 +450,12 @@ export default function Navbar() {
                 </div>
                 <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={handleLogout}
-                  className="w-full h-10 rounded-full bg-[#EF4444] hover:bg-[#DC2626] text-white font-semibold text-xs shadow-xs cursor-pointer"
+                  className="rounded-full border-slate-200 text-[#EF4444] hover:bg-red-50 hover:border-red-200 text-xs font-semibold shrink-0 cursor-pointer"
                 >
-                  <LogOut className="w-3.5 h-3.5 mr-1.5" />
-                  <span>Sign Out</span>
+                  Sign Out
                 </Button>
               </div>
             )}

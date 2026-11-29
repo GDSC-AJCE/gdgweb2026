@@ -12,7 +12,6 @@ import {
   GalleryItem,
 } from "@/lib/data/GalleryData";
 import { Button } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
 import { Input } from "@/components/ui/Input";
 import {
   Dialog,
@@ -27,15 +26,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Images,
-  Expand,
+  ArrowUpRight,
 } from "lucide-react";
-
-const CATEGORY_COLORS: Record<GalleryItem["category"], string> = {
-  Workshops: "bg-[#2563EB]/10 text-[#2563EB] border-[#2563EB]/20",
-  Hackathons: "bg-[#EF4444]/10 text-[#EF4444] border-[#EF4444]/20",
-  Keynotes: "bg-[#F59E0B]/15 text-[#B45309] border-[#F59E0B]/30",
-  Community: "bg-[#10B981]/10 text-[#059669] border-[#10B981]/20",
-};
 
 export default function GalleryPage() {
   const { isSectionEnabled } = useSiteVisibility();
@@ -69,7 +61,6 @@ export default function GalleryPage() {
             .filter((item) => Boolean(item.src));
 
           if (remoteItems.length > 0) {
-            // Merge Firestore photos with curated chapter archive (deduped by src)
             const seen = new Set(remoteItems.map((r) => r.src));
             const merged = [
               ...remoteItems,
@@ -127,20 +118,25 @@ export default function GalleryPage() {
     <PageVisibilityGuard pageId="gallery">
       <main className="min-h-screen bg-[#f8fafc] text-[#0f172a] relative overflow-hidden pb-28 select-none">
         <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
-          {/* Header & Controls */}
+          {/* Editorial Header & Filter Bar */}
           {isSectionEnabled("gallery", "header") && (
             <div className="mb-12 space-y-8">
-              <div className="text-center max-w-2xl mx-auto space-y-3">
-                <h1 className="text-4xl sm:text-6xl font-bold text-[#0f172a] tracking-[-0.04em] leading-[1.05]">
+              <div className="flex items-center justify-between border-t border-slate-200 pt-5 text-[11px] font-mono uppercase tracking-widest text-[#64748b]">
+                <span>Archive / Visuals</span>
+                <span>{String(filteredImages.length).padStart(2, "0")} Moments</span>
+              </div>
+
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                <h1 className="text-4xl sm:text-6xl md:text-[68px] font-bold text-[#0f172a] tracking-[-0.045em] leading-[0.98]">
                   Chapter Memories
                 </h1>
-                <p className="text-base sm:text-lg text-[#64748b] leading-relaxed">
-                  Highlights from our campus conferences, hands-on workshops, hackathon sprints, and Google developer community sessions.
+                <p className="text-sm sm:text-base text-[#64748b] leading-relaxed max-w-md">
+                  Campus conferences, hands-on workshops, hackathon sprints, and Google developer community sessions.
                 </p>
               </div>
 
-              {/* Filter & Search Bento Bar */}
-              <div className="bg-white border border-slate-200 rounded-[24px] p-3 sm:p-4 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+              {/* Minimal Hairline Filter Row */}
+              <div className="border-y border-slate-200 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {GALLERY_CATEGORIES.map((category) => {
                     const isActive = activeCategory === category;
@@ -156,8 +152,8 @@ export default function GalleryPage() {
                         }}
                         className={`rounded-full px-4 h-8 text-xs font-semibold cursor-pointer ${
                           isActive
-                            ? "bg-[#2563EB] hover:bg-[#1d4ed8] text-white"
-                            : "text-[#64748b] hover:text-[#0f172a] hover:bg-slate-100"
+                            ? "bg-[#0f172a] hover:bg-slate-800 text-white"
+                            : "text-[#64748b] hover:text-[#0f172a] hover:bg-slate-200/50"
                         }`}
                       >
                         {category}
@@ -166,36 +162,31 @@ export default function GalleryPage() {
                   })}
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <div className="relative flex-1 md:w-64">
-                    <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <Input
-                      value={searchQuery}
-                      onChange={(e) => {
-                        setSearchQuery(e.target.value);
-                        setSelectedIndex(null);
-                      }}
-                      placeholder="Search photos..."
-                      className="pl-9 h-9 rounded-full border-slate-200 bg-[#f8fafc] focus:bg-white text-xs"
-                    />
-                  </div>
-                  <Badge variant="outline" className="font-mono text-[11px] shrink-0 hidden sm:inline-flex">
-                    {filteredImages.length} {filteredImages.length === 1 ? "photo" : "photos"}
-                  </Badge>
+                <div className="relative w-full md:w-64">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setSelectedIndex(null);
+                    }}
+                    placeholder="Filter by caption or tag..."
+                    className="pl-9 h-9 rounded-full border-slate-200 bg-white text-xs"
+                  />
                 </div>
               </div>
             </div>
           )}
 
-          {/* Masonry Bento Grid */}
+          {/* Editorial Masonry Grid */}
           {isSectionEnabled("gallery", "masonryGrid") && (
             <>
               {filteredImages.length === 0 ? (
-                <div className="bg-white border border-slate-200 rounded-[28px] p-12 text-center max-w-md mx-auto space-y-3 shadow-2xs">
-                  <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
+                <div className="bg-white border border-slate-200 rounded-[24px] p-12 text-center max-w-md mx-auto space-y-3">
+                  <div className="w-11 h-11 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
                     <Images className="w-5 h-5" />
                   </div>
-                  <h2 className="text-lg font-bold text-[#0f172a]">No matching photos</h2>
+                  <h2 className="text-base font-bold text-[#0f172a]">No matching photos</h2>
                   <p className="text-xs text-[#64748b]">
                     Try switching categories or clearing your search filter.
                   </p>
@@ -213,38 +204,37 @@ export default function GalleryPage() {
                   </Button>
                 </div>
               ) : (
-                <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
+                <div className="columns-1 sm:columns-2 lg:columns-3 gap-7 space-y-8">
                   {filteredImages.map((image, i) => (
-                    <div
+                    <figure
                       key={image.id || `${image.src}-${i}`}
                       onClick={() => setSelectedIndex(i)}
-                      className="break-inside-avoid group rounded-[28px] overflow-hidden cursor-pointer bg-white border border-slate-200 hover:border-slate-300 shadow-2xs hover:shadow-md transition-[box-shadow,border-color,transform] duration-200 transform-gpu hover:-translate-y-0.5"
+                      className="break-inside-avoid group cursor-pointer space-y-2.5 transform-gpu"
                     >
-                      <div className="relative overflow-hidden bg-slate-100">
+                      <div className="relative overflow-hidden rounded-[20px] border border-slate-200/90 bg-slate-100">
                         <img
                           src={image.src}
                           alt={image.caption}
-                          className="w-full h-auto object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-out"
+                          className="w-full h-auto object-cover group-hover:scale-[1.02] transition-transform duration-300 ease-out"
                           loading="lazy"
                         />
-                        <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <span className="w-8 h-8 rounded-full bg-white/95 border border-slate-200 text-[#0f172a] flex items-center justify-center shadow-xs">
-                            <Expand className="w-3.5 h-3.5" />
+                        <div className="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/10 transition-colors" />
+                        <span className="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-white text-[#0f172a] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
+                          <ArrowUpRight className="w-4 h-4" />
+                        </span>
+                      </div>
+                      <figcaption className="flex items-baseline justify-between gap-3 px-0.5">
+                        <span className="text-xs sm:text-sm font-medium text-[#0f172a] line-clamp-1">
+                          <span className="font-mono text-[11px] text-[#64748b] mr-2">
+                            {String(i + 1).padStart(2, "0")}
                           </span>
-                        </div>
-                      </div>
-                      <div className="p-4 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
-                        <p className="text-xs sm:text-sm font-semibold text-[#0f172a] line-clamp-1">
                           {image.caption}
-                        </p>
-                        <Badge
-                          variant="outline"
-                          className={`text-[10px] shrink-0 ${CATEGORY_COLORS[image.category]}`}
-                        >
+                        </span>
+                        <span className="text-[10px] font-mono uppercase tracking-wider text-[#64748b] shrink-0">
                           {image.category}
-                        </Badge>
-                      </div>
-                    </div>
+                        </span>
+                      </figcaption>
+                    </figure>
                   ))}
                 </div>
               )}
@@ -258,14 +248,14 @@ export default function GalleryPage() {
               if (!open) setSelectedIndex(null);
             }}
           >
-            <DialogContent className="max-w-4xl w-[95vw] p-0 overflow-hidden bg-white border border-slate-200 rounded-[28px]">
+            <DialogContent className="max-w-4xl w-[95vw] p-0 overflow-hidden bg-white border border-slate-200 rounded-[24px]">
               {selectedImage && (
                 <div>
-                  <div className="relative bg-[#0f172a] flex items-center justify-center max-h-[70vh] overflow-hidden">
+                  <div className="relative bg-[#0f172a] flex items-center justify-center max-h-[72vh] overflow-hidden">
                     <img
                       src={selectedImage.src}
                       alt={selectedImage.caption}
-                      className="w-full max-h-[70vh] object-contain"
+                      className="w-full max-h-[72vh] object-contain"
                     />
 
                     {filteredImages.length > 1 && (
@@ -296,34 +286,25 @@ export default function GalleryPage() {
 
                   <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white">
                     <DialogHeader className="space-y-1 text-left">
-                      <div className="flex items-center gap-2">
-                        <Badge
-                          variant="outline"
-                          className={`text-[10px] ${CATEGORY_COLORS[selectedImage.category]}`}
-                        >
-                          {selectedImage.category}
-                        </Badge>
-                        {selectedIndex !== null && (
-                          <span className="text-[11px] font-mono text-[#64748b]">
-                            {selectedIndex + 1} / {filteredImages.length}
-                          </span>
-                        )}
-                      </div>
+                      <span className="text-[11px] font-mono uppercase tracking-wider text-[#64748b]">
+                        {selectedImage.category}
+                        {selectedIndex !== null ? ` • ${selectedIndex + 1} / ${filteredImages.length}` : ""}
+                      </span>
                       <DialogTitle className="text-base sm:text-lg font-bold text-[#0f172a]">
                         {selectedImage.caption}
                       </DialogTitle>
                       <DialogDescription className="text-xs text-[#64748b]">
-                        Google Developer Groups on Campus • Amal Jyothi College of Engineering
+                        GDG on Campus • Amal Jyothi College of Engineering
                       </DialogDescription>
                     </DialogHeader>
 
                     <Button
                       type="button"
                       onClick={() => handleDownload(selectedImage.src, `${selectedImage.id}.jpg`)}
-                      className="rounded-full bg-[#2563EB] hover:bg-[#1d4ed8] text-white px-5 h-10 text-xs font-semibold shrink-0 cursor-pointer"
+                      className="rounded-full bg-[#0f172a] hover:bg-[#2563EB] text-white px-5 h-10 text-xs font-semibold shrink-0 transition-colors cursor-pointer"
                     >
                       <Download className="w-4 h-4 mr-1.5" />
-                      <span>Download Photo</span>
+                      <span>Download</span>
                     </Button>
                   </div>
                 </div>
