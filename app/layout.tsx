@@ -8,6 +8,7 @@ import GoogleLabsPreloader from "@/components/GoogleLabsPreloader";
 import { AuthProvider } from "@/context/AuthContext";
 import { DialogProvider } from "@/context/DialogContext";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { SiteVisibilityProvider } from "@/context/SiteVisibilityContext";
 import { Toaster } from "@/components/ui/sonner";
 
 const urbanist = Urbanist({
@@ -86,14 +87,16 @@ export default function RootLayout({
           <GoogleLabsPreloader />
           <ThemeProvider>
             <AuthProvider>
-              <DialogProvider>
-                <Navbar />
-                <main className="flex-1">
-                  {children}
-                </main>
-                <Footer />
-                <Toaster position="bottom-right" />
-              </DialogProvider>
+              <SiteVisibilityProvider>
+                <DialogProvider>
+                  <Navbar />
+                  <main className="flex-1">
+                    {children}
+                  </main>
+                  <Footer />
+                  <Toaster position="bottom-right" />
+                </DialogProvider>
+              </SiteVisibilityProvider>
             </AuthProvider>
           </ThemeProvider>
         </SmoothScrollProvider>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { useSiteVisibility } from "@/context/SiteVisibilityContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Shield, Award, User, LogOut, ChevronRight, Sparkles } from "lucide-react";
 import GDGLogoMark from "@/components/ui/GDGLogoMark";
@@ -15,6 +16,7 @@ import { db } from "@/lib/firebase";
 export default function Navbar() {
   const pathname = usePathname();
   const { user, userData, googleSignIn, logOut, loading } = useAuth();
+  const { isPageEnabled } = useSiteVisibility();
   const [menuOpen, setMenuOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [driveOpen, setDriveOpen] = useState(false);
@@ -59,19 +61,19 @@ export default function Navbar() {
     userData?.is_admin;
 
   const NAV_LINKS = [
-    { href: "/", label: "Home" },
-    ...(driveOpen ? [{ href: "/execom", label: "Execom Apply", badge: "Hiring" }] : []),
-    { href: "/programs", label: "Events" },
-    { href: "/leaderboard", label: "Leaderboard" },
-    { href: "/about", label: "About" },
-    { href: "/gallery", label: "Gallery" },
+    ...(isPageEnabled("home") ? [{ href: "/", label: "Home" }] : []),
+    ...(driveOpen && isPageEnabled("execom") ? [{ href: "/execom", label: "Execom Apply", badge: "Hiring" }] : []),
+    ...(isPageEnabled("programs") ? [{ href: "/programs", label: "Events" }] : []),
+    ...(isPageEnabled("leaderboard") ? [{ href: "/leaderboard", label: "Leaderboard" }] : []),
+    ...(isPageEnabled("about") ? [{ href: "/about", label: "About" }] : []),
+    ...(isPageEnabled("gallery") ? [{ href: "/gallery", label: "Gallery" }] : []),
   ];
 
   const OVERFLOW_LINKS = [
-    { href: "/programs/ongoing", label: "Live & Ongoing" },
-    { href: "/programs/past", label: "Conducted Events" },
-    { href: "/design-system", label: "Design System" },
-    { href: "/contact", label: "Contact Desk" },
+    ...(isPageEnabled("programsOngoing") ? [{ href: "/programs/ongoing", label: "Live & Ongoing" }] : []),
+    ...(isPageEnabled("programsPast") ? [{ href: "/programs/past", label: "Conducted Events" }] : []),
+    ...(isPageEnabled("designSystem") ? [{ href: "/design-system", label: "Design System" }] : []),
+    ...(isPageEnabled("contact") ? [{ href: "/contact", label: "Contact Desk" }] : []),
   ];
 
   if (pathname?.startsWith("/admin")) {
@@ -151,7 +153,6 @@ export default function Navbar() {
                   className="group inline-flex items-center gap-2 sm:gap-2.5 px-3 sm:px-5 py-2.5 rounded-[50px] bg-white hover:bg-slate-50 text-[#0f172a] text-[14px] sm:text-[15px] font-semibold border border-slate-200 hover:border-blue-500/50 shadow-sm hover:shadow transition-all duration-300 hover:-translate-y-[1px] active:scale-95 cursor-pointer"
                 >
                   <span className="hidden sm:inline">Get Started</span>
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB] action-dot-expand shadow-xs" />
                 </button>
               ) : (
                 <div className="relative">
@@ -168,7 +169,6 @@ export default function Navbar() {
                     <span className="text-[13px] font-semibold text-[#0f172a] max-w-[90px] truncate">
                       {user.displayName?.split(" ")[0]}
                     </span>
-                    <span className="w-2 h-2 rounded-full bg-[#10B981]" />
                   </button>
 
                   <AnimatePresence>
@@ -296,7 +296,6 @@ export default function Navbar() {
                     className="w-full py-3.5 bg-[#0f172a] hover:bg-black text-white font-semibold rounded-2xl text-[15px] flex items-center justify-center gap-2 shadow-md transition cursor-pointer"
                   >
                     <span>Get Started</span>
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" />
                   </button>
                 ) : (
                   <div className="space-y-3">

@@ -226,6 +226,13 @@ export default function AdminSidebar({
       keywords: ["mail", "email", "broadcast", "newsletter", "dispatch"],
     },
     {
+      id: "website",
+      label: "Website & Pages",
+      icon: Globe,
+      adminOnly: true,
+      keywords: ["website", "pages", "sections", "visibility", "toggle", "settings"],
+    },
+    {
       id: "execom",
       label: "Execom",
       icon: Shield,
@@ -646,8 +653,8 @@ export default function AdminSidebar({
                   : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80"
               }`}
             >
-              <Settings className="size-4 shrink-0" />
-              <span>Settings</span>
+              <Globe className="size-4 shrink-0" />
+              <span>Website &amp; Pages</span>
             </button>
           </div>
         ) : (
@@ -655,7 +662,7 @@ export default function AdminSidebar({
             <button
               type="button"
               onClick={() => onSelectTab("website")}
-              title="Settings"
+              title="Website & Pages"
               className={`size-8 rounded-xl flex items-center justify-center transition cursor-pointer border ${
                 activeTab === "website"
                   ? isDark

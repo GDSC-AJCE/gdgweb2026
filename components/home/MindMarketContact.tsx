@@ -16,7 +16,7 @@ export default function MindMarketContact() {
   const dialog = useDialog();
   const [submitting, setSubmitting] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [mascotSpeech, setMascotSpeech] = useState("Hey! Drop us a note 👋");
+  const [mascotSpeech, setMascotSpeech] = useState("Hey! Drop us a note");
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -48,11 +48,11 @@ export default function MindMarketContact() {
   const handleMascotClick = (e: React.MouseEvent) => {
     fireConfetti(e);
     const quips = [
-      "I'm the chapter mascot! 👋",
-      "We read every note! 📬",
-      "Let's build cool stuff! ✨",
-      "Codelabs over lectures! 💻",
-      "Ready when you are! 🚀",
+      "I'm the chapter mascot!",
+      "We read every note!",
+      "Let's build cool stuff!",
+      "Codelabs over lectures!",
+      "Ready when you are!",
     ];
     setMascotSpeech(quips[Math.floor(Math.random() * quips.length)]);
   };
@@ -61,7 +61,7 @@ export default function MindMarketContact() {
     e.preventDefault();
     navigator.clipboard.writeText("gdgajce@gmail.com");
     setCopiedEmail(true);
-    setMascotSpeech("Email copied! 📋");
+    setMascotSpeech("Email copied!");
     setTimeout(() => setCopiedEmail(false), 2500);
   };
 
@@ -70,14 +70,14 @@ export default function MindMarketContact() {
 
     if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
       dialog.alert("Please fill in your name, email, and message.", "Missing Information");
-      setMascotSpeech("Don't forget the required fields! ✍️");
+      setMascotSpeech("Don't forget the required fields!");
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) {
       dialog.alert("Please provide a valid email address.", "Invalid Email");
-      setMascotSpeech("Double-check that email! 📬");
+      setMascotSpeech("Double-check that email!");
       return;
     }
 
@@ -95,7 +95,7 @@ export default function MindMarketContact() {
       });
 
       fireConfetti();
-      setMascotSpeech("Woohoo! Dispatched! 🎉");
+      setMascotSpeech("Woohoo! Dispatched!");
       dialog.alert(
         "Your inquiry has been received! Our dispatch desk will get back to you shortly.",
         "Inquiry Sent"
@@ -104,7 +104,7 @@ export default function MindMarketContact() {
     } catch (error) {
       console.error("Error submitting contact form:", error);
       dialog.alert("Could not send right now. Please email gdgajce@gmail.com directly!", "Error");
-      setMascotSpeech("Oops! Try emailing us directly. 💌");
+      setMascotSpeech("Oops! Try emailing us directly.");
     } finally {
       setSubmitting(false);
     }
@@ -208,7 +208,7 @@ export default function MindMarketContact() {
                   type="text"
                   placeholder="e.g. Alex Developer"
                   value={formData.name}
-                  onFocus={() => setMascotSpeech("What should we call you? 😊")}
+                  onFocus={() => setMascotSpeech("What should we call you?")}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className="w-full bg-transparent text-sm sm:text-[16px] text-[#0f172a] placeholder-slate-400 font-medium outline-none"
                 />
@@ -223,7 +223,7 @@ export default function MindMarketContact() {
                   type="email"
                   placeholder="alex@gmail.com"
                   value={formData.email}
-                  onFocus={() => setMascotSpeech("We'll write back here! 📬")}
+                  onFocus={() => setMascotSpeech("We'll write back here!")}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   className="w-full bg-transparent text-sm sm:text-[16px] text-[#0f172a] placeholder-slate-400 font-medium outline-none"
                 />
@@ -238,7 +238,7 @@ export default function MindMarketContact() {
                   type="tel"
                   placeholder="+91 98765 43210"
                   value={formData.phone}
-                  onFocus={() => setMascotSpeech("Optional, but great for quick syncs! 📞")}
+                  onFocus={() => setMascotSpeech("Optional, but great for quick syncs!")}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   className="w-full bg-transparent text-sm sm:text-[16px] text-[#0f172a] placeholder-slate-400 font-medium outline-none"
                 />
@@ -253,7 +253,7 @@ export default function MindMarketContact() {
                   rows={4}
                   placeholder="Tell us about your proposal, questions, or ideas..."
                   value={formData.message}
-                  onFocus={() => setMascotSpeech("Tell us everything! ✨")}
+                  onFocus={() => setMascotSpeech("Tell us everything!")}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   className="w-full bg-transparent text-sm sm:text-[16px] text-[#0f172a] placeholder-slate-400 font-medium outline-none resize-none leading-relaxed min-h-[110px]"
                 />
@@ -391,7 +391,7 @@ export default function MindMarketContact() {
           </motion.div>
 
           <span className="text-[10px] font-mono uppercase tracking-widest text-[#80827f] mt-1 text-center sm:text-right">
-            Tap mascot for vibes ✨
+            Tap mascot for vibes
           </span>
         </div>
       </div>

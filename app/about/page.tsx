@@ -6,9 +6,12 @@ import { SparklesIcon, ArrowTopRightOnSquareIcon, QuestionMarkCircleIcon } from 
 import { collection, getDocs, query, orderBy } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import GoogleLabsMemberCard from "@/components/cards/GoogleLabsMemberCard";
+import PageVisibilityGuard from "@/components/PageVisibilityGuard";
+import { useSiteVisibility } from "@/context/SiteVisibilityContext";
 import { GDG_EXECOM_2026, GDG_ALUMNI_2025, GDG_ALUMNI_2024, ExecomMember } from "@/lib/data/TeamData";
 
 export default function AboutPage() {
+    const { isSectionEnabled } = useSiteVisibility();
     const [activeTab, setActiveTab] = useState<string>("2026");
     const [coreMembers, setCoreMembers] = useState<ExecomMember[]>(GDG_EXECOM_2026);
 
@@ -129,14 +132,13 @@ export default function AboutPage() {
     }, []);
 
     return (
+        <PageVisibilityGuard pageId="about">
         <main className="min-h-screen text-[#2c2e2a] relative overflow-hidden pb-32 select-none">
             <section className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
+                {isSectionEnabled("about", "hero") && (
+                <>
                 {/* Hero Header */}
                 <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-[50px] bg-[#ffffff] border border-[#d5d5d4] text-[13px] font-medium text-[#2c2e2a] shadow-xs">
-                        <SparklesIcon className="w-3.5 h-3.5 text-[#ffd600]" />
-                        <span>About GDG AJCE</span>
-                    </div>
                     <h1 className="text-4xl sm:text-6xl md:text-7xl font-medium text-[#2c2e2a] tracking-[-0.04em] leading-[1.05]">
                         Build solutions using Google technology.
                     </h1>
@@ -171,8 +173,11 @@ export default function AboutPage() {
                         </a>
                     </div>
                 </div>
+                </>
+                )}
 
                 {/* Core Three Pillars from content.md */}
+                {isSectionEnabled("about", "pillars") && (
                 <div className="mb-24">
                     <div className="text-center mb-10 space-y-2">
                         <h2 className="text-2xl sm:text-3xl font-medium text-[#2c2e2a] tracking-tight">Our Core Pillars</h2>
@@ -204,14 +209,12 @@ export default function AboutPage() {
                         </div>
                     </div>
                 </div>
+                )}
 
                 {/* Team Hierarchy & Showcase */}
+                {isSectionEnabled("about", "execom") && (
                 <div id="execom" className="mb-24 scroll-mt-24">
                     <div className="text-center mb-12 space-y-3">
-                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-[50px] bg-[#ffffff] border border-[#d5d5d4] text-[13px] font-medium text-[#2c2e2a] shadow-xs">
-                            <span className="w-2 h-2 rounded-full bg-[#ff705d]" />
-                            <span>Chapter Leadership & Execom</span>
-                        </div>
                         <h2 className="text-3xl sm:text-5xl font-medium text-[#2c2e2a] tracking-[-0.035em]">Executive Committee & Leads</h2>
                         <p className="text-sm sm:text-base text-[#80827f] max-w-2xl mx-auto">
                             The passionate student organizers, track architects, and community leads driving our workshops and initiatives.
@@ -265,8 +268,10 @@ export default function AboutPage() {
                         </div>
                     )}
                 </div>
+                )}
 
                 {/* Frequently Asked Questions from content.md */}
+                {isSectionEnabled("about", "faq") && (
                 <div className="mb-24 max-w-4xl mx-auto">
                     <div className="text-center mb-12 space-y-3">
                         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-[50px] bg-[#ffffff] border border-[#d5d5d4] text-[13px] font-medium text-[#2c2e2a] shadow-xs">
@@ -307,8 +312,10 @@ export default function AboutPage() {
                         </div>
                     </div>
                 </div>
+                )}
 
                 {/* Chapter Information & Contact Box */}
+                {isSectionEnabled("about", "contactBox") && (
                 <div className="p-8 sm:p-10 rounded-[36px] bg-[#ffffff] border border-[#d5d5d4] shadow-xs max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
                     <div className="space-y-2 text-center md:text-left">
                         <h3 className="text-xl font-medium text-[#2c2e2a]">Get in touch with the Chapter</h3>
@@ -336,7 +343,9 @@ export default function AboutPage() {
                         </a>
                     </div>
                 </div>
+                )}
             </section>
         </main>
+        </PageVisibilityGuard>
     );
 }

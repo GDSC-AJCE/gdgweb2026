@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, CheckCircle2, Users, Sparkles, Send, Clock, Briefcase, Award } from "lucide-react";
+import { X, CheckCircle2, Users, Sparkles, Send, Clock, Briefcase, Award, Cloud, Smartphone, Palette, Rocket } from "lucide-react";
 import { db } from "@/lib/firebase";
 import { collection, addDoc, Timestamp } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
@@ -23,35 +23,35 @@ const teams = [
     id: "ai_ml",
     name: "AI & Machine Learning",
     description: "Gemini API, TensorFlow, Vertex AI, agents, and computer vision projects",
-    icon: "✨",
+    Icon: Sparkles,
     color: "#4285F4"
   },
   {
     id: "cloud",
     name: "Cloud & DevOps",
     description: "Google Cloud Platform, Docker, Kubernetes, CI/CD, and serverless architectures",
-    icon: "☁️",
+    Icon: Cloud,
     color: "#34A853"
   },
   {
     id: "mobile_web",
     name: "Mobile & Web",
     description: "Flutter, Android (Jetpack Compose), Next.js, React, and modern UI engineering",
-    icon: "📱",
+    Icon: Smartphone,
     color: "#EA4335"
   },
   {
     id: "design",
     name: "UI/UX & Branding",
     description: "Design systems, visual storytelling, prototypes, and community media assets",
-    icon: "🎨",
+    Icon: Palette,
     color: "#FBBC04"
   },
   {
     id: "community",
     name: "Operations & Outreach",
     description: "Event organizing, speaker relations, hackathons, and developer engagement",
-    icon: "🚀",
+    Icon: Rocket,
     color: "#9333EA"
   }
 ];
@@ -225,7 +225,7 @@ export default function MembershipApplicationModal({
                         }`}
                       >
                         <div className="flex items-center gap-2.5 mb-1">
-                          <span className="text-base">{team.icon}</span>
+                          <team.Icon className="w-4 h-4 shrink-0" style={{ color: team.color }} />
                           <span className={`font-semibold text-sm ${isSelected ? "text-[#4285F4]" : "text-[#2c2e2a]"}`}>
                             {team.name}
                           </span>

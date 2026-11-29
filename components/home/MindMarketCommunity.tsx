@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
-import { Trophy, Award, Users, ArrowUpRight, Flame, Sparkles } from "lucide-react";
+import { Award, ArrowUpRight, Flame, Zap, Heart } from "lucide-react";
 import GoogleLabsMemberCard from "@/components/cards/GoogleLabsMemberCard";
 import { GDG_EXECOM_2026 } from "@/lib/data/TeamData";
 import { collection, getDocs, query, orderBy, limit } from "firebase/firestore";
@@ -151,29 +151,32 @@ export default function MindMarketCommunity() {
                   <button
                     type="button"
                     onClick={() => setActiveTab("xp")}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                       activeTab === "xp" ? "bg-white text-[#0f172a] shadow-xs" : "text-slate-500 hover:text-[#0f172a]"
                     }`}
                   >
-                    Top XP ⚡
+                    <span>Top XP</span>
+                    <Zap className="w-3.5 h-3.5 text-[#F59E0B]" />
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveTab("streaks")}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                       activeTab === "streaks" ? "bg-white text-[#0f172a] shadow-xs" : "text-slate-500 hover:text-[#0f172a]"
                     }`}
                   >
-                    Streaks 🔥
+                    <span>Streaks</span>
+                    <Flame className="w-3.5 h-3.5 text-[#EF4444]" />
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveTab("badges")}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                       activeTab === "badges" ? "bg-white text-[#0f172a] shadow-xs" : "text-slate-500 hover:text-[#0f172a]"
                     }`}
                   >
-                    Badges 🎖️
+                    <span>Badges</span>
+                    <Award className="w-3.5 h-3.5 text-[#2563EB]" />
                   </button>
                 </div>
               </div>
@@ -202,8 +205,15 @@ export default function MindMarketCommunity() {
                             <h4 className="text-[16px] font-bold text-[#0f172a] group-hover:text-[#2563EB] transition">
                               {c.name}
                             </h4>
-                            <span className="text-xs text-slate-500 font-medium">
-                              {c.dept} • {activeTab === "streaks" ? `${c.streak} Day Streak 🔥` : c.badge}
+                            <span className="text-xs text-slate-500 font-medium inline-flex items-center gap-1">
+                              {c.dept} •{" "}
+                              {activeTab === "streaks" ? (
+                                <span className="inline-flex items-center gap-1">
+                                  {c.streak} Day Streak <Flame className="w-3 h-3 text-[#EF4444]" />
+                                </span>
+                              ) : (
+                                c.badge
+                              )}
                             </span>
                           </div>
                         </div>
@@ -217,10 +227,11 @@ export default function MindMarketCommunity() {
                           <button
                             type="button"
                             onClick={(e) => handleCheer(c.name, e)}
-                            className="px-2.5 py-1 rounded-full bg-white hover:bg-[#10B981] hover:text-white border border-slate-200 text-[11px] font-semibold text-[#0f172a] transition active:scale-95 cursor-pointer shadow-xs"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-[#10B981] hover:text-white border border-slate-200 text-[11px] font-semibold text-[#0f172a] transition active:scale-95 cursor-pointer shadow-xs"
                             title="Cheer this student!"
                           >
-                            👏 {cheers[c.name] || 0}
+                            <Heart className="w-3 h-3 text-[#EF4444] group-hover:text-current" />
+                            <span>{cheers[c.name] || 0}</span>
                           </button>
                         </div>
                       </div>
@@ -237,7 +248,6 @@ export default function MindMarketCommunity() {
                 className="group inline-flex items-center gap-2 px-6 py-2.5 rounded-[50px] bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 text-[#0f172a] text-[15px] font-bold transition-all duration-300 hover:-translate-y-[1px] active:scale-95 shadow-2xs"
               >
                 <span>View Full Standings & Simulator</span>
-                <span className="w-2 h-2 rounded-full bg-[#10B981] action-dot-expand" />
               </Link>
               <span className="text-xs font-mono text-slate-400 font-semibold">
                 Live Community Standings
@@ -257,14 +267,6 @@ export default function MindMarketCommunity() {
               className="rounded-[40px] bg-white border border-slate-200 p-6 sm:p-8 flex flex-col justify-between flex-1 shadow-sm"
             >
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-[50px] bg-slate-100 text-xs font-semibold text-[#0f172a]">
-                    <Award className="w-3.5 h-3.5 text-[#2563EB]" />
-                    <span>Skill Verification</span>
-                  </span>
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" />
-                </div>
-
                 <h3 className="text-[24px] sm:text-[28px] font-bold text-[#0f172a] tracking-[-0.03em] leading-snug">
                   Official Google Skill Badges
                 </h3>
@@ -304,14 +306,6 @@ export default function MindMarketCommunity() {
               className="rounded-[40px] bg-white border border-slate-200 p-6 sm:p-8 flex flex-col justify-between flex-1 shadow-sm"
             >
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-[50px] bg-slate-100 text-xs font-semibold text-[#0f172a]">
-                    <Users className="w-3.5 h-3.5 text-[#10B981]" />
-                    <span>Global Competition</span>
-                  </span>
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]" />
-                </div>
-
                 <h3 className="text-[24px] sm:text-[28px] font-bold text-[#0f172a] tracking-[-0.03em] leading-snug">
                   UN Solution Challenge 2026
                 </h3>
@@ -326,7 +320,6 @@ export default function MindMarketCommunity() {
                   className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-[50px] bg-[#EF4444] hover:bg-[#DC2626] text-white text-[14px] font-bold transition-all duration-300 hover:-translate-y-[1px] active:scale-95 shadow-md shadow-red-500/20"
                 >
                   <span>Submit Your Team</span>
-                  <span className="w-2 h-2 rounded-full bg-white action-dot-expand" />
                 </Link>
                 <span className="text-xs font-mono text-slate-400 font-semibold">
                   Amal Jyothi Chapter

@@ -4,18 +4,19 @@ import { motion } from "framer-motion";
 import ContactForm from "@/components/contact/ContactForm";
 import { EnvelopeIcon, MapPinIcon, ChatBubbleBottomCenterTextIcon } from "@heroicons/react/24/outline";
 import { FaGithub, FaLinkedin, FaTwitter, FaDiscord } from "react-icons/fa";
+import PageVisibilityGuard from "@/components/PageVisibilityGuard";
+import { useSiteVisibility } from "@/context/SiteVisibilityContext";
 
 export default function ContactPage() {
+  const { isSectionEnabled } = useSiteVisibility();
   return (
+    <PageVisibilityGuard pageId="contact">
     <main className="min-h-screen text-[#2c2e2a] relative overflow-hidden pb-32 select-none">
       <section className="relative z-10 w-full max-w-[1200px] mx-auto px-4 sm:px-6 pt-12 sm:pt-16 grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
         {/* Left Side: Info */}
+        {isSectionEnabled("contact", "infoColumn") && (
         <div className="space-y-8">
           <div className="space-y-4">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-[50px] bg-[#ffffff] border border-[#d5d5d4] text-[13px] font-medium text-[#2c2e2a] shadow-xs">
-              <ChatBubbleBottomCenterTextIcon className="w-3.5 h-3.5 text-[#ff705d]" />
-              <span>Direct Desk</span>
-            </div>
             <h1 className="text-4xl sm:text-6xl font-medium text-[#2c2e2a] tracking-[-0.04em] leading-[1.05]">
               Connect with the <br />
               <span className="text-[#2c2e2a]">
@@ -69,14 +70,18 @@ export default function ContactPage() {
             </div>
           </div>
         </div>
+        )}
 
         {/* Right Side: Form Card */}
+        {isSectionEnabled("contact", "contactForm") && (
         <div className="bg-[#ffffff] border border-[#e5e1d5] p-7 sm:p-9 rounded-[36px] shadow-xs">
           <h3 className="text-xl font-medium text-[#2c2e2a] mb-1">Send a Message</h3>
           <p className="text-xs text-[#80827f] mb-6">Fill in the fields and our dispatch desk will automatically assign your ticket.</p>
           <ContactForm />
         </div>
+        )}
       </section>
     </main>
+    </PageVisibilityGuard>
   );
 }

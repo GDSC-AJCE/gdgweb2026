@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { XMarkIcon, ArrowDownTrayIcon, PhotoIcon } from "@heroicons/react/24/outline";
+import PageVisibilityGuard from "@/components/PageVisibilityGuard";
+import { useSiteVisibility } from "@/context/SiteVisibilityContext";
 
 import { PREVIOUS_GDSC_GALLERY } from "@/lib/data/GalleryData";
 
@@ -13,6 +15,7 @@ const FALLBACK_MEMORIES = PREVIOUS_GDSC_GALLERY.map(item => ({
 }));
 
 export default function GalleryPage() {
+    const { isSectionEnabled } = useSiteVisibility();
     const [galleryImages, setGalleryImages] = useState<{ src: string; caption: string }[]>(FALLBACK_MEMORIES);
     const [selectedImage, setSelectedImage] = useState<{ src: string; caption: string } | null>(null);
     useBodyScrollLock(!!selectedImage);
@@ -52,14 +55,12 @@ export default function GalleryPage() {
     };
 
     return (
+        <PageVisibilityGuard pageId="gallery">
         <main className="min-h-screen text-[#2c2e2a] relative overflow-hidden pb-32 select-none">
             <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
                 {/* Header */}
+                {isSectionEnabled("gallery", "header") && (
                 <div className="text-center mb-16 space-y-4">
-                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-[50px] bg-[#ffffff] border border-[#d5d5d4] text-[13px] font-medium text-[#2c2e2a] shadow-xs">
-                        <PhotoIcon className="w-3.5 h-3.5 text-[#2ba0ff]" />
-                        <span>Visual Archive</span>
-                    </div>
                     <h1 className="text-4xl sm:text-6xl font-medium text-[#2c2e2a] tracking-[-0.04em] leading-[1.05]">
                         Chapter Memories
                     </h1>
@@ -67,8 +68,10 @@ export default function GalleryPage() {
                         Highlights from our developer conferences, late-night code sprints, hackathons, and Google ecosystem codelabs.
                     </p>
                 </div>
+                )}
 
                 {/* Masonry Grid */}
+                {isSectionEnabled("gallery", "masonryGrid") && (
                 <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
                     {galleryImages.map((image, i) => (
                         <motion.div
@@ -92,6 +95,7 @@ export default function GalleryPage() {
                         </motion.div>
                     ))}
                 </div>
+                )}
 
                 {/* Lightbox Modal */}
                 {selectedImage && (
@@ -135,5 +139,6 @@ export default function GalleryPage() {
                 )}
             </div>
         </main>
+        </PageVisibilityGuard>
     );
 }

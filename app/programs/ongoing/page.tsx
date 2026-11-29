@@ -6,10 +6,13 @@ import { db } from "@/lib/firebase";
 import ProgramCard from "@/components/programs/ProgramCard";
 import ProgramsNavTabs from "@/components/programs/ProgramsNavTabs";
 import LoadingSpinner from "@/components/LoadingSpinner";
+import PageVisibilityGuard from "@/components/PageVisibilityGuard";
+import { useSiteVisibility } from "@/context/SiteVisibilityContext";
 import { Radio, Sparkles, Clock, AlertCircle, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 export default function OngoingProgramsPage() {
+  const { isSectionEnabled } = useSiteVisibility();
   const [ongoingPrograms, setOngoingPrograms] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -71,25 +74,26 @@ export default function OngoingProgramsPage() {
   }, []);
 
   return (
+    <PageVisibilityGuard pageId="programsOngoing">
     <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 pb-32">
-      {/* Header */}
-      <div className="mb-8 text-center max-w-2xl mx-auto space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EA4335]/10 border border-[#EA4335]/30 text-xs font-mono text-[#EA4335]">
-          <span className="w-2 h-2 rounded-full bg-[#EA4335] animate-ping" />
-          <span>LIVE & ONGOING PROGRAM ENGINE</span>
-        </div>
-        <h1 className="text-4xl sm:text-5xl font-extrabold text-[#2c2e2a] tracking-tight">
-          Ongoing & Live Events
-        </h1>
-        <p className="text-sm text-[#80827f] leading-relaxed">
-          Programs, workshops, and hackathons active right now. Check in, submit project deliverables, and join live session streams.
-        </p>
-      </div>
+      {isSectionEnabled("programsOngoing", "header") && (
+        <>
+          {/* Header */}
+          <div className="mb-8 text-center max-w-2xl mx-auto space-y-4">
+            <h1 className="text-4xl sm:text-5xl font-extrabold text-[#2c2e2a] tracking-tight">
+              Ongoing & Live Events
+            </h1>
+            <p className="text-sm text-[#80827f] leading-relaxed">
+              Programs, workshops, and hackathons active right now. Check in, submit project deliverables, and join live session streams.
+            </p>
+          </div>
 
-      {/* Subnavigation Tabs */}
-      <ProgramsNavTabs />
+          {/* Subnavigation Tabs */}
+          <ProgramsNavTabs />
+        </>
+      )}
 
-      {loading ? (
+      {isSectionEnabled("programsOngoing", "eventsGrid") && (loading ? (
         <div className="flex justify-center py-24">
           <LoadingSpinner />
         </div>
@@ -141,7 +145,8 @@ export default function OngoingProgramsPage() {
             ))}
           </div>
         </div>
-      )}
+      ))}
     </section>
+    </PageVisibilityGuard>
   );
 }

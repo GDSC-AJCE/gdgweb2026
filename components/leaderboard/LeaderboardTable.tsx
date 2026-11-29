@@ -18,7 +18,10 @@ import {
   Share2,
   TrendingUp,
   Sliders,
-  ExternalLink
+  ExternalLink,
+  Medal,
+  Crown,
+  Heart
 } from "lucide-react";
 import { collection, getDocs, query, orderBy, limit } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -177,12 +180,12 @@ export default function LeaderboardTable() {
   const simulatedXP = simCodelabs * 50 + simHackathons * 250 + simStudyJams * 120 + simStreak * 15;
   const simulatedRank =
     simulatedXP >= 2800
-      ? "Rank #1 Contender 🥇"
+      ? "Rank #1 Contender"
       : simulatedXP >= 2200
-      ? "Top 3 Podium Contender 🥈"
+      ? "Top 3 Podium Contender"
       : simulatedXP >= 1500
-      ? "Top 10 Chapter Finisher 🏆"
-      : "Active Rising Innovator 🚀";
+      ? "Top 10 Chapter Finisher"
+      : "Active Rising Innovator";
 
   return (
     <div className="space-y-12 select-none">
@@ -215,7 +218,6 @@ export default function LeaderboardTable() {
             >
               <Sparkles className="w-3.5 h-3.5 text-[#ffd600]" />
               <span>Shower Confetti</span>
-              <span className="w-2 h-2 rounded-full bg-[#8ed462] action-dot-expand" />
             </button>
           </div>
 
@@ -247,7 +249,7 @@ export default function LeaderboardTable() {
                     className="w-18 h-18 sm:w-20 sm:h-20 border-2 border-[#ff705d] shadow-xs"
                   />
                   <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#ffffff] border border-[#d5d5d4] text-xs flex items-center justify-center shadow-xs">
-                    🥈
+                    <Medal className="w-3.5 h-3.5 text-slate-500" />
                   </span>
                 </div>
 
@@ -283,10 +285,11 @@ export default function LeaderboardTable() {
                   onClick={(e) => handleCheer(topThree[1].id, e)}
                   className="mt-5 w-full py-2.5 px-4 rounded-[50px] bg-[#f5f1e4] hover:bg-[#ff705d] text-[#2c2e2a] hover:text-white border border-[#d5d5d4] hover:border-transparent text-xs font-semibold flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer relative"
                 >
-                  <span>👏 Cheer ({cheers[topThree[1].id] || 0})</span>
+                  <Heart className="w-3.5 h-3.5" />
+                  <span>Cheer ({cheers[topThree[1].id] || 0})</span>
                   {floatingCheer === topThree[1].id && (
                     <span className="absolute -top-7 text-xs font-bold text-[#ff705d] animate-bounce">
-                      +1 Cheer! 🎉
+                      +1 Cheer!
                     </span>
                   )}
                 </button>
@@ -306,7 +309,7 @@ export default function LeaderboardTable() {
                 {/* Crown Pill */}
                 <div className="px-4 py-1.5 rounded-[50px] bg-[#ffd600] text-[#2c2e2a] flex items-center gap-1.5 font-bold text-xs mb-3 shadow-xs">
                   <Trophy className="w-3.5 h-3.5" />
-                  <span>Season Champion 🥇</span>
+                  <span>Season Champion</span>
                 </div>
 
                 <div className="relative mb-4 group-hover:scale-105 transition">
@@ -318,7 +321,7 @@ export default function LeaderboardTable() {
                     className="w-22 h-22 sm:w-26 sm:h-26 border-4 border-[#ffd600] shadow-md"
                   />
                   <span className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-[#ffffff] border border-[#d5d5d4] text-sm flex items-center justify-center shadow-xs">
-                    👑
+                    <Crown className="w-4 h-4 text-[#F59E0B]" />
                   </span>
                 </div>
 
@@ -329,7 +332,7 @@ export default function LeaderboardTable() {
 
                 <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-[50px] bg-[#ffd600]/20 border border-[#ffd600]/40 text-xs font-bold text-[#2c2e2a] mt-3">
                   <Flame className="w-3.5 h-3.5 text-[#ff705d] fill-[#ff705d]" />
-                  <span>{topThree[0].streakDays} Day Streak! 🔥</span>
+                  <span>{topThree[0].streakDays} Day Streak!</span>
                 </div>
 
                 {/* Primary Stats */}
@@ -358,7 +361,7 @@ export default function LeaderboardTable() {
                   <span>Send Champion High-Five ({cheers[topThree[0].id] || 0})</span>
                   {floatingCheer === topThree[0].id && (
                     <span className="absolute -top-8 text-xs font-bold text-[#ffd600] animate-bounce">
-                      +1 Champion High-Five! 🚀
+                      +1 Champion High-Five!
                     </span>
                   )}
                 </button>
@@ -390,7 +393,7 @@ export default function LeaderboardTable() {
                     className="w-18 h-18 sm:w-20 sm:h-20 border-2 border-[#2ba0ff] shadow-xs"
                   />
                   <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#ffffff] border border-[#d5d5d4] text-xs flex items-center justify-center shadow-xs">
-                    🥉
+                    <Medal className="w-3.5 h-3.5 text-amber-700" />
                   </span>
                 </div>
 
@@ -426,10 +429,11 @@ export default function LeaderboardTable() {
                   onClick={(e) => handleCheer(topThree[2].id, e)}
                   className="mt-5 w-full py-2.5 px-4 rounded-[50px] bg-[#f5f1e4] hover:bg-[#2ba0ff] text-[#2c2e2a] hover:text-white border border-[#d5d5d4] hover:border-transparent text-xs font-semibold flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer relative"
                 >
-                  <span>👏 Cheer ({cheers[topThree[2].id] || 0})</span>
+                  <Heart className="w-3.5 h-3.5" />
+                  <span>Cheer ({cheers[topThree[2].id] || 0})</span>
                   {floatingCheer === topThree[2].id && (
                     <span className="absolute -top-7 text-xs font-bold text-[#2ba0ff] animate-bounce">
-                      +1 Cheer! ⚡
+                      +1 Cheer!
                     </span>
                   )}
                 </button>
@@ -600,7 +604,11 @@ export default function LeaderboardTable() {
                               : "bg-[#f5f1e4] text-[#80827f]"
                           }`}
                         >
-                          {rankNum === 1 ? "🥇" : rankNum === 2 ? "🥈" : rankNum === 3 ? "🥉" : rankNum}
+                          {rankNum <= 3 ? (
+                            <Medal className="w-4 h-4 mx-auto" />
+                          ) : (
+                            rankNum
+                          )}
                         </span>
                       </td>
 
@@ -672,9 +680,10 @@ export default function LeaderboardTable() {
                         <button
                           type="button"
                           onClick={(e) => handleCheer(item.id, e)}
-                          className="px-3 py-1 rounded-[50px] bg-[#f5f1e4] hover:bg-[#8ed462] hover:text-[#2c2e2a] border border-[#d5d5d4] text-[11px] font-semibold transition active:scale-95 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-3 py-1 rounded-[50px] bg-[#f5f1e4] hover:bg-[#8ed462] hover:text-[#2c2e2a] border border-[#d5d5d4] text-[11px] font-semibold transition active:scale-95 cursor-pointer"
                         >
-                          👏 {cheers[item.id] || 0}
+                          <Heart className="w-3 h-3 text-[#EF4444]" />
+                          <span>{cheers[item.id] || 0}</span>
                         </button>
                       </td>
                     </tr>
@@ -720,7 +729,7 @@ export default function LeaderboardTable() {
                           : "bg-[#f5f1e4] text-[#80827f]"
                       }`}
                     >
-                      {rankNum === 1 ? "🥇" : rankNum === 2 ? "🥈" : rankNum === 3 ? "🥉" : `#${rankNum}`}
+                      {rankNum <= 3 ? <Medal className="w-4 h-4" /> : `#${rankNum}`}
                     </span>
                     <span className="px-3 py-1 rounded-[50px] bg-[#f5f1e4] border border-[#d5d5d4] text-[11px] font-medium text-[#2c2e2a]">
                       {item.category}
@@ -770,7 +779,7 @@ export default function LeaderboardTable() {
                     onClick={(e) => handleCheer(item.id, e)}
                     className="px-3.5 py-1.5 rounded-[50px] bg-[#f5f1e4] hover:bg-[#8ed462] hover:text-[#2c2e2a] border border-[#d5d5d4] text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
                   >
-                    <span>👏</span>
+                    <Heart className="w-3.5 h-3.5 text-[#EF4444]" />
                     <span>{cheers[item.id] || 0}</span>
                   </button>
                 </div>
@@ -802,7 +811,6 @@ export default function LeaderboardTable() {
             className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-[50px] bg-[#f5f1e4] hover:bg-[#2c2e2a] text-[#2c2e2a] hover:text-white border border-[#d5d5d4] text-xs font-semibold transition cursor-pointer self-start sm:self-auto"
           >
             <span>{showSimulator ? "Hide Simulator" : "Try Simulator"}</span>
-            <span className="w-2 h-2 rounded-full bg-[#ff705d] action-dot-expand" />
           </button>
         </div>
 
@@ -889,8 +897,8 @@ export default function LeaderboardTable() {
             {/* Calculated Results Banner */}
             <div className="p-5 rounded-[28px] bg-[#f5f1e4] border border-[#d5d5d4] flex flex-col md:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-4 text-center md:text-left">
-                <div className="w-12 h-12 rounded-2xl bg-[#ffffff] border border-[#d5d5d4] flex items-center justify-center text-2xl">
-                  ⚡
+                <div className="w-12 h-12 rounded-2xl bg-[#ffffff] border border-[#d5d5d4] flex items-center justify-center">
+                  <Zap className="w-6 h-6 text-[#F59E0B]" />
                 </div>
                 <div>
                   <span className="text-[11px] font-mono uppercase text-[#80827f] block">Projected Standing</span>
@@ -905,7 +913,6 @@ export default function LeaderboardTable() {
                 className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-[50px] bg-[#ff705d] hover:bg-[#ee6350] text-[#ffffff] text-xs font-semibold transition active:scale-95 shadow-xs"
               >
                 <span>Join Active Sprint</span>
-                <span className="w-2 h-2 rounded-full bg-white action-dot-expand" />
               </a>
             </div>
           </motion.div>
@@ -1009,7 +1016,7 @@ export default function LeaderboardTable() {
                   className="group inline-flex items-center gap-2 px-6 py-2.5 rounded-[50px] bg-[#ff705d] hover:bg-[#ee6350] text-white text-xs font-semibold transition active:scale-95 cursor-pointer shadow-xs"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Send Cheer 👏 ({cheers[selectedCompetitor.id] || 0})</span>
+                  <span>Send Cheer ({cheers[selectedCompetitor.id] || 0})</span>
                 </button>
 
                 <button

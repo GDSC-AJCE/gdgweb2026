@@ -393,12 +393,8 @@ export default function OngoingEventsSection() {
                     <span>
                       {subscribing ? "Subscribing..." : subscribed ? "Subscribed!" : "Subscribe"}
                     </span>
-                    {subscribed ? (
+                    {subscribed && (
                       <Check className="w-3.5 h-3.5 text-[#10B981]" />
-                    ) : subscribing ? (
-                      <span className="w-2 h-2 rounded-full bg-white animate-ping" />
-                    ) : (
-                      <span className="w-2 h-2 rounded-full bg-[#10B981] transition-all duration-300 group-hover:scale-125" />
                     )}
                   </button>
                 </div>
