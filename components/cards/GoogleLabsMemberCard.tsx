@@ -2,7 +2,6 @@
 
 import React, { useId, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import { FaLinkedin, FaGithub } from "react-icons/fa";
 import { ExecomMember } from "@/lib/data/TeamData";
@@ -137,13 +136,8 @@ export default function GoogleLabsMemberCard({ member, index }: GoogleLabsMember
   const githubUrl = member.github || (member.username ? `https://github.com/${member.username}` : undefined);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.5, delay: (index % 6) * 0.06 }}
-      whileHover={{ y: -6, transition: { duration: 0.25 } }}
-      className="group relative flex flex-col justify-between rounded-[32px] sm:rounded-[36px] p-5 sm:p-6 shadow-sm hover:shadow-xl transition-all duration-300 select-none overflow-hidden"
+    <div
+      className="group relative flex flex-col justify-between rounded-[32px] sm:rounded-[36px] p-5 sm:p-6 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-[transform,box-shadow] duration-200 ease-out transform-gpu select-none overflow-hidden"
       style={{
         backgroundColor: palette.bg,
         color: palette.text,
@@ -153,7 +147,7 @@ export default function GoogleLabsMemberCard({ member, index }: GoogleLabsMember
       <div className="relative w-full aspect-square max-w-[240px] mx-auto flex items-center justify-center">
         <svg
           viewBox="0 0 100 100"
-          className="w-full h-full drop-shadow-md transition-transform duration-500 group-hover:scale-[1.03]"
+          className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.03]"
         >
           <defs>
             <clipPath id={clipId}>
@@ -207,7 +201,7 @@ export default function GoogleLabsMemberCard({ member, index }: GoogleLabsMember
 
         {/* Small subtle role pill floating on top-right of shape */}
         {member.dept && (
-          <div className="absolute top-1 right-1 px-2.5 py-0.5 rounded-full bg-white/85 backdrop-blur-md border border-black/10 text-[10px] font-mono font-semibold text-black shadow-xs">
+          <div className="absolute top-1 right-1 px-2.5 py-0.5 rounded-full bg-white/95 border border-black/10 text-[10px] font-mono font-semibold text-black shadow-xs">
             {member.dept}
           </div>
         )}
@@ -268,6 +262,6 @@ export default function GoogleLabsMemberCard({ member, index }: GoogleLabsMember
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
