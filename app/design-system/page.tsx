@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import PageVisibilityGuard from "@/components/PageVisibilityGuard";
+import { useSiteVisibility } from "@/context/SiteVisibilityContext";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Input } from "@/components/ui/Input";
@@ -825,11 +827,14 @@ function ColorSwatch({
 
 // ─── Main Page ─────────────────────────────────────────────────────────────────
 export default function DesignSystemPage() {
+  const { isSectionEnabled } = useSiteVisibility();
   const [switchOn, setSwitchOn] = useState(false);
   const [checked, setChecked] = useState(false);
   const [inputVal, setInputVal] = useState("");
 
   return (
+    <PageVisibilityGuard pageId="designSystem">
+    {isSectionEnabled("designSystem", "showcase") && (
     <TooltipProvider>
       <div className="min-h-screen bg-[#f5f1e4]">
         {/* Header */}
@@ -1638,5 +1643,7 @@ import { Skeleton, SkeletonText } from "@/components/base/skeleton/skeleton"`}
         </div>
       </div>
     </TooltipProvider>
+    )}
+    </PageVisibilityGuard>
   );
 }

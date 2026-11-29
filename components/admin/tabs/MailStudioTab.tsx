@@ -35,6 +35,7 @@ import {
   Megaphone,
   Maximize2,
   Wand2,
+  Upload,
 } from "lucide-react";
 import * as XLSX from "xlsx";
 import GeminiMailStudio from "./GeminiMailStudio";
@@ -1151,7 +1152,7 @@ export default function MailStudioTab() {
                   activeView === "gemini" ? "text-amber-300" : "text-indigo-600"
                 }`}
               />
-              2. ✨ Gemini AI Studio
+              2. Gemini AI Studio
             </button>
             <button
               onClick={() => setActiveView("studio")}
@@ -1505,8 +1506,9 @@ export default function MailStudioTab() {
                     <label className="block text-xs font-semibold text-slate-700">
                       Paste CSV or Drop Excel/CSV File
                     </label>
-                    <label className="text-xs text-blue-600 hover:underline cursor-pointer font-medium flex items-center">
-                      📁 Upload .xlsx or .csv
+                    <label className="text-xs text-blue-600 hover:underline cursor-pointer font-medium flex items-center gap-1">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>Upload .xlsx or .csv</span>
                       <input
                         type="file"
                         accept=".csv, .xlsx, .xls"
@@ -1816,7 +1818,7 @@ export default function MailStudioTab() {
                       onClick={handleOpenSubjectGenerator}
                       className="text-[11px] text-indigo-600 hover:text-indigo-800 font-semibold flex items-center hover:underline"
                     >
-                      <Sparkles className="w-3 h-3 mr-1 text-indigo-500" /> ✨ AI Subject Ideas
+                      <Sparkles className="w-3 h-3 mr-1 text-indigo-500" /> AI Subject Ideas
                     </button>
                   </div>
                   <input
@@ -1963,7 +1965,7 @@ export default function MailStudioTab() {
                 onClick={() => setActiveView("gemini")}
                 className="px-2.5 py-1 text-xs font-bold rounded-md border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 flex items-center shadow-2xs"
               >
-                <Sparkles className="w-3.5 h-3.5 mr-1 text-indigo-600" /> ✨ Gemini Studio
+                <Sparkles className="w-3.5 h-3.5 mr-1 text-indigo-600" /> Gemini Studio
               </button>
 
               <button

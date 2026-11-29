@@ -5,6 +5,8 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
 import LeaderboardTable from "@/components/leaderboard/LeaderboardTable";
+import PageVisibilityGuard from "@/components/PageVisibilityGuard";
+import { useSiteVisibility } from "@/context/SiteVisibilityContext";
 import { Trophy, Flame, Target, Sparkles, Zap, Award } from "lucide-react";
 import {
   YellowHexagon,
@@ -25,11 +27,11 @@ function LeaderboardMascot() {
   const [quoteIndex, setQuoteIndex] = useState(0);
 
   const quotes = [
-    "Sprint champions in the house! 🏆",
-    "Solve codelabs to climb ranks! ⚡",
-    "Top 3 unlock exclusive GDG Swag! 🎁",
-    "Daily streaks give bonus XP! 🔥",
-    "Let's see who claims #1! 🚀",
+    "Sprint champions in the house!",
+    "Solve codelabs to climb ranks!",
+    "Top 3 unlock exclusive GDG Swag!",
+    "Daily streaks give bonus XP!",
+    "Let's see who claims #1!",
   ];
 
   const handleMascotClick = (e: React.MouseEvent) => {
@@ -112,7 +114,9 @@ function LeaderboardMascot() {
 }
 
 export default function LeaderboardPage() {
+  const { isSectionEnabled } = useSiteVisibility();
   return (
+    <PageVisibilityGuard pageId="leaderboard">
     <main className="min-h-screen bg-[#f5f1e4] text-[#2c2e2a] relative overflow-hidden pb-32 select-none">
       
       {/* FLOATING GOOGLE LABS ORGANIC SHAPES & STORYBOOK CLOUDS (Hero UI Theme) */}
@@ -163,6 +167,7 @@ export default function LeaderboardPage() {
       <section className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-10 sm:pt-14">
         
         {/* PAGE HEADER: Inter Display Typography & Cheering Mascot */}
+        {isSectionEnabled("leaderboard", "header") && (
         <div className="flex flex-col md:flex-row items-center justify-between gap-8 mb-12">
           
           <div className="text-center md:text-left space-y-4 max-w-2xl">
@@ -190,8 +195,10 @@ export default function LeaderboardPage() {
           </div>
 
         </div>
+        )}
 
         {/* SEASON OVERVIEW STATS (Tactile Cream & White Cards) */}
+        {isSectionEnabled("leaderboard", "statsOverview") && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-12">
           
           <div className="bg-[#ffffff] border border-[#d5d5d4] hover:border-[#2ba0ff] p-5 sm:p-6 rounded-[32px] flex items-center gap-4 transition shadow-xs group">
@@ -245,17 +252,21 @@ export default function LeaderboardPage() {
                 Record Streak
               </span>
               <span className="text-base sm:text-xl font-bold text-[#2c2e2a]">
-                14 Sprints 🔥
+                14 Sprints
               </span>
             </div>
           </div>
 
         </div>
+        )}
 
         {/* INTERACTIVE LEADERBOARD TABLE & CARDS SUITE */}
-        <LeaderboardTable />
+        {isSectionEnabled("leaderboard", "standingsTable") && (
+          <LeaderboardTable />
+        )}
 
       </section>
     </main>
+    </PageVisibilityGuard>
   );
 }

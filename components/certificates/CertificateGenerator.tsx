@@ -1189,7 +1189,7 @@ Amal Jyothi College of Engineering
                                         >
                                             {elements.map((el) => (
                                                 <option key={el.id} value={el.id}>
-                                                    {el.visible ? "👁 " : "🚫 "}
+                                                    {el.visible ? "" : "[Hidden] "}
                                                     {el.label} {el.isCustom ? "(Custom)" : ""}
                                                 </option>
                                             ))}

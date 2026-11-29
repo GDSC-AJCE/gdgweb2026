@@ -255,11 +255,11 @@ function InteractiveMascotVideo() {
   const [greetingIndex, setGreetingIndex] = useState(0);
 
   const greetings = [
-    "Hey there, Innovator! 👋",
-    "Welcome to GDG AJCE! 🚀",
-    "Ready to build with Google? 💡",
-    "Codelabs over lectures! 💻",
-    "Let's innovate together! ✨",
+    "Hey there, Innovator!",
+    "Welcome to GDG AJCE!",
+    "Ready to build with Google?",
+    "Codelabs over lectures!",
+    "Let's innovate together!",
   ];
 
   const cycleGreeting = () => {
@@ -468,7 +468,6 @@ export default function MindMarketHero() {
             className="group inline-flex items-center gap-2 px-6 sm:px-7 py-3 rounded-full bg-[#2563EB] hover:bg-[#1d4ed8] text-white text-[14px] sm:text-[15px] font-semibold transition-all duration-200 hover:-translate-y-[1px] active:scale-95 shadow-sm shadow-blue-500/25"
           >
             <span>Explore Events</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-white/80 group-hover:bg-white transition-colors" />
           </Link>
 
           {/* About Us Button */}

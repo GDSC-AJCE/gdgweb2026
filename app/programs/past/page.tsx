@@ -6,10 +6,13 @@ import { db } from "@/lib/firebase";
 import ProgramCard from "@/components/programs/ProgramCard";
 import ProgramsNavTabs from "@/components/programs/ProgramsNavTabs";
 import LoadingSpinner from "@/components/LoadingSpinner";
+import PageVisibilityGuard from "@/components/PageVisibilityGuard";
+import { useSiteVisibility } from "@/context/SiteVisibilityContext";
 import { CheckCircle2, Award, History, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 export default function PastProgramsPage() {
+  const { isSectionEnabled } = useSiteVisibility();
   const [pastPrograms, setPastPrograms] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -69,25 +72,27 @@ export default function PastProgramsPage() {
   }, []);
 
   return (
+    <PageVisibilityGuard pageId="programsPast">
     <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 pb-32">
-      {/* Header */}
-      <div className="mb-8 text-center max-w-2xl mx-auto space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#34A853]/10 border border-[#34A853]/30 text-xs font-mono text-[#34A853]">
-          <History className="w-3.5 h-3.5 text-[#34A853]" />
-          <span>CHAPTER ARCHIVES</span>
-        </div>
-        <h1 className="text-4xl sm:text-5xl font-extrabold text-[#2c2e2a] tracking-tight">
-          Conducted Events & Workshops
-        </h1>
-        <p className="text-sm text-[#80827f] leading-relaxed">
-          Explore past sessions, hackathons, and symposiums hosted by GDG AJCE. Access resources, session recordings, and verify attendance credentials.
-        </p>
-      </div>
+      {isSectionEnabled("programsPast", "header") && (
+        <>
+          {/* Header */}
+          <div className="mb-8 text-center max-w-2xl mx-auto space-y-4">
+            <h1 className="text-4xl sm:text-5xl font-extrabold text-[#2c2e2a] tracking-tight">
+              Conducted Events & Workshops
+            </h1>
+            <p className="text-sm text-[#80827f] leading-relaxed">
+              Explore past sessions, hackathons, and symposiums hosted by GDG AJCE. Access resources, session recordings, and verify attendance credentials.
+            </p>
+          </div>
 
-      {/* Subnavigation Tabs */}
-      <ProgramsNavTabs />
+          {/* Subnavigation Tabs */}
+          <ProgramsNavTabs />
+        </>
+      )}
 
       {/* Certificate Claim Reminder Banner */}
+      {isSectionEnabled("programsPast", "certificateBanner") && (
       <div className="mb-10 bg-[#ffffff] border border-[#d5d5d4] rounded-3xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs">
         <div className="flex items-center gap-3.5">
           <div className="w-10 h-10 rounded-2xl bg-[#4285F4]/10 border border-[#4285F4]/30 flex items-center justify-center text-[#4285F4] shrink-0">
@@ -105,8 +110,9 @@ export default function PastProgramsPage() {
           View My Certificates →
         </Link>
       </div>
+      )}
 
-      {loading ? (
+      {isSectionEnabled("programsPast", "eventsGrid") && (loading ? (
         <div className="flex justify-center py-24">
           <LoadingSpinner />
         </div>
@@ -140,7 +146,8 @@ export default function PastProgramsPage() {
             ))}
           </div>
         </div>
-      )}
+      ))}
     </section>
+    </PageVisibilityGuard>
   );
 }

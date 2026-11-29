@@ -14,11 +14,11 @@ import {
 } from "@/components/shapes/GoogleLabsShapes";
 
 const MASCOT_404_QUOTES = [
-  "Who forgot to render this chunk? 🗺️",
-  "404: Fell out of the world! ⛏️",
-  "I checked all the blocks... nothing! 🔍",
-  "Let's respawn at base camp! 🚀",
-  "Click me for good build karma! ✨",
+  "Who forgot to render this chunk?",
+  "404: Fell out of the world!",
+  "I checked all the blocks... nothing!",
+  "Let's respawn at base camp!",
+  "Click me for good build karma!",
 ];
 
 export default function NotFound() {
@@ -258,7 +258,6 @@ export default function NotFound() {
           >
             <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
             <span>Respawn at Home</span>
-            <span className="w-2.5 h-2.5 rounded-full bg-[#ffffff] transition-all duration-300 group-hover:scale-125" />
           </Link>
 
           {/* Secondary CTA (White on Cream) */}
@@ -267,7 +266,6 @@ export default function NotFound() {
             className="group inline-flex items-center gap-2.5 px-6 sm:px-7 py-3 rounded-[50px] bg-[#ffffff] hover:bg-[#eae5d7] text-[#2c2e2a] text-[14px] sm:text-[15px] font-medium border border-[#d5d5d4] hover:border-[#2c2e2a]/30 transition-all duration-300 hover:-translate-y-[1px] active:scale-95 shadow-xs"
           >
             <span>Explore Events</span>
-            <span className="w-2.5 h-2.5 rounded-full bg-[#2ba0ff] transition-all duration-300 group-hover:scale-125" />
           </Link>
         </motion.div>
 

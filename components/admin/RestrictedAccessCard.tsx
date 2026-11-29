@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ShieldAlert, Lock, ArrowRight, ArrowLeft, Sparkles } from "lucide-react";
+import { ShieldAlert, Lock, ArrowRight, ArrowLeft, Sparkles, Lightbulb } from "lucide-react";
 import { AdminTab } from "./AdminSidebar";
 import { Button } from "@/components/ui/Button";
 
@@ -96,8 +96,9 @@ export default function RestrictedAccessCard({
       </div>
 
       {/* Alternative suggestion */}
-      <p className="text-xs text-muted-foreground">
-        💡 <span className="font-semibold text-foreground">{details.coreAlternative}</span>
+      <p className="text-xs text-muted-foreground inline-flex items-center justify-center gap-1.5">
+        <Lightbulb className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+        <span className="font-semibold text-foreground">{details.coreAlternative}</span>
       </p>
 
       {/* Navigation Buttons */}
@@ -115,7 +116,6 @@ export default function RestrictedAccessCard({
         <Button
           variant="default"
           size="default"
-          actionDot
           onClick={() => onNavigateTab(details.alternativeTab)}
           className="w-full sm:w-auto"
         >

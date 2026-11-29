@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { useAuth } from "@/context/AuthContext";
+import PageVisibilityGuard from "@/components/PageVisibilityGuard";
+import { useSiteVisibility } from "@/context/SiteVisibilityContext";
 import CustomFormRenderer from "@/components/CustomFormRenderer";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import { resolveName, formatNameFromEmail } from "@/lib/utils";
@@ -31,6 +33,7 @@ import { Label } from "@/components/ui/label";
 
 export default function ExecomPage() {
     const { user, userData, loading: authLoading, googleSignIn } = useAuth();
+    const { isSectionEnabled } = useSiteVisibility();
     
     const [submitting, setSubmitting] = useState(false);
     const [submitted, setSubmitted] = useState(false);
@@ -232,6 +235,10 @@ export default function ExecomPage() {
                 </div>
             </main>
         );
+    }
+
+    if (!isSectionEnabled("execom", "applicationPortal")) {
+        return <PageVisibilityGuard pageId="execom">{null}</PageVisibilityGuard>;
     }
 
     if (!user) {

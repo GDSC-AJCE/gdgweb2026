@@ -67,15 +67,6 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       );
     }
 
-    const dotColorClass =
-      typeof actionDot === "string"
-        ? actionDot
-        : variant === "coral" || variant === "destructive" || variant === "default" || variant === "sky" || variant === "google"
-        ? "bg-white"
-        : variant === "grass" || variant === "emerald"
-        ? "bg-ink-black"
-        : "bg-sky-pop";
-
     return (
       <button
         className={cn(buttonVariants({ variant, size, className }))}
@@ -83,14 +74,6 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {children}
-        {actionDot && (
-          <span
-            className={cn(
-              "w-2 h-2 rounded-full shrink-0 transition-transform duration-300 group-hover:scale-150",
-              dotColorClass
-            )}
-          />
-        )}
       </button>
     );
   }

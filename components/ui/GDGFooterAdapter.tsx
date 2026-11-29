@@ -2,7 +2,7 @@
 
 import React from "react";
 import GDGLogoMark from "./GDGLogoMark";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, MapPin, Mail } from "lucide-react";
 import { FaInstagram, FaTwitter, FaLinkedin } from "react-icons/fa";
 
 export default function GDGFooterAdapter({ className = "" }: { className?: string }) {
@@ -23,12 +23,16 @@ export default function GDGFooterAdapter({ className = "" }: { className?: strin
             </div>
           </div>
 
-          <p className="text-xs sm:text-sm text-gray-400 leading-relaxed font-sans">
-            📍 Amal Jyothi College of Engineering, Kanjirappally, Kerala, India
+          <p className="text-xs sm:text-sm text-gray-400 leading-relaxed font-sans inline-flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5 text-[#EF4444] shrink-0" />
+            <span>Amal Jyothi College of Engineering, Kanjirappally, Kerala, India</span>
           </p>
 
           <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-gray-300">
-            <span>✉️ dsc@amaljyothi.ac.in</span>
+            <span className="inline-flex items-center gap-1.5">
+              <Mail className="w-3.5 h-3.5 text-[#4285F4] shrink-0" />
+              <span>dsc@amaljyothi.ac.in</span>
+            </span>
             <span className="text-gray-600">|</span>
             <span>gdgajce@gmail.com</span>
             <span className="text-gray-600">|</span>

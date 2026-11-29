@@ -67,31 +67,31 @@ const NEGATIVE_PRESETS = [
 const TONE_PRESETS = [
   {
     id: "energetic",
-    label: "⚡ Energetic Community",
+    label: "Energetic Community",
     value: "GDG Community Energetic (Friendly, Tech-forward, Welcoming)",
     desc: "Vibrant, friendly & tech-forward",
   },
   {
     id: "academic",
-    label: "🎓 Formal Academic",
+    label: "Formal Academic",
     value: "Formal, Academic & Respectful (Faculty, Dean & College Administration)",
     desc: "Polished, respectful & institutional",
   },
   {
     id: "reminder",
-    label: "⏰ Urgent 24h Reminder",
+    label: "Urgent 24h Reminder",
     value: "Urgent, Action-Oriented & Deadline Approaching",
     desc: "High-stakes countdown",
   },
   {
     id: "shortlist",
-    label: "🎉 Shortlist Congratulations",
+    label: "Shortlist Congratulations",
     value: "Warm, Celebratory & Congratulations (Selected Candidates)",
     desc: "Celebratory milestone",
   },
   {
     id: "encouragement",
-    label: "🤝 Warm Encouragement",
+    label: "Warm Encouragement",
     value: "Warm, Empathetic, Encouraging & Celebratory",
     desc: "Empathetic community growth",
   },
@@ -201,7 +201,7 @@ export default function GeminiMailStudio({
   // Presets list
   const presets = [
     {
-      label: "🚀 Event Announcement",
+      label: "Event Announcement",
       cat: "Event Announcement",
       color: GDG_COLORS.blue,
       prompt: "Announce our upcoming GDG technical workshop covering modern AI & Cloud tools at AJCE campus.",
@@ -215,7 +215,7 @@ export default function GeminiMailStudio({
       },
     },
     {
-      label: "📱 Flutter & Mobile Sprint",
+      label: "Flutter & Mobile Sprint",
       cat: "Hands-on Workshop",
       color: "#0284c7",
       prompt: "Invite students to an intensive 2-hour Flutter hands-on sprint: build a real cross-platform mobile app connected to Firebase.",
@@ -229,7 +229,7 @@ export default function GeminiMailStudio({
       },
     },
     {
-      label: "✨ Gemini 3.8 AI Hackathon",
+      label: "Gemini 3.8 AI Hackathon",
       cat: "Hackathon & Contest",
       color: "#8b5cf6",
       prompt: "Launch team registrations for the 24-hour Gemini AI Innovation Hackathon. Mention high-value prizes, cloud credits, and mentor feedback.",
@@ -243,7 +243,7 @@ export default function GeminiMailStudio({
       },
     },
     {
-      label: "🎉 Core Team Shortlist",
+      label: "Core Team Shortlist",
       cat: "Core Team Selection",
       color: GDG_COLORS.green,
       prompt: "Congratulate applicant on being shortlisted for the GDG AJCE Core Team! Share their upcoming interview slot and Google Meet invite.",
@@ -257,7 +257,7 @@ export default function GeminiMailStudio({
       },
     },
     {
-      label: "💌 Community Appreciation",
+      label: "Community Appreciation",
       cat: "Application Outcome",
       color: GDG_COLORS.red,
       prompt: "Warm, empathetic email thanking applicant for their interest in GDG Core Team. Acknowledge high volume of applications and enthusiastically welcome them as an active chapter member with exclusive study group invites.",
@@ -270,7 +270,7 @@ export default function GeminiMailStudio({
       },
     },
     {
-      label: "⏰ Session Reminder",
+      label: "Session Reminder",
       cat: "Event Reminder",
       color: GDG_COLORS.yellow,
       prompt: "Urgent 24-hour reminder email for tomorrow's scheduled session. Highlight confirmed seat, requirements (bring laptop + charger), and venue directions.",
@@ -781,7 +781,7 @@ export default function GeminiMailStudio({
                           : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
                       }`}
                     >
-                      <span className="text-[10px]">{active ? "🚫" : "＋"}</span>
+                      <span className="text-[10px]">{active ? <Ban className="w-2.5 h-2.5" /> : "+"}</span>
                       <span>{preset}</span>
                     </button>
                   );
@@ -803,7 +803,7 @@ export default function GeminiMailStudio({
                     onClick={() => setNegativePrompt("")}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
                   >
-                    ✕
+                    <X className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
@@ -828,10 +828,10 @@ export default function GeminiMailStudio({
                 <span className="text-slate-500">Model Tone Mode:</span>
                 <span className="font-semibold text-slate-800">
                   {temperature <= 0.35
-                    ? "🎯 Precise & Structured (0.2)"
+                    ? "Precise & Structured (0.2)"
                     : temperature < 0.85
-                    ? "⚖️ Balanced Community (0.7)"
-                    : "🎨 Creative & Punchy (0.95)"}
+                    ? "Balanced Community (0.7)"
+                    : "Creative & Punchy (0.95)"}
                 </span>
               </div>
 
@@ -849,9 +849,9 @@ export default function GeminiMailStudio({
               {/* Quick Preset Buttons */}
               <div className="grid grid-cols-3 gap-1.5">
                 {[
-                  { val: 0.2, label: "🎯 Precise (0.2)" },
-                  { val: 0.7, label: "⚖️ Balanced (0.7)" },
-                  { val: 0.95, label: "🎨 Creative (0.95)" },
+                  { val: 0.2, label: "Precise (0.2)" },
+                  { val: 0.7, label: "Balanced (0.7)" },
+                  { val: 0.95, label: "Creative (0.95)" },
                 ].map((p) => (
                   <button
                     key={p.val}
@@ -1008,15 +1008,15 @@ export default function GeminiMailStudio({
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 bg-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 >
-                  <option value="Event Announcement">🚀 Event Announcement</option>
-                  <option value="Hands-on Workshop">💻 Hands-on Workshop</option>
-                  <option value="Hackathon & Contest">🏆 Hackathon & Contest</option>
-                  <option value="Core Team Selection">🎉 Core Team Selection</option>
-                  <option value="Application Outcome">💌 Application Outcome</option>
-                  <option value="Speaker Invitation">🎙️ Speaker Invitation</option>
-                  <option value="Certificate & Recognition">📜 Certificate Dispatch</option>
-                  <option value="Event Reminder">⏰ Event Reminder</option>
-                  <option value="Community Newsletter">📰 Community Newsletter</option>
+                  <option value="Event Announcement">Event Announcement</option>
+                  <option value="Hands-on Workshop">Hands-on Workshop</option>
+                  <option value="Hackathon & Contest">Hackathon & Contest</option>
+                  <option value="Core Team Selection">Core Team Selection</option>
+                  <option value="Application Outcome">Application Outcome</option>
+                  <option value="Speaker Invitation">Speaker Invitation</option>
+                  <option value="Certificate & Recognition">Certificate Dispatch</option>
+                  <option value="Event Reminder">Event Reminder</option>
+                  <option value="Community Newsletter">Community Newsletter</option>
                 </select>
               </div>
 
