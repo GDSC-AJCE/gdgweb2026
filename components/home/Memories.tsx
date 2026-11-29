@@ -1,73 +1,93 @@
 "use client";
 
-import { motion } from "framer-motion";
 import Link from "next/link";
 import { ArrowRight, Images } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import { PREVIOUS_GDSC_GALLERY } from "@/lib/data/GalleryData";
 
 export default function Memories() {
-    return (
-        <section className="py-24 px-4 sm:px-6 max-w-7xl mx-auto relative z-10">
-            <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
-                {/* Left Text */}
-                <div className="lg:w-1/2 space-y-6">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-xs font-mono text-gray-400">
-                        <Images className="w-3.5 h-3.5 text-[#FBBC04]" />
-                        <span>// CULTURE & COMMUNITY</span>
-                    </div>
+  const previewPhotos = PREVIOUS_GDSC_GALLERY.slice(0, 3);
 
-                    <h2 className="text-3xl sm:text-5xl font-bold text-white tracking-tight leading-tight">
-                        Moments engineered <br />
-                        <span className="bg-gradient-to-r from-[#4285F4] to-[#34A853] bg-clip-text text-transparent">
-                            through collaboration.
-                        </span>
-                    </h2>
+  return (
+    <section className="py-20 px-4 sm:px-6 max-w-7xl mx-auto relative z-10">
+      <div className="bg-white border border-slate-200 rounded-[32px] p-7 sm:p-12 shadow-xs flex flex-col lg:flex-row items-center gap-10 lg:gap-14">
+        {/* Left Text */}
+        <div className="lg:w-1/2 space-y-5">
+          <Badge
+            variant="outline"
+            className="font-mono text-[11px] uppercase tracking-wider text-[#2563EB] border-[#2563EB]/30 bg-[#2563EB]/5 px-3 py-1"
+          >
+            <Images className="w-3.5 h-3.5 mr-1.5" />
+            Culture &amp; Community
+          </Badge>
 
-                    <p className="text-sm sm:text-base text-gray-400 leading-relaxed max-w-lg">
-                        From campus dev fests to weekend hackathons, midnight debugging sprints, and keynotes, every gathering reinforces our bond as builders.
-                    </p>
+          <h2 className="text-3xl sm:text-5xl font-bold text-[#0f172a] tracking-[-0.035em] leading-[1.08]">
+            Moments engineered through collaboration.
+          </h2>
 
-                    <div className="pt-2">
-                        <Link
-                            href="/gallery"
-                            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-white text-xs font-semibold tracking-wide transition-all group"
-                        >
-                            <span>Browse Chapter Gallery</span>
-                            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform text-[#4285F4]" />
-                        </Link>
-                    </div>
-                </div>
+          <p className="text-sm sm:text-base text-[#64748b] leading-relaxed max-w-lg">
+            From campus dev fests to weekend hackathons, study jams, and keynotes, every gathering strengthens our community of student builders.
+          </p>
 
-                {/* Right Visual Deck */}
-                <div className="lg:w-1/2 relative h-[380px] w-full flex justify-center items-center">
-                    <div className="absolute inset-0 bg-[#4285F4]/10 blur-[100px] rounded-full pointer-events-none" />
+          <div className="pt-1">
+            <Link href="/gallery">
+              <Button className="rounded-full bg-[#2563EB] hover:bg-[#1d4ed8] text-white px-6 h-11 text-xs sm:text-sm font-semibold cursor-pointer group">
+                <span>Browse Chapter Gallery</span>
+                <ArrowRight className="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform" />
+              </Button>
+            </Link>
+          </div>
+        </div>
 
-                    <motion.div
-                        initial={{ rotate: -5, y: 10, opacity: 0 }}
-                        whileInView={{ rotate: -5, y: 0, opacity: 1 }}
-                        transition={{ delay: 0.2 }}
-                        whileHover={{ scale: 1.05, rotate: 0, zIndex: 20 }}
-                        className="absolute left-4 top-8 w-52 sm:w-60 h-72 rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-[#18191b]"
-                    >
-                        <div className="w-full h-full bg-gradient-to-br from-[#4285F4]/20 via-[#18191b] to-black flex flex-col justify-end p-5">
-                            <span className="text-[10px] font-mono text-[#4285F4]">DevFest Keynote</span>
-                            <h4 className="text-xs font-bold text-white mt-1">Keynote & AI Demos</h4>
-                        </div>
-                    </motion.div>
+        {/* Right Bento Photo Preview */}
+        <div className="lg:w-1/2 w-full grid grid-cols-2 gap-3.5 sm:gap-4">
+          {previewPhotos[0] && (
+            <Link
+              href="/gallery"
+              className="col-span-2 group relative h-48 sm:h-56 rounded-[24px] overflow-hidden border border-slate-200 bg-slate-100"
+            >
+              <img
+                src={previewPhotos[0].src}
+                alt={previewPhotos[0].caption}
+                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                loading="lazy"
+              />
+              <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-[#F59E0B] font-semibold">
+                  {previewPhotos[0].category}
+                </span>
+                <h4 className="text-xs sm:text-sm font-semibold text-white mt-0.5 line-clamp-1">
+                  {previewPhotos[0].caption}
+                </h4>
+              </div>
+            </Link>
+          )}
 
-                    <motion.div
-                        initial={{ rotate: 4, y: -10, opacity: 0 }}
-                        whileInView={{ rotate: 4, y: 0, opacity: 1 }}
-                        transition={{ delay: 0.4 }}
-                        whileHover={{ scale: 1.05, rotate: 0, zIndex: 20 }}
-                        className="absolute right-4 bottom-6 w-52 sm:w-60 h-72 rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-[#18191b]"
-                    >
-                        <div className="w-full h-full bg-gradient-to-br from-[#34A853]/20 via-[#18191b] to-black flex flex-col justify-end p-5">
-                            <span className="text-[10px] font-mono text-[#34A853]">Study Jams</span>
-                            <h4 className="text-xs font-bold text-white mt-1">Cloud Architecture Labs</h4>
-                        </div>
-                    </motion.div>
-                </div>
-            </div>
-        </section>
-    );
+          {previewPhotos.slice(1, 3).map((photo) => (
+            <Link
+              key={photo.id}
+              href="/gallery"
+              className="group relative h-36 sm:h-44 rounded-[20px] overflow-hidden border border-slate-200 bg-slate-100"
+            >
+              <img
+                src={photo.src}
+                alt={photo.caption}
+                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                loading="lazy"
+              />
+              <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-[#10B981] font-semibold">
+                  {photo.category}
+                </span>
+                <h4 className="text-xs font-semibold text-white mt-0.5 line-clamp-1">
+                  {photo.caption}
+                </h4>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }

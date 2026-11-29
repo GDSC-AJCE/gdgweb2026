@@ -69,14 +69,6 @@ export default function Footer() {
               >
                 <FaGithub className="w-4 h-4" />
               </a>
-
-              {/* Sign up for our newsletter pill button */}
-              <Link
-                href="/newsletter"
-                className="px-5 py-2.5 rounded-full border border-[#111111]/30 hover:border-[#111111] text-[13px] font-medium text-[#111111] hover:bg-[#f5f5f5] transition active:scale-98"
-              >
-                Sign up for our newsletter
-              </Link>
             </div>
           </div>
 
@@ -101,12 +93,6 @@ export default function Footer() {
                 <li>
                   <Link href="/events" className="hover:text-[#111111] transition">
                     Sessions
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/newsletter" className="hover:text-[#111111] transition flex items-center gap-1.5">
-                    <span>Newsletter</span>
-                    <span className="text-[10px] bg-[#4285F4]/15 text-[#4285F4] font-bold px-1.5 py-0.2 rounded-full">New</span>
                   </Link>
                 </li>
                 <li>
@@ -180,8 +166,8 @@ export default function Footer() {
         </div>
 
         {/* MONUMENTAL DISPLAY SIGNATURE: GDG AJCE */}
-        <div className="pt-14 pb-6 overflow-hidden">
-          <h2 className="font-bold text-[17.5vw] text-[#000000] tracking-[-0.045em] leading-[0.85] m-0 select-none text-left whitespace-nowrap">
+        <div className="pt-14 pb-6">
+          <h2 className="font-bold text-[clamp(2.25rem,13.5vw,12.25rem)] text-[#000000] tracking-[-0.045em] leading-[0.88] m-0 select-none text-left whitespace-nowrap">
             GDG AJCE
           </h2>
         </div>

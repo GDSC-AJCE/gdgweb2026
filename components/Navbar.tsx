@@ -6,10 +6,29 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useSiteVisibility } from "@/context/SiteVisibilityContext";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Shield, Award, User, LogOut, ChevronRight, Sparkles } from "lucide-react";
+import {
+  Menu,
+  Shield,
+  Award,
+  User,
+  LogOut,
+  ChevronRight,
+  Sparkles,
+  Home,
+  Trophy,
+  Images,
+  Info,
+  Calendar,
+  Radio,
+  History,
+  Mail,
+} from "lucide-react";
 import GDGLogoMark from "@/components/ui/GDGLogoMark";
 import GoogleLabsLoadingIcon from "@/components/ui/GoogleLabsLoadingIcon";
 import CreativeProfileAvatar from "@/components/ui/CreativeProfileAvatar";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
@@ -69,12 +88,37 @@ export default function Navbar() {
     ...(isPageEnabled("gallery") ? [{ href: "/gallery", label: "Gallery" }] : []),
   ];
 
-  const OVERFLOW_LINKS = [
-    ...(isPageEnabled("programsOngoing") ? [{ href: "/programs/ongoing", label: "Live & Ongoing" }] : []),
-    ...(isPageEnabled("programsPast") ? [{ href: "/programs/past", label: "Conducted Events" }] : []),
-    ...(isPageEnabled("designSystem") ? [{ href: "/design-system", label: "Design System" }] : []),
-    ...(isPageEnabled("contact") ? [{ href: "/contact", label: "Contact Desk" }] : []),
+  const isRouteActive = (href: string, exact = false) => {
+    if (!pathname) return false;
+    if (href === "/" || exact) return pathname === href;
+    return pathname === href || pathname.startsWith(href + "/");
+  };
+
+  const EXPLORE_LINKS = [
+    ...(isPageEnabled("home") ? [{ href: "/", label: "Home", icon: Home, exact: true }] : []),
+    ...(isPageEnabled("leaderboard") ? [{ href: "/leaderboard", label: "Leaderboard", icon: Trophy }] : []),
+    ...(isPageEnabled("gallery") ? [{ href: "/gallery", label: "Gallery", icon: Images }] : []),
+    ...(isPageEnabled("about") ? [{ href: "/about", label: "About Chapter", icon: Info }] : []),
   ];
+
+  const PROGRAM_LINKS = [
+    ...(isPageEnabled("programs") ? [{ href: "/programs", label: "All Events", icon: Calendar, exact: true }] : []),
+    ...(isPageEnabled("programsOngoing") ? [{ href: "/programs/ongoing", label: "Live & Ongoing", icon: Radio }] : []),
+    ...(isPageEnabled("programsPast") ? [{ href: "/programs/past", label: "Conducted Events", icon: History }] : []),
+  ];
+
+  const CONNECT_LINKS = [
+    ...(isPageEnabled("contact") ? [{ href: "/contact", label: "Contact Desk", icon: Mail }] : []),
+    ...(driveOpen && isPageEnabled("execom")
+      ? [{ href: "/execom", label: "Execom Apply", icon: Sparkles, badge: "Hiring" }]
+      : []),
+  ];
+
+  const DRAWER_SECTIONS = [
+    { title: "Explore", items: EXPLORE_LINKS },
+    { title: "Programs", items: PROGRAM_LINKS },
+    { title: "Connect", items: CONNECT_LINKS },
+  ].filter((section) => section.items.length > 0);
 
   if (pathname?.startsWith("/admin")) {
     return null;
@@ -238,91 +282,224 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* OVERFLOW DRAWER */}
-      <AnimatePresence>
-        {drawerOpen && (
-          <div className="fixed inset-0 z-50 pointer-events-auto">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setDrawerOpen(false)}
-              className="absolute inset-0 bg-slate-900/40 backdrop-blur-xs"
-            />
-
-            <motion.div
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", damping: 25, stiffness: 220 }}
-              className="absolute right-0 top-0 bottom-0 w-[88%] max-w-sm bg-white border-l border-slate-200 p-7 flex flex-col h-full overflow-y-auto shadow-2xl"
-            >
-              <div className="flex justify-between items-center pb-6 border-b border-slate-100">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex items-center justify-center">
-                    <GDGLogoMark width={44} height={26} />
-                  </div>
-                  <span className="text-[16px] font-bold text-[#0f172a]">GDG AJCE</span>
-                </div>
-                <button
-                  onClick={() => setDrawerOpen(false)}
-                  className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-[#0f172a] transition cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="flex flex-col gap-2 py-6">
-                {[...NAV_LINKS, ...OVERFLOW_LINKS].map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setDrawerOpen(false)}
-                    className="px-4 py-3 rounded-2xl text-[15px] font-semibold text-slate-800 bg-slate-50 hover:bg-slate-100 border border-slate-100 transition flex items-center justify-between"
-                  >
-                    <span>{item.label}</span>
-                    <ChevronRight className="w-4 h-4 text-slate-400" />
-                  </Link>
-                ))}
-              </div>
-
-              <div className="mt-auto pt-6 border-t border-slate-100">
-                {!user ? (
-                  <button
-                    onClick={() => {
-                      handleLogin();
-                      setDrawerOpen(false);
-                    }}
-                    className="w-full py-3.5 bg-[#0f172a] hover:bg-black text-white font-semibold rounded-2xl text-[15px] flex items-center justify-center gap-2 shadow-md transition cursor-pointer"
-                  >
-                    <span>Get Started</span>
-                  </button>
-                ) : (
-                  <div className="space-y-3">
-                    <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3">
-                      <CreativeProfileAvatar
-                        src={user.photoURL}
-                        name={user.displayName || user.email}
-                        size="md"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[13px] font-bold text-[#0f172a] truncate">{user.displayName}</p>
-                        <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
-                      </div>
-                    </div>
-                    <button
-                      onClick={handleLogout}
-                      className="w-full py-2.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] text-white font-semibold text-xs shadow-xs transition cursor-pointer"
-                    >
-                      Sign Out
-                    </button>
-                  </div>
-                )}
-              </div>
-            </motion.div>
+      {/* ORGANIZED OVERFLOW / MOBILE NAVIGATION SHEET */}
+      <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+        <SheetContent
+          side="right"
+          className="w-[88%] sm:max-w-sm bg-white border-l border-slate-200 p-0 flex flex-col h-full select-none overflow-hidden"
+        >
+          {/* Top 4-color Google Accent Strip */}
+          <div className="h-1 w-full grid grid-cols-4 shrink-0">
+            <div className="bg-[#2563EB]" />
+            <div className="bg-[#EF4444]" />
+            <div className="bg-[#F59E0B]" />
+            <div className="bg-[#10B981]" />
           </div>
-        )}
-      </AnimatePresence>
+
+          <SheetHeader className="px-6 py-4 border-b border-slate-100 text-left shrink-0">
+            <div className="flex items-center gap-2.5">
+              <GDGLogoMark width={40} height={24} />
+              <div>
+                <SheetTitle className="text-[16px] font-bold text-[#0f172a] leading-none">
+                  GDG AJCE
+                </SheetTitle>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  On Campus Navigation
+                </p>
+              </div>
+            </div>
+          </SheetHeader>
+
+          <div className="flex-1 overflow-y-auto px-5 py-5 space-y-6">
+            {DRAWER_SECTIONS.map((section, sectionIdx) => (
+              <motion.div
+                key={section.title}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, delay: 0.05 + sectionIdx * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                className="space-y-1.5"
+              >
+                <p className="px-3 text-[11px] font-mono uppercase tracking-wider text-slate-400 font-semibold">
+                  {section.title}
+                </p>
+                <div className="space-y-1">
+                  {section.items.map((item, itemIdx) => {
+                    const Icon = item.icon;
+                    const active = isRouteActive(item.href, (item as any).exact);
+                    return (
+                      <motion.div
+                        key={item.href}
+                        initial={{ opacity: 0, x: 14 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{
+                          duration: 0.24,
+                          delay: 0.08 + sectionIdx * 0.06 + itemIdx * 0.035,
+                          ease: [0.16, 1, 0.3, 1],
+                        }}
+                        whileHover={{ x: 3 }}
+                        whileTap={{ scale: 0.985 }}
+                      >
+                        <Link
+                          href={item.href}
+                          onClick={() => setDrawerOpen(false)}
+                          className={`group px-3 py-2.5 rounded-2xl text-[14px] transition-colors flex items-center justify-between border ${
+                            active
+                              ? "bg-[#2563EB]/10 text-[#2563EB] border-[#2563EB]/20 font-semibold shadow-2xs"
+                              : "bg-transparent text-slate-700 hover:bg-slate-50 border-transparent hover:border-slate-200/70 font-medium"
+                          }`}
+                        >
+                          <span className="flex items-center gap-3 min-w-0">
+                            <span
+                              className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                                active
+                                  ? "bg-[#2563EB] text-white shadow-xs"
+                                  : "bg-slate-100 text-slate-500 group-hover:bg-white group-hover:text-[#0f172a] group-hover:shadow-2xs"
+                              }`}
+                            >
+                              <Icon className="w-4 h-4" />
+                            </span>
+                            <span className="truncate">{item.label}</span>
+                          </span>
+                          <span className="flex items-center gap-2 shrink-0">
+                            {(item as any).badge && (
+                              <Badge className="bg-[#10B981] hover:bg-[#10B981] text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0 border-0">
+                                {(item as any).badge}
+                              </Badge>
+                            )}
+                            <ChevronRight
+                              className={`w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 ${
+                                active ? "text-[#2563EB]" : "text-slate-300 group-hover:text-slate-500"
+                              }`}
+                            />
+                          </span>
+                        </Link>
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            ))}
+
+            {/* Account Section when signed in */}
+            {user && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                className="space-y-1.5"
+              >
+                <p className="px-3 text-[11px] font-mono uppercase tracking-wider text-slate-400 font-semibold">
+                  Account
+                </p>
+                <div className="space-y-1">
+                  <motion.div whileHover={{ x: 3 }} whileTap={{ scale: 0.985 }}>
+                    <Link
+                      href="/profile"
+                      onClick={() => setDrawerOpen(false)}
+                      className={`group px-3 py-2.5 rounded-2xl text-[14px] transition-colors flex items-center justify-between border ${
+                        isRouteActive("/profile", true)
+                          ? "bg-[#2563EB]/10 text-[#2563EB] border-[#2563EB]/20 font-semibold shadow-2xs"
+                          : "text-slate-700 hover:bg-slate-50 border-transparent hover:border-slate-200/70 font-medium"
+                      }`}
+                    >
+                      <span className="flex items-center gap-3">
+                        <span className="w-8 h-8 rounded-xl bg-[#2563EB]/10 text-[#2563EB] flex items-center justify-center shrink-0">
+                          <User className="w-4 h-4" />
+                        </span>
+                        <span>Profile &amp; Tracks</span>
+                      </span>
+                      <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-slate-500 transition-transform duration-200 group-hover:translate-x-0.5" />
+                    </Link>
+                  </motion.div>
+
+                  <motion.div whileHover={{ x: 3 }} whileTap={{ scale: 0.985 }}>
+                    <Link
+                      href="/profile/certificates"
+                      onClick={() => setDrawerOpen(false)}
+                      className={`group px-3 py-2.5 rounded-2xl text-[14px] transition-colors flex items-center justify-between border ${
+                        isRouteActive("/profile/certificates")
+                          ? "bg-[#10B981]/10 text-[#059669] border-[#10B981]/20 font-semibold shadow-2xs"
+                          : "text-slate-700 hover:bg-slate-50 border-transparent hover:border-slate-200/70 font-medium"
+                      }`}
+                    >
+                      <span className="flex items-center gap-3">
+                        <span className="w-8 h-8 rounded-xl bg-[#10B981]/10 text-[#10B981] flex items-center justify-center shrink-0">
+                          <Award className="w-4 h-4" />
+                        </span>
+                        <span>My Certificates</span>
+                      </span>
+                      <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-slate-500 transition-transform duration-200 group-hover:translate-x-0.5" />
+                    </Link>
+                  </motion.div>
+
+                  {isCoreOrAdmin && (
+                    <motion.div whileHover={{ x: 3 }} whileTap={{ scale: 0.985 }}>
+                      <Link
+                        href="/admin"
+                        onClick={() => setDrawerOpen(false)}
+                        className="group px-3 py-2.5 rounded-2xl text-[14px] font-semibold text-[#2563EB] bg-blue-50 hover:bg-blue-100/80 border border-blue-100 transition-colors flex items-center justify-between"
+                      >
+                        <span className="flex items-center gap-3">
+                          <span className="w-8 h-8 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shrink-0">
+                            <Shield className="w-4 h-4" />
+                          </span>
+                          <span>Admin Console</span>
+                        </span>
+                        <ChevronRight className="w-4 h-4 text-[#2563EB]/70 transition-transform duration-200 group-hover:translate-x-0.5" />
+                      </Link>
+                    </motion.div>
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </div>
+
+          {/* Drawer Footer */}
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, delay: 0.2 }}
+            className="p-5 border-t border-slate-100 bg-[#f8fafc]/70 shrink-0"
+          >
+            {!user ? (
+              <Button
+                type="button"
+                onClick={() => {
+                  handleLogin();
+                  setDrawerOpen(false);
+                }}
+                className="w-full h-11 rounded-full bg-[#2563EB] hover:bg-[#1d4ed8] text-white font-semibold text-sm shadow-xs cursor-pointer"
+              >
+                Get Started
+              </Button>
+            ) : (
+              <div className="space-y-3">
+                <div className="p-3 rounded-2xl bg-white border border-slate-200 flex items-center gap-3">
+                  <CreativeProfileAvatar
+                    src={user.photoURL}
+                    name={user.displayName || user.email}
+                    size="md"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold text-[#0f172a] truncate">
+                      {user.displayName}
+                    </p>
+                    <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
+                  </div>
+                </div>
+                <Button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full h-10 rounded-full bg-[#EF4444] hover:bg-[#DC2626] text-white font-semibold text-xs shadow-xs cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5 mr-1.5" />
+                  <span>Sign Out</span>
+                </Button>
+              </div>
+            )}
+          </motion.div>
+        </SheetContent>
+      </Sheet>
     </>
   );
 }
