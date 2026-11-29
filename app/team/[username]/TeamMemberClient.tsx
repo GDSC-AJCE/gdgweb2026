@@ -305,7 +305,7 @@ export default function TeamMemberClient({ username }: { username: string }) {
                                         <div className="p-6 rounded-3xl bg-[#f5f1e4] border border-[#d5d5d4] relative overflow-hidden">
                                             <p className="text-sm font-medium italic text-[#2c2e2a] mb-3">"{widget.data.text}"</p>
                                             {widget.data.author && (
-                                                <p className="text-[11px] font-mono text-[#80827f] uppercase tracking-widest text-right">— {widget.data.author}</p>
+                                                <p className="text-[11px] font-mono text-[#80827f] uppercase tracking-widest text-right">- {widget.data.author}</p>
                                             )}
                                         </div>
                                     )}

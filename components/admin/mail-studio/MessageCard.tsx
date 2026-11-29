@@ -165,7 +165,7 @@ export function MessageCard({
 
           <div>
             <p className="mb-2 text-body-medium text-text-primary">
-              Personalisation tags <span className="text-caption-1-regular text-text-tertiary">— click to copy</span>
+              Personalisation tags <span className="text-caption-1-regular text-text-tertiary">- click to copy</span>
             </p>
             <MergeTags />
           </div>

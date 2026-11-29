@@ -137,7 +137,7 @@ function CampaignTile({ progress, remainingSteps, onReview }: CampaignTileProps)
     ? progress.statusText
     : progress.finished
       ? progress.failCount > 0
-        ? `${progress.failCount} failed — check the recipient list`
+        ? `${progress.failCount} failed - check the recipient list`
         : "Last campaign delivered"
       : remainingSteps === 0
         ? "Everything is set. Send a test first."

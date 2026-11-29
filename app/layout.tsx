@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: "GDG AJCE — Google Developer Groups on Campus",
+    title: "GDG AJCE - Google Developer Groups on Campus",
     description: "Student developer community building with Google AI, Cloud, Android, Web, and Open Source at Amal Jyothi College of Engineering.",
     url: "https://gdgajce.vercel.app",
     siteName: "GDG AJCE",
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "GDG AJCE — Google Developer Groups on Campus",
+    title: "GDG AJCE - Google Developer Groups on Campus",
     description: "Student developer community building with Google AI, Cloud, Android, Web, and Open Source at Amal Jyothi College of Engineering.",
   },
 };
