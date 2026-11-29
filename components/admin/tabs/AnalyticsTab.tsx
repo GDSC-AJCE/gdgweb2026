@@ -895,9 +895,10 @@ export default function AnalyticsTab({
               variant="ghost"
               size="sm"
               onClick={() => onNavigateTab("applications")}
-              className="text-rose-600 font-semibold hover:underline hover:bg-rose-50 h-auto p-0 text-xs"
+              className="text-rose-600 font-semibold hover:underline hover:bg-rose-50 h-auto p-0 text-xs inline-flex items-center gap-1"
             >
-              Open Candidate Roster →
+              <span>Open Candidate Roster</span>
+              <ChevronRight className="w-3.5 h-3.5" />
             </Button>
           </div>
         </div>
@@ -1017,9 +1018,10 @@ export default function AnalyticsTab({
               variant="ghost"
               size="sm"
               onClick={() => onNavigateTab("funds")}
-              className="text-emerald-700 font-semibold hover:underline hover:bg-emerald-50 h-auto p-0 text-xs"
+              className="text-emerald-700 font-semibold hover:underline hover:bg-emerald-50 h-auto p-0 text-xs inline-flex items-center gap-1"
             >
-              Open Treasury Ledger →
+              <span>Open Treasury Ledger</span>
+              <ChevronRight className="w-3.5 h-3.5" />
             </Button>
           </div>
         </CardContent>

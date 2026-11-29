@@ -36,13 +36,12 @@ export default function SmoothScrollProvider({
       return;
     }
 
-    // Initialize Lenis smooth scroll matching MindMarket's exact momentum & damping parameters
     const lenis = new Lenis({
-      lerp: 0.09, // Buttery soft cream-paper inertia damping
-      duration: 1.2,
+      lerp: 0.16,
+      duration: 0.85,
       smoothWheel: true,
-      wheelMultiplier: 1.0,
-      touchMultiplier: 1.8,
+      wheelMultiplier: 1.05,
+      touchMultiplier: 1.5,
       infinite: false,
     });
 

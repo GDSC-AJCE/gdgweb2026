@@ -72,8 +72,7 @@ export const SITE_PAGES_SCHEMA: SitePageSchema[] = [
     route: "/about",
     description: "Chapter mission, core pillars, executive committee, and FAQ.",
     sections: [
-      { id: "hero", label: "Hero & Community Banner", description: "Chapter introduction and WhatsApp community banner." },
-      { id: "pillars", label: "Core Pillars", description: "Three core pillars of GDG on Campus AJCE." },
+      { id: "hero", label: "Hero & Chapter Showcase", description: "Chapter introduction, fanned photo cards, and CTAs." },
       { id: "execom", label: "Executive Committee & Leads", description: "Year selector and team member showcase grid." },
       { id: "faq", label: "Frequently Asked Questions", description: "Expandable FAQ accordion." },
     ],

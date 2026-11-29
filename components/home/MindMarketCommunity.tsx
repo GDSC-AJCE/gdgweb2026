@@ -110,11 +110,7 @@ export default function MindMarketCommunity() {
       <div className="max-w-[1200px] mx-auto space-y-16">
         
         {/* SECTION HEADER */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.75, ease: [0.38, 0.005, 0.215, 1.0] }}
+        <div
           className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-4"
         >
           <div className="space-y-2">
@@ -125,17 +121,13 @@ export default function MindMarketCommunity() {
           <p className="text-[17px] font-normal text-slate-600 max-w-md leading-relaxed">
             Our campus community ranks among the most active developer chapters in Kerala. Earn badges, build portfolio solutions, and celebrate peer milestones.
           </p>
-        </motion.div>
+        </div>
 
         {/* 2-COLUMN SPLIT: Leaderboard (Left) + Credential & Solution Challenge (Right) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
           {/* LEFT: ARENA LEADERBOARD CARD */}
-          <motion.div
-            initial={{ opacity: 0, y: 32 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.8, ease: [0.38, 0.005, 0.215, 1.0] }}
+          <div
             className="lg:col-span-7 rounded-[40px] bg-white border border-slate-200 p-6 sm:p-8 lg:p-10 flex flex-col justify-between shadow-sm"
           >
             <div className="space-y-6">
@@ -253,17 +245,13 @@ export default function MindMarketCommunity() {
                 Live Community Standings
               </span>
             </div>
-          </motion.div>
+          </div>
 
           {/* RIGHT: CREDENTIALS & SOLUTION CHALLENGE CARDS */}
           <div className="lg:col-span-5 flex flex-col gap-8">
             
             {/* CARD 1: VERIFIED SKILL BADGES */}
-            <motion.div
-              initial={{ opacity: 0, y: 32 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.8, delay: 0.1, ease: [0.38, 0.005, 0.215, 1.0] }}
+            <div
               className="rounded-[40px] bg-white border border-slate-200 p-6 sm:p-8 flex flex-col justify-between flex-1 shadow-sm"
             >
               <div className="space-y-4">
@@ -295,14 +283,10 @@ export default function MindMarketCommunity() {
                   <ArrowUpRight className="w-4 h-4 text-slate-400" />
                 </Link>
               </div>
-            </motion.div>
+            </div>
 
             {/* CARD 2: GOOGLE SOLUTION CHALLENGE */}
-            <motion.div
-              initial={{ opacity: 0, y: 32 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.8, delay: 0.2, ease: [0.38, 0.005, 0.215, 1.0] }}
+            <div
               className="rounded-[40px] bg-white border border-slate-200 p-6 sm:p-8 flex flex-col justify-between flex-1 shadow-sm"
             >
               <div className="space-y-4">
@@ -325,7 +309,7 @@ export default function MindMarketCommunity() {
                   Amal Jyothi Chapter
                 </span>
               </div>
-            </motion.div>
+            </div>
 
           </div>
         </div>

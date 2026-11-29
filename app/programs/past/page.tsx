@@ -8,7 +8,7 @@ import ProgramsNavTabs from "@/components/programs/ProgramsNavTabs";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import PageVisibilityGuard from "@/components/PageVisibilityGuard";
 import { useSiteVisibility } from "@/context/SiteVisibilityContext";
-import { CheckCircle2, Award, History, ArrowRight } from "lucide-react";
+import { CheckCircle2, Award, History, ArrowRight, ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 export default function PastProgramsPage() {
@@ -105,9 +105,10 @@ export default function PastProgramsPage() {
         </div>
         <Link
           href="/profile/certificates"
-          className="px-5 py-2.5 rounded-[50px] bg-[#2c2e2a] text-white hover:bg-[#1a1a1a] text-xs font-semibold transition shrink-0 shadow-xs"
+          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[50px] bg-[#2c2e2a] text-white hover:bg-[#1a1a1a] text-xs font-semibold transition shrink-0 shadow-xs"
         >
-          View My Certificates →
+          <span>View My Certificates</span>
+          <ChevronRight className="w-3.5 h-3.5" />
         </Link>
       </div>
       )}

@@ -15,6 +15,7 @@ import {
   Maximize2,
   ChevronDown,
   ChevronUp,
+  ChevronRight,
   AlertCircle,
   CheckCircle,
   Key,
@@ -1517,8 +1518,9 @@ export default function GeminiMailStudio({
                           Style: {subj.style}
                         </span>
                       </div>
-                      <span className="text-[11px] font-semibold text-blue-600 opacity-0 group-hover:opacity-100 transition">
-                        Select →
+                      <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-blue-600 opacity-0 group-hover:opacity-100 transition">
+                        <span>Select</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
                       </span>
                     </div>
                   ))}
@@ -1628,7 +1630,8 @@ export default function GeminiMailStudio({
                   className="h-8 px-4 text-xs font-bold rounded-lg bg-blue-600 text-white hover:bg-blue-700 shadow-xs gap-1.5 cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>Use in Dispatch Hub →</span>
+                  <span>Use in Dispatch Hub</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
                 </Button>
               </div>
             </div>

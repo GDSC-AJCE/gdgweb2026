@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Play, Pause, ArrowRight, Sparkles, Terminal, Code2 } from "lucide-react";
+import { Play, Pause, ArrowRight, ChevronRight, Sparkles, Terminal, Code2 } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function MindMarketTracks() {
@@ -31,11 +31,7 @@ export default function MindMarketTracks() {
           <div className="flex flex-col gap-6">
             
             {/* Card 1: Student Story Quote Card */}
-            <motion.div
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.65, ease: [0.38, 0.005, 0.215, 1.0] }}
+            <div
               className="rounded-[36px] bg-white border border-slate-200 p-7 sm:p-9 flex flex-col justify-between flex-1 min-h-[300px] hover:border-[#10B981] transition-colors duration-300 shadow-sm"
             >
               <div>
@@ -62,14 +58,10 @@ export default function MindMarketTracks() {
                 <span>Student Story</span>
                 <span className="font-mono text-[#2563EB]">#CommunityImpact</span>
               </div>
-            </motion.div>
+            </div>
 
             {/* Card 2: AI & Machine Learning Track (Emerald Green) */}
-            <motion.div
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.65, delay: 0.1, ease: [0.38, 0.005, 0.215, 1.0] }}
+            <div
               className="rounded-[36px] bg-[#10B981] p-7 sm:p-8 relative overflow-hidden flex flex-col justify-between min-h-[220px] transition-transform duration-300 hover:-translate-y-1 shadow-md shadow-emerald-500/15 text-white"
             >
               <div>
@@ -88,8 +80,8 @@ export default function MindMarketTracks() {
                   className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-white text-[#0f172a] text-[14px] font-bold transition-all duration-300 hover:shadow-md hover:scale-[1.02] active:scale-95 group w-fit"
                 >
                   <span>Explore Track</span>
-                  <span className="w-6 h-6 rounded-full bg-[#0f172a] text-white flex items-center justify-center text-xs group-hover:translate-x-0.5 transition-transform">
-                    →
+                  <span className="w-6 h-6 rounded-full bg-[#0f172a] text-white flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+                    <ChevronRight className="w-3.5 h-3.5" />
                   </span>
                 </Link>
               </div>
@@ -102,7 +94,7 @@ export default function MindMarketTracks() {
                   <ellipse cx="55" cy="105" rx="28" ry="24" fill="#ffffff" fillOpacity="0.18" />
                 </svg>
               </div>
-            </motion.div>
+            </div>
 
           </div>
 
@@ -110,11 +102,7 @@ export default function MindMarketTracks() {
           <div className="flex flex-col gap-6">
             
             {/* Card 3: Google Cloud & DevOps (Warm Amber Gold) */}
-            <motion.div
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.65, delay: 0.05, ease: [0.38, 0.005, 0.215, 1.0] }}
+            <div
               className="rounded-[36px] bg-[#F59E0B] p-7 sm:p-8 pt-12 sm:pt-12 relative flex flex-col justify-between min-h-[250px] transition-transform duration-300 hover:-translate-y-1 shadow-md shadow-amber-500/15 text-[#0f172a]"
             >
               {/* Cute Code Token nested in top notch matching background */}
@@ -145,14 +133,10 @@ export default function MindMarketTracks() {
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
-            </motion.div>
+            </div>
 
             {/* Card 4: Web & Mobile Engineering (Electric Blue) */}
-            <motion.div
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.65, delay: 0.15, ease: [0.38, 0.005, 0.215, 1.0] }}
+            <div
               className="rounded-[36px] bg-[#2563EB] p-7 sm:p-8 text-white relative overflow-hidden flex flex-col justify-between flex-1 min-h-[290px] transition-transform duration-300 hover:-translate-y-1 shadow-md shadow-blue-500/15"
             >
               <div>
@@ -207,7 +191,7 @@ export default function MindMarketTracks() {
 
                 <span className="text-[11px] font-mono text-slate-500 shrink-0">12:30</span>
               </div>
-            </motion.div>
+            </div>
 
           </div>
 
@@ -215,11 +199,7 @@ export default function MindMarketTracks() {
           <div className="flex flex-col gap-6">
             
             {/* Card 5: Open Source & Solution Challenge (Crimson Red) */}
-            <motion.div
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.65, delay: 0.1, ease: [0.38, 0.005, 0.215, 1.0] }}
+            <div
               className="rounded-[36px] bg-[#EF4444] p-7 sm:p-8 text-white flex flex-col justify-between min-h-[220px] transition-transform duration-300 hover:-translate-y-1 shadow-md shadow-red-500/15"
             >
               <div>
@@ -243,14 +223,10 @@ export default function MindMarketTracks() {
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
-            </motion.div>
+            </div>
 
             {/* Card 6: Chapter Impact Stats (Vibrant Purple) */}
-            <motion.div
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.65, delay: 0.2, ease: [0.38, 0.005, 0.215, 1.0] }}
+            <div
               className="rounded-[36px] bg-[#8B5CF6] p-7 sm:p-8 text-white relative overflow-hidden flex flex-col justify-between flex-1 min-h-[340px] transition-transform duration-300 hover:-translate-y-1 shadow-md shadow-purple-500/15"
             >
               {/* Organic White Flower Petals peaking in from Top Edge */}
@@ -296,7 +272,7 @@ export default function MindMarketTracks() {
                 <span>Verified Chapter</span>
                 <span className="font-mono">GDG AJCE // 2026</span>
               </div>
-            </motion.div>
+            </div>
 
           </div>
 
