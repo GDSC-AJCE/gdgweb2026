@@ -81,7 +81,7 @@ export default function Navbar() {
 
   const NAV_LINKS = [
     ...(isPageEnabled("home") ? [{ href: "/", label: "Home" }] : []),
-    ...(driveOpen && isPageEnabled("execom") ? [{ href: "/execom", label: "Execom Apply", badge: "Hiring" }] : []),
+    ...(driveOpen && isPageEnabled("execom") ? [{ href: "/execom", label: "Execom Apply" }] : []),
     ...(isPageEnabled("programs") ? [{ href: "/programs", label: "Events" }] : []),
     ...(isPageEnabled("leaderboard") ? [{ href: "/leaderboard", label: "Leaderboard" }] : []),
     ...(isPageEnabled("about") ? [{ href: "/about", label: "About" }] : []),
@@ -110,7 +110,7 @@ export default function Navbar() {
   const CONNECT_LINKS = [
     ...(isPageEnabled("contact") ? [{ href: "/contact", label: "Contact Desk", icon: Mail }] : []),
     ...(driveOpen && isPageEnabled("execom")
-      ? [{ href: "/execom", label: "Execom Apply", icon: Sparkles, badge: "Hiring" }]
+      ? [{ href: "/execom", label: "Execom Apply", icon: Sparkles }]
       : []),
   ];
 
@@ -127,20 +127,20 @@ export default function Navbar() {
   return (
     <>
       {/* FLOATING PILL NAVIGATION BAR */}
-      <header className="sticky top-6 sm:top-8 z-50 w-full px-4 sm:px-6 select-none pointer-events-none transition-all">
+      <header className="sticky top-4 sm:top-7 z-50 w-full px-3 sm:px-6 select-none pointer-events-none transition-all">
         <div className="max-w-[980px] mx-auto">
-          <div className="pointer-events-auto bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-[50px] px-3.5 sm:px-5 py-2.5 flex items-center justify-between transition-all shadow-md shadow-slate-900/5">
+          <div className="pointer-events-auto bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-[50px] px-3.5 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between transition-all shadow-md shadow-slate-900/5">
             
             {/* BRAND LOGO CONTAINER */}
-            <Link href="/" className="flex items-center gap-2.5 group py-0.5">
+            <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group py-0.5">
               <div className="flex items-center justify-center group-hover:scale-105 transition-transform">
-                <GDGLogoMark width={48} height={28} />
+                <GDGLogoMark width={42} height={24} className="sm:w-[48px] sm:h-[28px]" />
               </div>
               <div className="flex flex-col">
-                <span className="text-[16px] font-bold tracking-tight text-[#0f172a] leading-none">
+                <span className="text-[15px] sm:text-[16px] font-bold tracking-tight text-[#0f172a] leading-none">
                   GDG AJCE
                 </span>
-                <span className="text-[11px] font-medium text-slate-500 leading-tight">
+                <span className="text-[10px] sm:text-[11px] font-medium text-slate-500 leading-tight">
                   On Campus
                 </span>
               </div>
@@ -164,45 +164,31 @@ export default function Navbar() {
                     }`}
                   >
                     <span>{link.label}</span>
-                    {(link as any).badge && (
-                      <span className="px-2 py-0.5 rounded-full bg-[#10B981] text-white text-[10px] font-bold uppercase tracking-wider animate-pulse shadow-xs">
-                        {(link as any).badge}
-                      </span>
-                    )}
                   </Link>
                 );
               })}
             </nav>
 
-            {/* RIGHT GROUP: Menu Toggle Button (#10B981) + Primary CTA */}
-            <div className="flex items-center gap-2 sm:gap-3">
-              
-              {/* MENU TOGGLE BUTTON (Vibrant Emerald Button with icon) */}
-              <button
-                onClick={() => setDrawerOpen(true)}
-                className="w-10 h-10 rounded-[50px] bg-[#10B981] hover:bg-[#059669] flex items-center justify-center text-white transition-all shadow-sm hover:shadow-md hover:scale-105 active:scale-95 cursor-pointer"
-                title="Open menu"
-              >
-                <Menu className="w-5 h-5 stroke-[2.4]" />
-              </button>
-
+            {/* RIGHT GROUP: Primary CTA + Mobile-Only Minimal Menu Toggle */}
+            <div className="flex items-center gap-1.5 sm:gap-2.5">
               {/* PRIMARY CTA BUTTON */}
               {loading ? (
-                <div className="w-10 h-10 rounded-[50px] bg-white border border-slate-200 flex items-center justify-center shadow-xs">
-                  <GoogleLabsLoadingIcon size={20} variant="rosette" />
+                <div className="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center shadow-2xs">
+                  <GoogleLabsLoadingIcon size={18} variant="rosette" />
                 </div>
               ) : !user ? (
                 <button
                   onClick={handleLogin}
-                  className="group inline-flex items-center gap-2 sm:gap-2.5 px-3 sm:px-5 py-2.5 rounded-[50px] bg-white hover:bg-slate-50 text-[#0f172a] text-[14px] sm:text-[15px] font-semibold border border-slate-200 hover:border-blue-500/50 shadow-sm hover:shadow transition-all duration-300 hover:-translate-y-[1px] active:scale-95 cursor-pointer"
+                  className="inline-flex items-center justify-center px-4 sm:px-5 py-2 rounded-full bg-[#0f172a] hover:bg-[#2563EB] text-white text-xs sm:text-[14px] font-semibold transition-colors cursor-pointer"
                 >
+                  <span className="sm:hidden">Sign In</span>
                   <span className="hidden sm:inline">Get Started</span>
                 </button>
               ) : (
                 <div className="relative">
                   <button
                     onClick={() => setMenuOpen(!menuOpen)}
-                    className="flex items-center gap-2 p-1 pr-3 rounded-[50px] bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
+                    className="flex items-center gap-2 p-1 sm:pr-3 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
                   >
                     <CreativeProfileAvatar
                       src={user.photoURL}
@@ -210,7 +196,7 @@ export default function Navbar() {
                       size="custom"
                       className="w-7 h-7"
                     />
-                    <span className="text-[13px] font-semibold text-[#0f172a] max-w-[90px] truncate">
+                    <span className="hidden sm:inline text-[13px] font-semibold text-[#0f172a] max-w-[90px] truncate">
                       {user.displayName?.split(" ")[0]}
                     </span>
                   </button>
@@ -276,6 +262,17 @@ export default function Navbar() {
                   </AnimatePresence>
                 </div>
               )}
+
+              {/* MOBILE-ONLY MINIMAL MENU TOGGLE BUTTON */}
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                className="md:hidden w-9 h-9 rounded-full text-[#0f172a] hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Open navigation menu"
+                title="Menu"
+              >
+                <Menu className="w-5 h-5 stroke-[2]" />
+              </button>
             </div>
 
           </div>

@@ -404,10 +404,10 @@ export default function OngoingEventsSection() {
               <div className="pt-5">
                 <Link
                   href="/programs"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0f172a] hover:text-[#2563EB] transition-colors group"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f172a] hover:text-[#2563EB] transition-colors group"
                 >
-                  <span>Explore all active & ongoing sessions</span>
-                  <span className="group-hover:translate-x-1 transition-transform">→</span>
+                  <span>Explore all active &amp; ongoing sessions</span>
+                  <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
               </div>
             </div>
@@ -451,13 +451,9 @@ export default function OngoingEventsSection() {
             >
               {events.map((event, idx) => {
                 return (
-                  <motion.div
+                  <div
                     key={event.id || idx}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5, delay: idx * 0.1 }}
-                    className="snap-start flex-shrink-0 w-[260px] sm:w-[325px] rounded-[32px] bg-white border border-slate-200 p-5 sm:p-6 flex flex-col justify-between shadow-sm hover:border-slate-300 hover:shadow-md transition-all duration-300 group"
+                    className="snap-start flex-shrink-0 w-[260px] sm:w-[325px] rounded-[32px] bg-white border border-slate-200 p-5 sm:p-6 flex flex-col justify-between shadow-sm hover:border-slate-300 hover:shadow-md transition-[border-color,box-shadow] duration-200 group"
                   >
                     <div>
                       {/* Top Row: Pill Chip + Round Arrow Link Button */}
@@ -499,7 +495,7 @@ export default function OngoingEventsSection() {
                         aspectRatio="auto"
                       />
                     </div>
-                  </motion.div>
+                  </div>
                 );
               })}
             </div>

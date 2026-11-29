@@ -10,7 +10,7 @@ import PageVisibilityGuard from "@/components/PageVisibilityGuard";
 import { useSiteVisibility } from "@/context/SiteVisibilityContext";
 import { GDG_EXECOM_2026, GDG_ALUMNI_2025, GDG_ALUMNI_2024, ExecomMember } from "@/lib/data/TeamData";
 import { Button } from "@/components/ui/Button";
-import { ArrowUpRight, Plus, Minus } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Plus, Minus } from "lucide-react";
 
 const FAQS = [
   {
@@ -177,24 +177,24 @@ export default function AboutPage() {
   const pillars = [
     {
       index: "01",
-      tag: "Connect",
-      dotColor: "bg-[#2563EB]",
+      tag: "CONNECT",
+      squareColor: "bg-[#2563EB]",
       title: "Meet & Collaborate",
       description:
         "Meet peers across campus who care about craft and developer tools. Every branch and skill level is welcome.",
     },
     {
       index: "02",
-      tag: "Learn",
-      dotColor: "bg-[#10B981]",
+      tag: "LEARN",
+      squareColor: "bg-[#10B981]",
       title: "Acquire Practical Skills",
       description:
         "Go beyond lecture slides with weekly workshops, cloud study jams, technical talks, and live build sprints.",
     },
     {
       index: "03",
-      tag: "Grow",
-      dotColor: "bg-[#EF4444]",
+      tag: "GROW",
+      squareColor: "bg-[#EF4444]",
       title: "Solve Real Problems",
       description:
         "Ship software for regional communities using Google technologies, grow your network, and mentor fellow builders.",
@@ -204,185 +204,189 @@ export default function AboutPage() {
   return (
     <PageVisibilityGuard pageId="about">
       <main className="min-h-screen bg-[#f8fafc] text-[#0f172a] relative overflow-hidden pb-28 select-none">
-        <section className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
-          {/* 1. Studio-Grade Editorial Hero + Real Photography Bento */}
+        <section className="relative z-10 max-w-[1240px] mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
+          {/* 1. Hipuku-Inspired Editorial Hero + 3 Fanned Interactive Cards */}
           {isSectionEnabled("about", "hero") && (
-            <div className="mb-24 space-y-10">
-              <div className="flex items-center justify-between border-t border-slate-200 pt-5 text-[11px] font-mono uppercase tracking-widest text-[#64748b]">
-                <span>About GDG on Campus AJCE</span>
-                <span>Kanjirappally, Kerala</span>
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
-                <div className="lg:col-span-8">
+            <div
+              className="relative mb-24 rounded-[32px] border border-slate-200/80 bg-white/70 px-6 sm:px-12 py-12 sm:py-16 overflow-hidden"
+              style={{
+                backgroundImage:
+                  "linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px)",
+                backgroundSize: "48px 48px",
+              }}
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+                {/* Left: Bold Colored "Hello" + Expressive Editorial Copy */}
+                <div className="lg:col-span-6 space-y-6">
                   <motion.h1
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.45 }}
-                    className="text-4xl sm:text-6xl md:text-[68px] font-bold text-[#0f172a] tracking-[-0.045em] leading-[0.98]"
+                    className="text-[54px] sm:text-[76px] md:text-[88px] font-black tracking-[-0.045em] leading-[0.9] text-[#0f172a] select-none"
                   >
-                    A student developer community building with Google technology.
+                    <span>Helloooo</span>
+                    <span className="text-[#4285F4]">.</span>
+                    <span className="text-[#EA4335]">.</span>
+                    <span className="text-[#34A853]">.</span>
                   </motion.h1>
-                </div>
-                <div className="lg:col-span-4 space-y-5">
-                  <p className="text-sm sm:text-base text-[#64748b] leading-relaxed">
-                    We host hands-on workshops, study jams, and hackathons at Amal Jyothi College of Engineering, helping students turn ideas into real software.
-                  </p>
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <a
-                      href="https://gdsc.community.dev/amal-jyothi-college-of-engineering-kanjirappally"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <Button className="rounded-full bg-[#0f172a] hover:bg-[#2563EB] text-white px-5 h-10 text-xs font-semibold transition-colors cursor-pointer">
-                        <span>Chapter Page</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 ml-1.5" />
-                      </Button>
-                    </a>
-                    <a
-                      href="https://chat.whatsapp.com/I283WPrqz0yGAfmqL1Bb8o"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <Button
-                        variant="outline"
-                        className="rounded-full border-slate-300 bg-white hover:bg-slate-50 text-[#0f172a] px-5 h-10 text-xs font-semibold cursor-pointer"
+
+                  <div className="space-y-4 text-lg sm:text-[21px] font-semibold text-[#0f172a] leading-[1.45] tracking-[-0.015em]">
+                    <p>
+                      We design, build, and ship software together at Amal Jyothi. Most of that is{" "}
+                      <Link
+                        href="/programs"
+                        className="text-[#4285F4] underline decoration-[#4285F4]/50 decoration-2 underline-offset-4 hover:decoration-[#4285F4]"
                       >
-                        Join WhatsApp
-                      </Button>
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              {/* Real Chapter Photo Bento Strip */}
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 pt-2">
-                <div className="md:col-span-7 relative h-64 sm:h-80 md:h-[380px] rounded-[24px] overflow-hidden border border-slate-200 bg-slate-100">
-                  <img
-                    src="/assets/gallery/gallery-top-01.jpg"
-                    alt="GDG AJCE Auditorium Keynote"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent flex items-end justify-between">
-                    <div>
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-white/80 block">
-                        Campus Sessions
+                        hands-on codelabs
+                      </Link>
+                      , the{" "}
+                      <Link
+                        href="/programs/ongoing"
+                        className="text-[#EA4335] underline decoration-[#EA4335]/50 decoration-2 underline-offset-4 hover:decoration-[#EA4335]"
+                      >
+                        live sprints
+                      </Link>{" "}
+                      that bring builders together, and the{" "}
+                      <Link
+                        href="/leaderboard"
+                        className="text-[#34A853] underline decoration-[#34A853]/50 decoration-2 underline-offset-4 hover:decoration-[#34A853]"
+                      >
+                        community
+                      </Link>{" "}
+                      behind both.
+                    </p>
+                    <p>
+                      Our workshops cover{" "}
+                      <span className="text-[#34A853] underline decoration-[#34A853]/40 decoration-2 underline-offset-4">
+                        Gemini AI
                       </span>
-                      <p className="text-sm sm:text-base font-semibold text-white">
-                        Keynotes, Study Jams &amp; Developer Gatherings
-                      </p>
-                    </div>
-                    <Link
-                      href="/gallery"
-                      className="text-xs font-medium text-white/90 hover:text-white underline underline-offset-4 shrink-0"
-                    >
-                      View Gallery
-                    </Link>
-                  </div>
-                </div>
-
-                <div className="md:col-span-5 grid grid-rows-2 gap-4 h-64 sm:h-80 md:h-[380px]">
-                  <div className="relative rounded-[22px] overflow-hidden border border-slate-200 bg-slate-100">
-                    <img
-                      src="/assets/gallery/gallery-side-01.jpg"
-                      alt="Interactive Tech Workshop"
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 px-4 py-3 bg-gradient-to-t from-slate-950/75 to-transparent">
-                      <p className="text-xs font-medium text-white">
-                        Hands-on Workshops &amp; Codelabs
-                      </p>
-                    </div>
-                  </div>
-                  <div className="relative rounded-[22px] overflow-hidden border border-slate-200 bg-slate-100">
-                    <img
-                      src="/assets/gallery/gallery-side-02.jpg"
-                      alt="Collaborative Coding & Hackathon Sprint"
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 px-4 py-3 bg-gradient-to-t from-slate-950/75 to-transparent">
-                      <p className="text-xs font-medium text-white">
-                        Hackathon Sprints &amp; Peer Building
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Clean Typographic Chapter Metadata Strip */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-y border-slate-200 py-5">
-                <div className="flex items-center justify-between sm:block">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-[#64748b] block">
-                    Focus Areas
-                  </span>
-                  <span className="text-sm font-semibold text-[#0f172a] sm:mt-1 block">
-                    Gemini AI, Cloud, Android &amp; Web
-                  </span>
-                </div>
-                <div className="flex items-center justify-between sm:block">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-[#64748b] block">
-                    Format
-                  </span>
-                  <span className="text-sm font-semibold text-[#0f172a] sm:mt-1 block">
-                    Weekly Talks, Study Jams &amp; Sprints
-                  </span>
-                </div>
-                <div className="flex items-center justify-between sm:block">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-[#64748b] block">
-                    Access
-                  </span>
-                  <span className="text-sm font-semibold text-[#0f172a] sm:mt-1 block">
-                    Open to all branches · 100% Free
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* 2. Core Three Pillars */}
-          {isSectionEnabled("about", "pillars") && (
-            <div className="mb-24">
-              <div className="mb-8">
-                <span className="text-[11px] font-mono uppercase tracking-widest text-[#64748b] block mb-2">
-                  Core Pillars
-                </span>
-                <h2 className="text-3xl sm:text-4xl font-bold text-[#0f172a] tracking-[-0.035em]">
-                  How we build at Amal Jyothi
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                {pillars.map((pillar) => (
-                  <div
-                    key={pillar.index}
-                    className="bg-white border border-slate-200 rounded-[24px] p-7 space-y-4 shadow-2xs hover:border-slate-300 transition-colors"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono font-semibold text-[#64748b]">
-                        {pillar.index}
+                      , cloud architecture on{" "}
+                      <span className="text-[#4285F4] underline decoration-[#4285F4]/40 decoration-2 underline-offset-4">
+                        Google Cloud
                       </span>
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider font-semibold text-[#0f172a]">
-                        <span className={`w-2 h-2 rounded-full ${pillar.dotColor}`} />
-                        {pillar.tag}
-                      </span>
-                    </div>
-                    <h3 className="text-xl font-bold text-[#0f172a] tracking-tight">
-                      {pillar.title}
-                    </h3>
-                    <p className="text-sm text-[#64748b] leading-relaxed">
-                      {pillar.description}
+                      , and campus moments in our{" "}
+                      <Link
+                        href="/gallery"
+                        className="text-[#EA4335] underline decoration-[#EA4335]/50 decoration-2 underline-offset-4 hover:decoration-[#EA4335]"
+                      >
+                        chapter gallery
+                      </Link>
+                      .
                     </p>
                   </div>
-                ))}
+
+                  {/* Curved Hand-Drawn Arrow + Secondary Chapter Note */}
+                  <div className="pt-4 flex items-start gap-4">
+                    <svg
+                      viewBox="0 0 64 40"
+                      className="w-12 h-8 text-slate-400 shrink-0 mt-1 hidden sm:block"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M6 6 C 14 26, 38 28, 56 32"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M49 27 L 57 32 L 49 36"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    <div className="space-y-4">
+                      <p className="text-xs sm:text-sm text-[#64748b] leading-relaxed max-w-md font-normal">
+                        Google Developer Groups on Campus at Amal Jyothi College of Engineering, Kanjirappally. Open to students from every branch, 100% free.
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <a
+                          href="https://gdsc.community.dev/amal-jyothi-college-of-engineering-kanjirappally"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Button className="rounded-full bg-[#0f172a] hover:bg-[#2563EB] text-white px-5 h-9 text-xs font-semibold transition-colors cursor-pointer">
+                            <span>Chapter Page</span>
+                            <ArrowUpRight className="w-3.5 h-3.5 ml-1" />
+                          </Button>
+                        </a>
+                        <a
+                          href="https://chat.whatsapp.com/I283WPrqz0yGAfmqL1Bb8o"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Button
+                            variant="outline"
+                            className="rounded-full border-slate-300 bg-white hover:bg-slate-50 text-[#0f172a] px-5 h-9 text-xs font-semibold cursor-pointer"
+                          >
+                            Join WhatsApp
+                          </Button>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right: 3 Fanned Photo Cards (Connect / Learn / Grow) */}
+                <div className="lg:col-span-6 flex items-center justify-center pt-4 lg:pt-0">
+                  <div className="relative flex items-center justify-center w-full max-w-[540px] py-4">
+                    {/* Card 1: Connect */}
+                    <div className="w-40 sm:w-48 h-56 sm:h-64 rounded-[22px] bg-white border-2 border-[#4285F4]/35 shadow-md p-2 flex flex-col justify-between -rotate-6 -mr-6 hover:rotate-0 hover:-translate-y-2 hover:z-20 transition-all duration-300 overflow-hidden">
+                      <div className="relative flex-1 rounded-[16px] overflow-hidden bg-slate-100">
+                        <img
+                          src="/assets/gallery/gallery-portrait-01.jpg"
+                          alt="Connect with GDG AJCE peers"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="pt-2 px-1.5 pb-1 flex items-center justify-between">
+                        <span className="text-xs font-bold text-[#0f172a]">Connect</span>
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#4285F4]" />
+                      </div>
+                    </div>
+
+                    {/* Card 2: Learn (Center Elevated) */}
+                    <div className="relative z-10 w-44 sm:w-52 h-60 sm:h-72 rounded-[24px] bg-white border-2 border-[#34A853]/45 shadow-xl p-2 flex flex-col justify-between hover:-translate-y-2 transition-all duration-300 overflow-hidden">
+                      <div className="relative flex-1 rounded-[18px] overflow-hidden bg-slate-100">
+                        <img
+                          src="/assets/gallery/gallery-top-01.jpg"
+                          alt="Learn at GDG AJCE workshops and keynotes"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="pt-2.5 px-1.5 pb-1 flex items-center justify-between">
+                        <span className="text-xs sm:text-sm font-bold text-[#0f172a]">Learn</span>
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#34A853]" />
+                      </div>
+                    </div>
+
+                    {/* Card 3: Grow */}
+                    <div className="w-40 sm:w-48 h-56 sm:h-64 rounded-[22px] bg-white border-2 border-[#EA4335]/35 shadow-md p-2 flex flex-col justify-between rotate-6 -ml-6 hover:rotate-0 hover:-translate-y-2 hover:z-20 transition-all duration-300 overflow-hidden">
+                      <div className="relative flex-1 rounded-[16px] overflow-hidden bg-slate-100">
+                        <img
+                          src="/assets/gallery/gallery-side-02.jpg"
+                          alt="Grow through hackathons and sprints"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="pt-2 px-1.5 pb-1 flex items-center justify-between">
+                        <span className="text-xs font-bold text-[#0f172a]">Grow</span>
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#EA4335]" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           )}
 
-          {/* 3. Team Hierarchy & Showcase */}
+          {/* 2. Team Hierarchy & Showcase */}
           {isSectionEnabled("about", "execom") && (
             <div id="execom" className="mb-24 scroll-mt-24">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 border-t border-slate-200 pt-8">
-                <div className="space-y-2 max-w-xl">
+                <div className="space-y-1.5 max-w-xl">
                   <span className="text-[11px] font-mono uppercase tracking-widest text-[#64748b] block">
                     Leadership
                   </span>

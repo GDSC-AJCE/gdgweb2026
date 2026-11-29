@@ -4,15 +4,10 @@ import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, ArrowRight } from "lucide-react";
-import dynamic from "next/dynamic";
+import { LottieLight } from "lottie-react";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import mascotData from "@/public/animations/gdg-mascot.json";
-
-// Dynamic import with SSR disabled for optimal hydration and client-side canvas/svg rendering
-const Lottie = dynamic(() => import("lottie-react").then((mod) => mod.Lottie as any), {
-  ssr: false,
-}) as React.ComponentType<any>;
 
 // =============================================================================
 // GOOGLE LABS ORGANIC SHAPES & KINETIC PILLS (Exact Match to Footer Physics Suite)
@@ -269,43 +264,46 @@ function InteractiveMascotVideo() {
   return (
     <div className="relative inline-flex flex-col items-center select-none group">
       {/* Floating Interactive Greeting Bubble */}
-      <motion.button
-        type="button"
-        onClick={cycleGreeting}
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.94 }}
-        className="absolute -top-6 -left-6 sm:-left-12 z-30 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 shadow-md text-[11px] sm:text-xs font-semibold text-[#0f172a] hover:border-slate-400 transition-all cursor-pointer select-none whitespace-nowrap anim-float-1"
-        title="Click to interact with the mascot!"
-      >
-        <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
-        <AnimatePresence mode="wait">
-          <motion.span
-            key={greetingIndex}
-            initial={{ opacity: 0, y: 3 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -3 }}
-            transition={{ duration: 0.15 }}
-          >
-            {greetings[greetingIndex]}
-          </motion.span>
-        </AnimatePresence>
-        <Sparkles className="w-3 h-3 text-[#F59E0B]" />
-      </motion.button>
+      <div className="absolute top-0 sm:top-1 left-1/2 -translate-x-1/2 z-30">
+        <motion.button
+          type="button"
+          onClick={cycleGreeting}
+          whileHover={{ scale: 1.06 }}
+          whileTap={{ scale: 0.94 }}
+          className="inline-flex items-center px-3.5 py-1 rounded-full bg-white border border-slate-200 shadow-md text-[11px] sm:text-xs font-semibold text-[#0f172a] hover:border-slate-400 transition-colors cursor-pointer select-none whitespace-nowrap anim-float-1"
+          title="Click to interact with the mascot!"
+        >
+          <AnimatePresence mode="wait">
+            <motion.span
+              key={greetingIndex}
+              initial={{ opacity: 0, y: 3 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -3 }}
+              transition={{ duration: 0.15 }}
+            >
+              {greetings[greetingIndex]}
+            </motion.span>
+          </AnimatePresence>
+        </motion.button>
+      </div>
 
       {/* 2D Animated Mascot Lottie Animation with Interactive Hover & Tap */}
       <motion.div
         onClick={cycleGreeting}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.96 }}
-        className="relative w-[150px] sm:w-[195px] md:w-[230px] lg:w-[260px] aspect-square cursor-pointer anim-float-2 filter drop-shadow-[0_8px_16px_rgba(15,23,42,0.12)]"
+        className="relative w-[150px] sm:w-[195px] md:w-[230px] lg:w-[260px] aspect-square cursor-pointer anim-float-2 transform-gpu"
       >
-        <Lottie
+        <LottieLight
           src={mascotData}
           loop={true}
           autoplay={true}
           style={{ width: "100%", height: "100%" }}
         />
       </motion.div>
+
+      {/* Soft Ground Contact Shadow */}
+      <div className="w-24 sm:w-32 h-3.5 sm:h-4 rounded-full bg-slate-900/20 blur-[5px] -mt-4 pointer-events-none" />
     </div>
   );
 }
@@ -450,33 +448,32 @@ export default function MindMarketHero() {
           A high-energy student community where developers build with Google AI, Cloud, Android, and Open Source. Zero chaos, pure hands-on codelabs.
         </p>
 
-        {/* ACTION BUTTON GROUP (Clean, refined modern white tech buttons) */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5 z-10">
-          {driveOpen && (
-            <Link
-              href="/execom"
-              className="group inline-flex items-center gap-2 px-6 sm:px-7 py-3 rounded-full bg-[#0f172a] hover:bg-[#1e293b] text-white text-[14px] sm:text-[15px] font-semibold transition-all duration-200 hover:-translate-y-[1px] active:scale-95 shadow-sm"
-            >
-              <Sparkles className="w-4 h-4 text-[#F59E0B]" />
-              <span>Apply for Execom</span>
-            </Link>
-          )}
-
+        {/* ACTION BUTTON GROUP */}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3 z-10">
           {/* Explore Events Button */}
           <Link
             href="/programs"
-            className="group inline-flex items-center gap-2 px-6 sm:px-7 py-3 rounded-full bg-[#2563EB] hover:bg-[#1d4ed8] text-white text-[14px] sm:text-[15px] font-semibold transition-all duration-200 hover:-translate-y-[1px] active:scale-95 shadow-sm shadow-blue-500/25"
+            className="inline-flex items-center justify-center px-6 sm:px-7 py-3 rounded-full bg-[#2563EB] hover:bg-[#1d4ed8] text-white text-[14px] sm:text-[15px] font-semibold transition-all duration-200 hover:-translate-y-[1px] active:scale-95 shadow-sm shadow-blue-500/25"
           >
             <span>Explore Events</span>
           </Link>
 
-          {/* About Us Button */}
-          <Link
-            href="/about"
-            className="group inline-flex items-center gap-2 px-6 sm:px-7 py-3 rounded-full bg-white hover:bg-slate-50 text-[#0f172a] text-[14px] sm:text-[15px] font-semibold border border-slate-200 hover:border-slate-300 transition-all duration-200 hover:-translate-y-[1px] active:scale-95 shadow-xs"
-          >
-            <span>About Us</span>
-          </Link>
+          {/* Secondary CTA: Apply for Execom (when open) or Check out current events */}
+          {driveOpen ? (
+            <Link
+              href="/execom"
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#0f172a] hover:bg-[#1e293b] text-white text-[13px] sm:text-[14px] font-medium transition-all duration-200 hover:-translate-y-[1px] active:scale-95 shadow-xs"
+            >
+              <span>Apply for Execom</span>
+            </Link>
+          ) : (
+            <Link
+              href="/programs/ongoing"
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 hover:text-[#0f172a] text-[13px] sm:text-[14px] font-medium border border-slate-200 hover:border-slate-300 transition-all duration-200 hover:-translate-y-[1px] active:scale-95 shadow-2xs"
+            >
+              <span>Check out current events</span>
+            </Link>
+          )}
         </div>
 
       </div>

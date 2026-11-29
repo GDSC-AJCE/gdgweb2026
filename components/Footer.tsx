@@ -167,7 +167,7 @@ export default function Footer() {
 
         {/* MONUMENTAL DISPLAY SIGNATURE: GDG AJCE */}
         <div className="pt-14 pb-6">
-          <h2 className="font-bold text-[clamp(2.25rem,13.5vw,12.25rem)] text-[#000000] tracking-[-0.045em] leading-[0.88] m-0 select-none text-left whitespace-nowrap">
+          <h2 className="font-bold text-[clamp(2.25rem,13.5vw,12.25rem)] text-[#000000] tracking-[-0.045em] leading-[0.88] m-0 select-none text-center whitespace-nowrap">
             GDG AJCE
           </h2>
         </div>

@@ -209,14 +209,14 @@ export default function GalleryPage() {
                     <figure
                       key={image.id || `${image.src}-${i}`}
                       onClick={() => setSelectedIndex(i)}
-                      className="break-inside-avoid group cursor-pointer space-y-2.5 transform-gpu"
+                      className="break-inside-avoid group cursor-pointer space-y-2.5"
                     >
                       <div className="relative overflow-hidden rounded-[20px] border border-slate-200/90 bg-slate-100">
                         <img
                           src={image.src}
                           alt={image.caption}
                           className="w-full h-auto object-cover group-hover:scale-[1.02] transition-transform duration-300 ease-out"
-                          loading="lazy"
+                          decoding="async"
                         />
                         <div className="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/10 transition-colors" />
                         <span className="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-white text-[#0f172a] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
