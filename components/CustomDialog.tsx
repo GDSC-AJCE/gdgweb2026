@@ -9,9 +9,10 @@ import {
     X
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
-import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/base/buttons/button";
+import { IconButton } from "@/components/base/buttons/icon-button";
 
 interface CustomDialogProps {
     isOpen: boolean;
@@ -112,13 +113,7 @@ export default function CustomDialog({
                             <div className={cn("w-12 h-12 rounded-2xl border flex items-center justify-center", getIconBg())}>
                                 {getIcon()}
                             </div>
-                            <button
-                                onClick={handleCancel}
-                                className="p-2 text-muted-foreground hover:text-foreground rounded-full hover:bg-muted transition cursor-pointer"
-                                aria-label="Close"
-                            >
-                                <X className="w-5 h-5" />
-                            </button>
+                            <IconButton type="button" icon={X} size="medium" aria-label="Close" onClick={handleCancel} />
                         </div>
 
                         <h3 className="text-xl font-bold text-foreground mb-2 tracking-tight">{title}</h3>
@@ -139,21 +134,13 @@ export default function CustomDialog({
 
                         <div className="flex gap-3 justify-end">
                             {(type === "confirm" || type === "prompt") && (
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={handleCancel}
-                                >
-                                    Cancel
-                                </Button>
+                                <Button type="button" variant="secondary" size="small" onClick={handleCancel}>
+Cancel
+</Button>
                             )}
-                            <Button
-                                variant="default"
-                                size="sm"
-                                onClick={handleConfirm}
-                            >
-                                {type === "alert" ? "OK" : "Confirm"}
-                            </Button>
+                            <Button type="button" variant="primary" size="small" onClick={handleConfirm}>
+{type === "alert" ? "OK" : "Confirm"}
+</Button>
                         </div>
                     </motion.div>
                 </div>

@@ -7,13 +7,20 @@
 /* Brand palette as Tailwind tokens so utilities like bg-sky-pop / text-fresh-grass
    exist (they were only declared on :root, so those classes generated no CSS). */
 @theme {
-  --color-fresh-grass: #10B981;
-  --color-sky-pop: #2563EB;
-  --color-coral-pop: #EF4444;
-  --color-sunshine-pop: #F59E0B;
-  --color-ink-black: #0f172a;
-  --color-stone-gray: #64748b;
-  --color-google-blue: #4285F4;
+  --color-cream-paper: #FFFFFF;
+  --color-pure-white: #FFFFFF;
+  --color-sandstone: #F7F8FA;
+  --color-hairline-mist: rgba(1, 2, 3, 0.12);
+  --color-fresh-grass: #1BC96F;
+  --color-sky-pop: #0078FE;
+  --color-coral-pop: #EF2E2D;
+  --color-sunshine-pop: #FEE048;
+  --color-ink-black: #010203;
+  --color-stone-gray: #52525B;
+  --color-google-blue: #0078FE;
+  --color-google-green: #1BC96F;
+  --color-google-red: #EF2E2D;
+  --color-google-yellow: #FEE048;
 }
 
 @theme inline {
@@ -51,39 +58,43 @@
 }
 
 :root {
-  /* VIBRANT MODERN COLOR PALETTE */
-  --color-fresh-grass: #10B981;     /* Saturated Emerald Green (replaces murky #8ed462) */
-  --color-cream-paper: #f8fafc;     /* Crisp, clean, luminous modern canvas (replaces dirty #f5f1e4) */
-  --color-ink-black: #0f172a;       /* Razor-sharp deep slate ink (replaces brownish #2c2e2a) */
-  --color-pure-white: #ffffff;
-  --color-sandstone: #f1f5f9;       /* Crisp light slate recess (replaces muddy #e0dbce) */
-  --color-stone-gray: #64748b;      /* Clean slate-500 text (replaces dull #80827f) */
-  --color-hairline-mist: #e2e8f0;   /* Clean slate-200 border (replaces murky #d5d5d4) */
-  --color-pure-ink: #000000;
-  --color-sky-pop: #2563EB;         /* Vibrant Electric Google Blue (replaces faded #2ba0ff) */
-  --color-coral-pop: #EF4444;       /* Punchy Saturated Crimson/Coral (replaces washed #ff705d) */
-  --color-sunshine-pop: #F59E0B;     /* Rich Luminous Gold/Amber (replaces pale #f5e211) */
+  /* GDG AJCE APPROVED DESIGN SYSTEM PALETTE */
+  --color-fresh-grass: #1BC96F;     /* GDG Green (Growth / Live / Community) */
+  --color-cream-paper: #FFFFFF;     /* Pure White Canvas */
+  --color-ink-black: #010203;       /* Deep Ink / Dark Contrast Islands */
+  --color-pure-white: #FFFFFF;
+  --color-sandstone: #F7F8FA;       /* Subtle Recessed Surface */
+  --color-stone-gray: #52525B;      /* Muted Technical Slate */
+  --color-hairline-mist: rgba(1, 2, 3, 0.12); /* Crisp Hairline Borders */
+  --color-pure-ink: #010203;
+  --color-sky-pop: #0078FE;         /* GDG Blue (Primary Action) */
+  --color-coral-pop: #EF2E2D;       /* GDG Red (Urgent / Hackathons / CTAs) */
+  --color-sunshine-pop: #FEE048;    /* GDG Yellow (Highlights / Awards / Energy) */
+  --color-google-blue: #0078FE;
+  --color-google-green: #1BC96F;
+  --color-google-red: #EF2E2D;
+  --color-google-yellow: #FEE048;
 
   /* SHADCN THEME TOKENS */
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #0f172a;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
-  --destructive: #EF4444;
-  --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #2563EB;
+  --background: #FFFFFF;
+  --foreground: #010203;
+  --card: #FFFFFF;
+  --card-foreground: #010203;
+  --popover: #FFFFFF;
+  --popover-foreground: #010203;
+  --primary: #010203;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F7F8FA;
+  --secondary-foreground: #010203;
+  --muted: #F7F8FA;
+  --muted-foreground: #52525B;
+  --accent: #F7F8FA;
+  --accent-foreground: #010203;
+  --destructive: #EF2E2D;
+  --destructive-foreground: #FFFFFF;
+  --border: rgba(1, 2, 3, 0.12);
+  --input: rgba(1, 2, 3, 0.12);
+  --ring: #0078FE;
   --radius: 0.75rem;
 
   /* Typography Scale */
@@ -122,59 +133,62 @@
   --radius-full-2: 63.75px;
 }
 
+/* Dark tokens are aligned to BoardUI's neutral palette (styles/theme.css `.dark`) so shadcn-style
+   utilities (bg-card, border-input, text-muted-foreground) land on the same tones as BoardUI
+   surfaces. Two different dark greys side by side is what made sections look "mixed". */
 .dark, [data-theme="dark"] {
-  --background: #090d16;
-  --foreground: #f8fafc;
-  --card: #111827;
-  --card-foreground: #f8fafc;
-  --popover: #111827;
-  --popover-foreground: #f8fafc;
-  --primary: #f8fafc;
-  --primary-foreground: #090d16;
-  --secondary: #1e293b;
-  --secondary-foreground: #f8fafc;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --accent: #1e293b;
-  --accent-foreground: #f8fafc;
+  --background: var(--color-neutral-900, #171717);
+  --foreground: var(--color-neutral-50, #fafafa);
+  --card: var(--color-neutral-800, #262626);
+  --card-foreground: var(--color-neutral-50, #fafafa);
+  --popover: var(--color-neutral-800, #262626);
+  --popover-foreground: var(--color-neutral-50, #fafafa);
+  --primary: var(--color-neutral-50, #fafafa);
+  --primary-foreground: var(--color-neutral-900, #171717);
+  --secondary: var(--color-neutral-800, #262626);
+  --secondary-foreground: var(--color-neutral-50, #fafafa);
+  --muted: var(--color-neutral-800, #262626);
+  --muted-foreground: var(--color-neutral-300, #d4d4d4);
+  --accent: var(--color-neutral-800, #262626);
+  --accent-foreground: var(--color-neutral-50, #fafafa);
   --destructive: #EF4444;
   --destructive-foreground: #ffffff;
-  --border: #1e293b;
-  --input: #1e293b;
+  --border: var(--color-neutral-700, #404040);
+  --input: var(--color-neutral-700, #404040);
   --ring: #3B82F6;
 }
 
 /* Hairline border utility */
 .border-hairline {
-  border: 1px solid #e2e8f0;
+  border: 1px solid rgba(1, 2, 3, 0.12);
 }
 
 .border-ink {
-  border: 1px solid #0f172a;
+  border: 1px solid #010203;
 }
 
-/* Clean Minimal Scrollbar on Crisp Slate */
+/* Clean Minimal Scrollbar on Pure White Canvas */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f8fafc;
+  background: #FFFFFF;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: rgba(1, 2, 3, 0.18);
   border-radius: 50px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: rgba(1, 2, 3, 0.32);
 }
 
 /* Form fields — clean crisp contrast */
 input, textarea, select {
-  color: #0f172a;
+  color: #010203;
 }
 
 input:focus, textarea:focus, select:focus {
@@ -182,111 +196,111 @@ input:focus, textarea:focus, select:focus {
 }
 
 /* ==========================================================================
-   GLOBAL MAPPINGS: PURGE PALE DIRTY YELLOWS & WASHED GREENS IN FAVOR OF VIBRANT TECH PALETTE
+   LEGACY TOKEN OVERRIDES: MAP LEGACY HEXES TO APPROVED GDG AJCE DESIGN TOKENS
    ========================================================================== */
 
-/* Replace muddy dirty-yellow #f5f1e4 with modern crisp slate/white */
+/* Replace legacy cream-paper #f5f1e4 with Pure White #FFFFFF */
 .bg-\[\#f5f1e4\],
 .bg-\[\#f5f1e4\]\/90,
 .bg-\[\#f5f1e4\]\/80 {
-  background-color: #f8fafc !important;
+  background-color: #FFFFFF !important;
 }
 
 .bg-\[\#f5f1e4\]\/70,
 .bg-\[\#f5f1e4\]\/60 {
-  background-color: rgba(248, 250, 252, 0.75) !important;
+  background-color: rgba(255, 255, 255, 0.78) !important;
 }
 
 .bg-\[\#f5f1e4\]\/50,
 .bg-\[\#f5f1e4\]\/40,
 .bg-\[\#f5f1e4\]\/30 {
-  background-color: rgba(241, 245, 249, 0.6) !important;
+  background-color: rgba(247, 248, 250, 0.75) !important;
 }
 
 .hover\:bg-\[\#f5f1e4\]:hover,
 .hover\:bg-\[\#eae5d7\]:hover,
 .hover\:bg-\[\#e0dbce\]:hover {
-  background-color: #f1f5f9 !important;
+  background-color: #F7F8FA !important;
 }
 
 .border-\[\#f5f1e4\],
 .border-\[\#e0dbce\],
 .border-\[\#e5e1d5\],
 .border-\[\#d5d5d4\] {
-  border-color: #e2e8f0 !important;
+  border-color: rgba(1, 2, 3, 0.12) !important;
 }
 
 .hover\:border-\[\#d5d5d4\]:hover {
-  border-color: #cbd5e1 !important;
+  border-color: rgba(1, 2, 3, 0.24) !important;
 }
 
-/* Deep razor-sharp slate ink */
+/* Deep Ink (#010203) & Technical Slate (#52525B) */
 .text-\[\#2c2e2a\] {
-  color: #0f172a !important;
+  color: #010203 !important;
 }
 
 .text-\[\#80827f\],
 .text-\[\#9a9c98\] {
-  color: #64748b !important;
+  color: #52525B !important;
 }
 
 .bg-\[\#e0dbce\],
 .bg-\[\#eadecd\],
 .bg-\[\#ebe7dc\] {
-  background-color: #f1f5f9 !important;
+  background-color: #F7F8FA !important;
 }
 
-/* Replace pale murky green (#8ed462) with vibrant saturated Emerald (#10B981) */
+/* Map legacy green (#8ed462) to GDG Green (#1BC96F) */
 .bg-\[\#8ed462\] {
-  background-color: #10B981 !important;
+  background-color: #1BC96F !important;
   color: #ffffff !important;
 }
 
 .text-\[\#8ed462\] {
-  color: #10B981 !important;
+  color: #1BC96F !important;
 }
 
 .border-\[\#8ed462\],
 .border-\[\#8ed462\]\/40 {
-  border-color: #10B981 !important;
+  border-color: #1BC96F !important;
 }
 
 .hover\:bg-\[\#7ec452\]:hover {
-  background-color: #059669 !important;
+  background-color: #16A35B !important;
 }
 
-/* Replace washed coral (#ff705d) with vibrant Google Red (#EF4444) */
+/* Map legacy coral (#ff705d) to GDG Red (#EF2E2D) */
 .bg-\[\#ff705d\] {
-  background-color: #EF4444 !important;
+  background-color: #EF2E2D !important;
   color: #ffffff !important;
 }
 
 .text-\[\#ff705d\] {
-  color: #EF4444 !important;
+  color: #EF2E2D !important;
 }
 
 .border-\[\#ff705d\] {
-  border-color: #EF4444 !important;
+  border-color: #EF2E2D !important;
 }
 
 .hover\:bg-\[\#ee6350\]:hover {
-  background-color: #DC2626 !important;
+  background-color: #D42221 !important;
 }
 
-/* Replace pale sky blue (#2ba0ff) with vibrant electric blue (#2563EB) */
+/* Map legacy sky blue (#2ba0ff) to GDG Blue (#0078FE) */
 .bg-\[\#2ba0ff\] {
-  background-color: #2563EB !important;
+  background-color: #0078FE !important;
   color: #ffffff !important;
 }
 
 .text-\[\#2ba0ff\] {
-  color: #2563EB !important;
+  color: #0078FE !important;
 }
 
-/* Replace dirty yellow (#f5e211) with rich warm gold (#F59E0B) */
+/* Map legacy yellow (#f5e211 / #ffd600) to GDG Yellow (#FEE048) */
 .bg-\[\#f5e211\],
 .bg-\[\#ffd600\] {
-  background-color: #F59E0B !important;
+  background-color: #FEE048 !important;
 }
 
 /* ==========================================================================
@@ -301,6 +315,10 @@ input:focus, textarea:focus, select:focus {
 }
 
 /* Lenis Smooth Scroll Rules */
+html {
+  scroll-padding-top: 6rem;
+}
+
 html.lenis, html.lenis body {
   height: auto;
 }
@@ -338,6 +356,59 @@ html.lenis, html.lenis body {
 
 .action-dot-expand {
   transition: transform 0.22s cubic-bezier(.38, .005, .215, 1);
+}
+
+/* Editorial Section Divider & Interactive Card Utilities */
+.editorial-divider {
+  position: relative;
+  width: 100%;
+  border-top: 1px solid rgba(1, 2, 3, 0.12);
+}
+
+.editorial-divider[data-crosshairs="true"]::before,
+.editorial-divider[data-crosshairs="true"]::after,
+.editorial-divider.editorial-divider-crosshair::before,
+.editorial-divider.editorial-divider-crosshair::after {
+  content: "+";
+  position: absolute;
+  top: -11px;
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  line-height: 1;
+  color: rgba(1, 2, 3, 0.35);
+  pointer-events: none;
+  user-select: none;
+}
+
+.editorial-divider[data-crosshairs="true"]::before,
+.editorial-divider.editorial-divider-crosshair::before {
+  left: -4px;
+}
+
+.editorial-divider[data-crosshairs="true"]::after,
+.editorial-divider.editorial-divider-crosshair::after {
+  right: -4px;
+}
+
+.card-interactive {
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.card-interactive:hover {
+  transform: translateY(-4px) rotate(-0.35deg);
+  box-shadow: 0 20px 40px -24px rgba(1, 2, 3, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-interactive,
+  .card-interactive:hover {
+    transition: none;
+    transform: none;
+    will-change: auto;
+  }
 }
 
 /* Subtle Gentle Wave Keyframe for Background Elements */
@@ -608,4 +679,93 @@ html.lenis, html.lenis body {
 @keyframes bui-skeleton-sheen {
   from { translate: -600px 0; }
   to { translate: max(100cqw, 640px) 0; }
+}
+
+/* ---------------------------------------------------------------------------
+ * Admin shell: gradient canvas -> frosted floating frame -> inset white panel.
+ * Light: soft mint / sky wash. Dark: deep neutral with faint brand glows.
+ * Colours inside the frame come from BoardUI tokens, so both themes stay consistent.
+ * ------------------------------------------------------------------------- */
+.admin-canvas {
+  background:
+    radial-gradient(900px 520px at 8% -8%, rgb(52 168 83 / 0.2), transparent 62%),
+    radial-gradient(820px 520px at 100% 0%, rgb(66 133 244 / 0.18), transparent 58%),
+    radial-gradient(700px 480px at 60% 112%, rgb(251 188 4 / 0.12), transparent 60%),
+    linear-gradient(180deg, #eef7f1 0%, #eaf1fa 100%);
+  background-attachment: fixed;
+}
+.dark .admin-canvas {
+  background:
+    radial-gradient(900px 520px at 6% -10%, rgb(52 168 83 / 0.16), transparent 62%),
+    radial-gradient(820px 520px at 100% 0%, rgb(66 133 244 / 0.16), transparent 58%),
+    var(--color-neutral-950, #0a0a0a);
+  background-attachment: fixed;
+}
+.admin-frame {
+  border-radius: 2rem;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  background: rgb(255 255 255 / 0.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.3);
+  backdrop-filter: blur(24px) saturate(1.3);
+  box-shadow: 0 40px 90px -40px rgb(15 70 45 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.8);
+}
+.dark .admin-frame {
+  border-color: rgb(255 255 255 / 0.08);
+  background: rgb(255 255 255 / 0.03);
+  box-shadow: 0 40px 90px -40px rgb(0 0 0 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+.admin-panel {
+  border-radius: 1.5rem;
+  border: 1px solid var(--color-separator-border);
+  background: var(--color-background-primary-default);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -18px rgb(15 70 45 / 0.25);
+}
+.dark .admin-panel {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+}
+
+/* ---------------------------------------------------------------------------
+ * Vercel-inspired structural grid & boxed-section utilities
+ * ------------------------------------------------------------------------- */
+.gdg-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .gdg-grid {
+    gap: 1.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .gdg-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .gdg-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+.gdg-box {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(1, 2, 3, 0.12);
+  border-radius: 1.75rem;
+}
+
+@media (min-width: 768px) {
+  .gdg-box {
+    border-radius: 2.25rem;
+  }
+}
+
+.gdg-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(1, 2, 3, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(1, 2, 3, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
 }

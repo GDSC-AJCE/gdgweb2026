@@ -178,7 +178,7 @@ export function RecipientsCard({ state, disabled }: { state: RecipientsState; di
               rows={3}
               value={csv}
               onChange={(e) => setCsv(e.target.value)}
-              placeholder={"Name,Email,Team\nRahul Sharma,rahul@amaljyothi.ac.in,Web Team"}
+              placeholder="Name,Email,Team"
               className={cx(textAreaClass, "font-mono")}
             />
           </div>

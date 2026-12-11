@@ -14,12 +14,12 @@ import {
     CheckSquare,
     User
 } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/base/buttons/button";
 
+import { Chip } from "@/components/base/badges/chip";
 export interface FormField {
     id: string;
     type: "text" | "textarea" | "radio" | "checkbox" | "select" | "number" | "email" | "phone";
@@ -138,13 +138,13 @@ export default function CustomFormBuilder({
         <div className="space-y-6">
             {/* Event Participation Type Selector - only for events */}
             {!hideParticipationFormat && (
-                <div className="p-5 rounded-2xl bg-[#faf8f4] border border-[#d5d5d4] space-y-4 shadow-2xs">
+                <div className="p-5 rounded-2xl bg-background-secondary-default border border-separator-border space-y-4 shadow-2xs">
                     <div className="flex items-center justify-between">
                         <div>
-                            <h4 className="text-sm font-bold text-[#2c2e2a] tracking-tight">Participation Format</h4>
-                            <p className="text-xs text-[#80827f] mt-0.5">Determine if participants register individually or as a squad.</p>
+                            <h4 className="text-sm font-bold text-text-primary tracking-tight">Participation Format</h4>
+                            <p className="text-xs text-text-tertiary mt-0.5">Determine if participants register individually or as a squad.</p>
                         </div>
-                        <Badge variant="outline">FORMAT</Badge>
+                        <Chip color="neutral" variant="caption">FORMAT</Chip>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -153,12 +153,12 @@ export default function CustomFormBuilder({
                             onClick={() => handleFormatChange("solo")}
                             className={`p-4 rounded-xl border text-left transition-all duration-200 cursor-pointer ${
                                 eventType === "solo"
-                                    ? "bg-white border-2 border-[#4285F4] text-[#2c2e2a] shadow-sm"
-                                    : "bg-white/70 border-[#d5d5d4] text-[#80827f] hover:border-[#2c2e2a]/30 hover:bg-white"
+                                    ? "bg-background-primary-default border-2 border-[#4285F4] text-text-primary shadow-sm"
+                                    : "bg-background-primary-default/70 border-separator-border text-text-tertiary hover:border-[#2c2e2a]/30 hover:bg-background-primary-default"
                             }`}
                         >
                             <div className="flex items-center justify-between mb-1">
-                                <span className="text-sm font-bold text-[#2c2e2a] flex items-center gap-2">
+                                <span className="text-sm font-bold text-text-primary flex items-center gap-2">
                                     <User className="w-4 h-4 text-[#4285F4]" />
                                     Individual / Solo
                                 </span>
@@ -166,7 +166,7 @@ export default function CustomFormBuilder({
                                     <span className="w-2 h-2 rounded-full bg-[#4285F4]" />
                                 )}
                             </div>
-                            <span className="text-xs text-[#80827f]">Each attendee registers and checks in separately.</span>
+                            <span className="text-xs text-text-tertiary">Each attendee registers and checks in separately.</span>
                         </button>
 
                         <button
@@ -174,12 +174,12 @@ export default function CustomFormBuilder({
                             onClick={() => handleFormatChange("team")}
                             className={`p-4 rounded-xl border text-left transition-all duration-200 cursor-pointer ${
                                 eventType === "team"
-                                    ? "bg-white border-2 border-[#34A853] text-[#2c2e2a] shadow-sm"
-                                    : "bg-white/70 border-[#d5d5d4] text-[#80827f] hover:border-[#2c2e2a]/30 hover:bg-white"
+                                    ? "bg-background-primary-default border-2 border-[#34A853] text-text-primary shadow-sm"
+                                    : "bg-background-primary-default/70 border-separator-border text-text-tertiary hover:border-[#2c2e2a]/30 hover:bg-background-primary-default"
                             }`}
                         >
                             <div className="flex items-center justify-between mb-1">
-                                <span className="text-sm font-bold text-[#2c2e2a] flex items-center gap-2">
+                                <span className="text-sm font-bold text-text-primary flex items-center gap-2">
                                     <Users className="w-4 h-4 text-[#34A853]" />
                                     Team / Squad
                                 </span>
@@ -187,7 +187,7 @@ export default function CustomFormBuilder({
                                     <span className="w-2 h-2 rounded-full bg-[#34A853]" />
                                 )}
                             </div>
-                            <span className="text-xs text-[#80827f]">Team leader registers and manages teammates.</span>
+                            <span className="text-xs text-text-tertiary">Team leader registers and manages teammates.</span>
                         </button>
                     </div>
 
@@ -195,10 +195,10 @@ export default function CustomFormBuilder({
                         <motion.div
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: "auto" }}
-                            className="pt-4 border-t border-[#d5d5d4] grid grid-cols-2 gap-4"
+                            className="pt-4 border-t border-separator-border grid grid-cols-2 gap-4"
                         >
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-semibold text-[#2c2e2a]">Min Team Size</Label>
+                                <Label className="text-xs font-semibold text-text-primary">Min Team Size</Label>
                                 <Input
                                     type="number"
                                     min={1}
@@ -212,7 +212,7 @@ export default function CustomFormBuilder({
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-semibold text-[#2c2e2a]">Max Team Size</Label>
+                                <Label className="text-xs font-semibold text-text-primary">Max Team Size</Label>
                                 <Input
                                     type="number"
                                     min={currentTeamConfig.minMembers}
@@ -234,63 +234,33 @@ export default function CustomFormBuilder({
             <div className="space-y-4">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                     <div>
-                        <h4 className="text-sm font-bold text-[#2c2e2a] tracking-tight">Custom Questions</h4>
-                        <p className="text-xs text-[#80827f]">Collect tailored information and responses from applicants.</p>
+                        <h4 className="text-sm font-bold text-text-primary tracking-tight">Custom Questions</h4>
+                        <p className="text-xs text-text-tertiary">Collect tailored information and responses from applicants.</p>
                     </div>
-                    <Badge variant="outline">{fields.length} Questions</Badge>
+                    <Chip color="neutral" variant="caption">{fields.length} Questions</Chip>
                 </div>
 
                 {/* Quick Add Buttons at Top */}
-                <div className="p-3.5 rounded-2xl bg-[#faf8f4] border border-[#d5d5d4] flex items-center justify-between flex-wrap gap-2 shadow-2xs">
-                    <span className="text-xs font-semibold text-[#80827f] flex items-center gap-1.5">
+                <div className="p-3.5 rounded-2xl bg-background-secondary-default border border-separator-border flex items-center justify-between flex-wrap gap-2 shadow-2xs">
+                    <span className="text-xs font-semibold text-text-tertiary flex items-center gap-1.5">
                         <Plus className="w-3.5 h-3.5 text-[#4285F4]" /> Quick Add:
                     </span>
                     <div className="flex flex-wrap gap-2">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => addField("text")}
-                            className="h-8 gap-1.5 text-xs rounded-lg"
-                        >
-                            <FileText className="w-3.5 h-3.5 text-[#4285F4]" /> Short Text
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => addField("textarea")}
-                            className="h-8 gap-1.5 text-xs rounded-lg"
-                        >
-                            <FileText className="w-3.5 h-3.5 text-[#EA4335]" /> Paragraph
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => addField("select")}
-                            className="h-8 gap-1.5 text-xs rounded-lg"
-                        >
-                            <ListFilter className="w-3.5 h-3.5 text-[#FBBC04]" /> Dropdown
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => addField("checkbox")}
-                            className="h-8 gap-1.5 text-xs rounded-lg"
-                        >
-                            <CheckSquare className="w-3.5 h-3.5 text-[#34A853]" /> Checkbox
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => addField("number")}
-                            className="h-8 gap-1.5 text-xs rounded-lg"
-                        >
-                            <Hash className="w-3.5 h-3.5 text-[#80827f]" /> Number
-                        </Button>
+                        <Button type="button" variant="secondary" size="small" leadingIcon={FileText} onClick={() => addField("text")}>
+Short Text
+</Button>
+                        <Button type="button" variant="secondary" size="small" leadingIcon={FileText} onClick={() => addField("textarea")}>
+Paragraph
+</Button>
+                        <Button type="button" variant="secondary" size="small" leadingIcon={ListFilter} onClick={() => addField("select")}>
+Dropdown
+</Button>
+                        <Button type="button" variant="secondary" size="small" leadingIcon={CheckSquare} onClick={() => addField("checkbox")}>
+Checkbox
+</Button>
+                        <Button type="button" variant="secondary" size="small" leadingIcon={Hash} onClick={() => addField("number")}>
+Number
+</Button>
                     </div>
                 </div>
 
@@ -299,19 +269,17 @@ export default function CustomFormBuilder({
                     {fields.map((field, idx) => (
                         <div
                             key={field.id}
-                            className="p-4.5 rounded-2xl bg-white border border-[#d5d5d4] space-y-3.5 transition-all shadow-xs hover:border-[#a0a29f]"
+                            className="p-4.5 rounded-2xl bg-background-primary-default border border-separator-border space-y-3.5 transition-all shadow-xs hover:border-[#a0a29f]"
                         >
                             <div className="flex items-center justify-between gap-3">
                                 <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                                    <span className="w-6 h-6 rounded-lg bg-[#ebe7dc] text-[11px] font-mono font-bold flex items-center justify-center text-[#2c2e2a] shrink-0">
+                                    <span className="w-6 h-6 rounded-lg bg-[#ebe7dc] text-[11px] font-mono font-bold flex items-center justify-center text-text-primary shrink-0">
                                         {idx + 1}
                                     </span>
-                                    <span className="text-xs font-bold text-[#2c2e2a] truncate">
+                                    <span className="text-xs font-bold text-text-primary truncate">
                                         {field.label || "Untitled Question"}
                                     </span>
-                                    <Badge variant="secondary" className="text-[10px] shrink-0 font-normal">
-                                        {fieldTypeLabels[field.type]}
-                                    </Badge>
+                                    <Chip color="neutral" variant="caption">{fieldTypeLabels[field.type]}</Chip>
                                 </div>
 
                                 <div className="flex items-center gap-1.5 shrink-0">
@@ -319,7 +287,7 @@ export default function CustomFormBuilder({
                                         type="button"
                                         onClick={() => moveField(idx, "up")}
                                         disabled={idx === 0}
-                                        className="w-7 h-7 rounded-lg bg-white border border-[#d5d5d4] flex items-center justify-center text-[#80827f] hover:text-[#2c2e2a] hover:border-[#2c2e2a]/40 disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer shadow-2xs"
+                                        className="w-7 h-7 rounded-lg bg-background-primary-default border border-separator-border flex items-center justify-center text-text-tertiary hover:text-text-primary hover:border-[#2c2e2a]/40 disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer shadow-2xs"
                                         title="Move up"
                                     >
                                         <ChevronUp className="w-3.5 h-3.5" />
@@ -328,7 +296,7 @@ export default function CustomFormBuilder({
                                         type="button"
                                         onClick={() => moveField(idx, "down")}
                                         disabled={idx === fields.length - 1}
-                                        className="w-7 h-7 rounded-lg bg-white border border-[#d5d5d4] flex items-center justify-center text-[#80827f] hover:text-[#2c2e2a] hover:border-[#2c2e2a]/40 disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer shadow-2xs"
+                                        className="w-7 h-7 rounded-lg bg-background-primary-default border border-separator-border flex items-center justify-center text-text-tertiary hover:text-text-primary hover:border-[#2c2e2a]/40 disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer shadow-2xs"
                                         title="Move down"
                                     >
                                         <ChevronDown className="w-3.5 h-3.5" />
@@ -336,7 +304,7 @@ export default function CustomFormBuilder({
                                     <button
                                         type="button"
                                         onClick={() => removeField(field.id)}
-                                        className="w-7 h-7 rounded-lg bg-white border border-[#EA4335]/30 flex items-center justify-center text-[#EA4335] hover:bg-[#EA4335]/10 transition ml-1 cursor-pointer shadow-2xs"
+                                        className="w-7 h-7 rounded-lg bg-background-primary-default border border-[#EA4335]/30 flex items-center justify-center text-[#EA4335] hover:bg-[#EA4335]/10 transition ml-1 cursor-pointer shadow-2xs"
                                         title="Remove question"
                                     >
                                         <Trash2 className="w-3.5 h-3.5" />
@@ -345,9 +313,9 @@ export default function CustomFormBuilder({
                             </div>
 
                             {/* Field Details */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#d5d5d4]">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-separator-border">
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs font-semibold text-[#2c2e2a]">Question Title</Label>
+                                    <Label className="text-xs font-semibold text-text-primary">Question Title</Label>
                                     <Input
                                         type="text"
                                         value={field.label}
@@ -356,7 +324,7 @@ export default function CustomFormBuilder({
                                     />
                                 </div>
                                 <div className="flex items-center justify-between sm:justify-end pt-3 sm:pt-6">
-                                    <label className="flex items-center gap-2.5 text-xs font-semibold text-[#2c2e2a] cursor-pointer">
+                                    <label className="flex items-center gap-2.5 text-xs font-semibold text-text-primary cursor-pointer">
                                         <Checkbox
                                             checked={field.required}
                                             onCheckedChange={(c) => updateField(field.id, { required: Boolean(c) })}
@@ -368,11 +336,11 @@ export default function CustomFormBuilder({
 
                             {/* Options Editor for Select/Radio/Checkbox */}
                             {["radio", "checkbox", "select"].includes(field.type) && (
-                                <div className="space-y-2 pt-2 border-t border-[#d5d5d4]">
-                                    <Label className="text-xs font-semibold text-[#80827f]">Options</Label>
+                                <div className="space-y-2 pt-2 border-t border-separator-border">
+                                    <Label className="text-xs font-semibold text-text-tertiary">Options</Label>
                                     <div className="flex flex-wrap gap-2">
                                         {field.options?.map((opt, oIdx) => (
-                                            <div key={oIdx} className="flex items-center gap-2 px-3 py-1 bg-[#faf8f4] border border-[#d5d5d4] rounded-lg text-xs font-medium text-[#2c2e2a]">
+                                            <div key={oIdx} className="flex items-center gap-2 px-3 py-1 bg-background-secondary-default border border-separator-border rounded-lg text-xs font-medium text-text-primary">
                                                 <span>{opt}</span>
                                                 <button
                                                     type="button"
@@ -380,7 +348,7 @@ export default function CustomFormBuilder({
                                                         const updated = field.options?.filter((_, i) => i !== oIdx);
                                                         updateField(field.id, { options: updated });
                                                     }}
-                                                    className="text-[#80827f] hover:text-[#EA4335] cursor-pointer font-bold text-sm"
+                                                    className="text-text-tertiary hover:text-[#EA4335] cursor-pointer font-bold text-sm"
                                                 >
                                                     &times;
                                                 </button>
@@ -412,54 +380,24 @@ export default function CustomFormBuilder({
                 </div>
 
                 {/* Add Question Toolbar */}
-                <div className="p-4 rounded-2xl bg-[#faf8f4] border border-[#d5d5d4] space-y-3 shadow-2xs">
-                    <p className="text-xs font-semibold text-[#80827f]">Add Question Type:</p>
+                <div className="p-4 rounded-2xl bg-background-secondary-default border border-separator-border space-y-3 shadow-2xs">
+                    <p className="text-xs font-semibold text-text-tertiary">Add Question Type:</p>
                     <div className="flex flex-wrap gap-2">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => addField("text")}
-                            className="gap-1.5"
-                        >
-                            <FileText className="w-3.5 h-3.5 text-[#4285F4]" /> Short Text
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => addField("textarea")}
-                            className="gap-1.5"
-                        >
-                            <FileText className="w-3.5 h-3.5 text-[#EA4335]" /> Paragraph
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => addField("select")}
-                            className="gap-1.5"
-                        >
-                            <ListFilter className="w-3.5 h-3.5 text-[#FBBC04]" /> Dropdown
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => addField("checkbox")}
-                            className="gap-1.5"
-                        >
-                            <CheckSquare className="w-3.5 h-3.5 text-[#34A853]" /> Checkbox
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => addField("number")}
-                            className="gap-1.5"
-                        >
-                            <Hash className="w-3.5 h-3.5 text-[#80827f]" /> Number
-                        </Button>
+                        <Button type="button" variant="secondary" size="small" leadingIcon={FileText} onClick={() => addField("text")}>
+Short Text
+</Button>
+                        <Button type="button" variant="secondary" size="small" leadingIcon={FileText} onClick={() => addField("textarea")}>
+Paragraph
+</Button>
+                        <Button type="button" variant="secondary" size="small" leadingIcon={ListFilter} onClick={() => addField("select")}>
+Dropdown
+</Button>
+                        <Button type="button" variant="secondary" size="small" leadingIcon={CheckSquare} onClick={() => addField("checkbox")}>
+Checkbox
+</Button>
+                        <Button type="button" variant="secondary" size="small" leadingIcon={Hash} onClick={() => addField("number")}>
+Number
+</Button>
                     </div>
                 </div>
             </div>

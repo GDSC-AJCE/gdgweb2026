@@ -2,6 +2,7 @@
 
 import React, { useEffect } from "react";
 import Lenis from "lenis";
+import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
 
 // Module-level singleton so useBodyScrollLock (and any other hook/utility)
 // can pause/resume Lenis without needing React context.
@@ -28,11 +29,7 @@ export default function SmoothScrollProvider({
 }) {
   useEffect(() => {
     // Respect user reduced-motion preference
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion()) {
       return;
     }
 
@@ -48,16 +45,19 @@ export default function SmoothScrollProvider({
 
     _lenis = lenis;
 
-    let rafId: number;
-    function raf(time: number) {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    }
+    lenis.on("scroll", ScrollTrigger.update);
 
-    rafId = requestAnimationFrame(raf);
+    const update = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+
+    gsap.ticker.add(update);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      lenis.off("scroll", ScrollTrigger.update);
+      gsap.ticker.remove(update);
+      gsap.ticker.lagSmoothing(500, 33);
       lenis.destroy();
       _lenis = null;
     };

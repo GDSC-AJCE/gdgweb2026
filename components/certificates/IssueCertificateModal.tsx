@@ -166,7 +166,7 @@ export default function IssueCertificateModal({
                 initial={{ opacity: 0, scale: 0.95, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                className="relative w-full max-w-2xl bg-[#18191b] border border-white/10 rounded-3xl shadow-2xl p-6 overflow-hidden flex flex-col max-h-[90vh]"
+                className="relative w-full max-w-2xl bg-background-primary-default border border-white/10 rounded-3xl shadow-2xl p-6 overflow-hidden flex flex-col max-h-[90vh]"
             >
                 {/* Header */}
                 <div className="flex items-start justify-between pb-4 border-b border-white/10">
@@ -175,11 +175,11 @@ export default function IssueCertificateModal({
                             <Award className="w-5 h-5 text-[#4285F4]" />
                             <h3 className="text-lg font-bold text-white tracking-tight">Issue Event Certificates</h3>
                         </div>
-                        <p className="text-xs text-zinc-400">
+                        <p className="text-xs text-text-secondary">
                             Template: <span className="text-white font-medium">{template.name}</span> &bull; Event: <span className="text-white font-medium">{eventTitle}</span>
                         </p>
                     </div>
-                    <button onClick={onClose} className="p-2 text-zinc-400 hover:text-white rounded-full hover:bg-white/5 transition">
+                    <button onClick={onClose} className="p-2 text-text-secondary hover:text-text-primary rounded-full hover:bg-background-primary-default/5 transition">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
@@ -187,29 +187,29 @@ export default function IssueCertificateModal({
                 {/* Toolbar */}
                 <div className="py-4 space-y-3">
                     <div className="relative">
-                        <Search className="absolute left-3.5 top-3 w-4 h-4 text-zinc-500" />
+                        <Search className="absolute left-3.5 top-3 w-4 h-4 text-text-tertiary" />
                         <input
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Search attendees by name or email..."
-                            className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-zinc-900 border border-zinc-750 text-white text-xs focus:outline-none focus:border-[#4285F4] transition"
+                            className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-background-secondary-default border border-zinc-750 text-text-primary text-xs focus:outline-none focus:border-[#4285F4] transition"
                         />
                     </div>
 
-                    <div className="flex items-center justify-between text-xs text-zinc-400">
+                    <div className="flex items-center justify-between text-xs text-text-secondary">
                         <div className="flex gap-2">
                             <button
                                 type="button"
                                 onClick={selectAll}
-                                className="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium transition"
+                                className="px-3 py-1 rounded-full bg-background-primary-default/5 hover:bg-background-primary-default/10 border border-white/10 text-[11px] font-medium transition"
                             >
                                 Select Eligible
                             </button>
                             <button
                                 type="button"
                                 onClick={deselectAll}
-                                className="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium transition"
+                                className="px-3 py-1 rounded-full bg-background-primary-default/5 hover:bg-background-primary-default/10 border border-white/10 text-[11px] font-medium transition"
                             >
                                 Clear Selection
                             </button>
@@ -223,7 +223,7 @@ export default function IssueCertificateModal({
                 {/* Participants Scroll List */}
                 <div className="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[250px]">
                     {filteredParticipants.length === 0 ? (
-                        <div className="text-center py-12 text-zinc-500 text-xs">
+                        <div className="text-center py-12 text-text-tertiary text-xs">
                             No attendees matching your query.
                         </div>
                     ) : (
@@ -237,10 +237,10 @@ export default function IssueCertificateModal({
                                     onClick={() => !isIssued && toggleSelection(p.id)}
                                     className={`p-3.5 rounded-2xl border transition flex items-center justify-between ${
                                         isIssued
-                                            ? "bg-zinc-900/40 border-white/5 opacity-50 cursor-not-allowed"
+                                            ? "bg-background-primary-default/40 border-white/5 opacity-50 cursor-not-allowed"
                                             : isSelected
                                             ? "bg-[#4285F4]/10 border-[#4285F4]/40 cursor-pointer shadow-sm"
-                                            : "bg-zinc-900/80 border-white/10 hover:border-zinc-700 cursor-pointer"
+                                            : "bg-background-primary-default/80 border-white/10 hover:border-separator-border cursor-pointer"
                                     }`}
                                 >
                                     <div className="flex items-center gap-3">
@@ -248,24 +248,24 @@ export default function IssueCertificateModal({
                                             className={`w-5 h-5 rounded-md border flex items-center justify-center transition ${
                                                 isSelected
                                                     ? "bg-[#4285F4] border-[#4285F4] text-white"
-                                                    : "border-zinc-700 bg-zinc-800"
+                                                    : "border-separator-border bg-background-tertiary-default"
                                             }`}
                                         >
                                             {isSelected && <Check className="w-3.5 h-3.5" />}
                                         </div>
                                         <div>
                                             <p className="text-xs font-semibold text-white">{p.name}</p>
-                                            <p className="text-[11px] text-zinc-400 font-mono">{p.email}</p>
+                                            <p className="text-[11px] text-text-secondary font-mono">{p.email}</p>
                                         </div>
                                     </div>
 
                                     <div>
                                         {isIssued ? (
-                                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-800 text-zinc-400">
+                                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-background-tertiary-default text-text-secondary">
                                                 Already Issued
                                             </span>
                                         ) : (
-                                            <span className="text-[10px] font-mono text-zinc-500">
+                                            <span className="text-[10px] font-mono text-text-tertiary">
                                                 Eligible
                                             </span>
                                         )}
@@ -281,7 +281,7 @@ export default function IssueCertificateModal({
                     <button
                         onClick={onClose}
                         disabled={issuing}
-                        className="px-5 py-2.5 rounded-full border border-zinc-700 text-zinc-300 font-medium text-xs hover:bg-white/5 transition"
+                        className="px-5 py-2.5 rounded-full border border-separator-border text-text-primary font-medium text-xs hover:bg-background-primary-default/5 transition"
                     >
                         Cancel
                     </button>

@@ -13,6 +13,7 @@ import AddFundModal from "@/components/core/AddFundModal";
 import * as XLSX from "xlsx";
 import { collection, addDoc, Timestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { Button } from "@/components/base/buttons/button";
 
 interface FundsTabProps {
   funds: any[];
@@ -99,55 +100,55 @@ export default function FundsTab({
     <div className="space-y-6 select-none">
       {/* SUMMARY KPI CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-6 rounded-[32px] bg-white border border-[#d5d5d4] shadow-xs">
-          <span className="text-xs font-mono font-bold text-[#80827f] uppercase">NET BALANCE</span>
+        <div className="p-6 rounded-[32px] bg-background-primary-default border border-separator-border shadow-xs">
+          <span className="text-xs font-mono font-bold text-text-tertiary uppercase">NET BALANCE</span>
           <h3 className={`text-3xl font-bold mt-2 ${netBalance >= 0 ? "text-[#34A853]" : "text-[#EA4335]"}`}>
             ₹{netBalance.toLocaleString()}
           </h3>
-          <p className="text-xs text-[#80827f] mt-1">Available treasury reserves</p>
+          <p className="text-xs text-text-tertiary mt-1">Available treasury reserves</p>
         </div>
 
-        <div className="p-6 rounded-[32px] bg-white border border-[#d5d5d4] shadow-xs">
+        <div className="p-6 rounded-[32px] bg-background-primary-default border border-separator-border shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono font-bold text-[#80827f] uppercase">TOTAL INFLOW</span>
+            <span className="text-xs font-mono font-bold text-text-tertiary uppercase">TOTAL INFLOW</span>
             <ArrowDownLeft className="w-4 h-4 text-[#34A853]" />
           </div>
-          <h3 className="text-3xl font-bold text-[#2c2e2a] mt-2">
+          <h3 className="text-3xl font-bold text-text-primary mt-2">
             ₹{totalIncome.toLocaleString()}
           </h3>
-          <p className="text-xs text-[#80827f] mt-1">Sponsorships & ticket allocations</p>
+          <p className="text-xs text-text-tertiary mt-1">Sponsorships & ticket allocations</p>
         </div>
 
-        <div className="p-6 rounded-[32px] bg-white border border-[#d5d5d4] shadow-xs">
+        <div className="p-6 rounded-[32px] bg-background-primary-default border border-separator-border shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono font-bold text-[#80827f] uppercase">TOTAL DISBURSEMENTS</span>
+            <span className="text-xs font-mono font-bold text-text-tertiary uppercase">TOTAL DISBURSEMENTS</span>
             <ArrowUpRight className="w-4 h-4 text-[#EA4335]" />
           </div>
-          <h3 className="text-3xl font-bold text-[#2c2e2a] mt-2">
+          <h3 className="text-3xl font-bold text-text-primary mt-2">
             ₹{totalExpense.toLocaleString()}
           </h3>
-          <p className="text-xs text-[#80827f] mt-1">Event swag, cloud hosting & logistics</p>
+          <p className="text-xs text-text-tertiary mt-1">Event swag, cloud hosting & logistics</p>
         </div>
       </div>
 
       {/* TOOLBAR */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-[32px] bg-white border border-[#d5d5d4] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-[32px] bg-background-primary-default border border-separator-border shadow-xs">
         <div>
-          <h3 className="text-base font-bold text-[#2c2e2a]">Treasury Ledger ({funds.length})</h3>
-          <p className="text-xs text-[#80827f]">Transparent accounting of chapter receipts and expenses.</p>
+          <h3 className="text-base font-bold text-text-primary">Treasury Ledger ({funds.length})</h3>
+          <p className="text-xs text-text-tertiary">Transparent accounting of chapter receipts and expenses.</p>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
           {/* Filter Pills */}
-          <div className="flex items-center p-1 rounded-full bg-[#f5f1e4] border border-[#d5d5d4]">
+          <div className="flex items-center p-1 rounded-full bg-background-secondary-default border border-separator-border">
             {(["all", "income", "expense"] as const).map((f) => (
-              <button
+              <button type="button"
                 key={f}
                 onClick={() => setFilter(f)}
                 className={`px-3 py-1 rounded-full text-xs font-semibold capitalize transition ${
                   filter === f
-                    ? "bg-white text-[#2c2e2a] shadow-xs"
-                    : "text-[#80827f] hover:text-[#2c2e2a]"
+                    ? "bg-background-primary-default text-text-primary shadow-xs"
+                    : "text-text-tertiary hover:text-text-primary"
                 }`}
               >
                 {f}
@@ -155,29 +156,21 @@ export default function FundsTab({
             ))}
           </div>
 
-          <button
-            onClick={exportLedger}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[50px] bg-[#f5f1e4] hover:bg-[#eae5d7] border border-[#d5d5d4] text-xs font-medium text-[#2c2e2a] transition"
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-[#34A853]" />
-            <span>Export XLSX</span>
-          </button>
+          <Button type="button" variant="secondary" size="small" leadingIcon={FileSpreadsheet} onClick={exportLedger}>
+Export XLSX
+</Button>
 
-          <button
-            onClick={() => setIsAddModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-[50px] bg-[#2c2e2a] hover:bg-[#141414] text-white text-xs font-semibold shadow-md transition active:scale-95"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Record Entry</span>
-          </button>
+          <Button type="button" variant="primary" size="small" leadingIcon={Plus} onClick={() => setIsAddModalOpen(true)}>
+Record Entry
+</Button>
         </div>
       </div>
 
       {/* LEDGER TABLE */}
-      <div className="rounded-[32px] bg-white border border-[#d5d5d4] shadow-xs overflow-hidden">
+      <div className="rounded-[32px] bg-background-primary-default border border-separator-border shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#f5f1e4] border-b border-[#d5d5d4] font-mono text-[#80827f] uppercase">
+            <thead className="bg-background-secondary-default border-b border-separator-border font-mono text-text-tertiary uppercase">
               <tr>
                 <th className="px-6 py-3.5">Transaction</th>
                 <th className="px-6 py-3.5">Category</th>
@@ -186,10 +179,10 @@ export default function FundsTab({
                 <th className="px-6 py-3.5 text-right">Receipt</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f5f1e4]">
+            <tbody className="divide-y divide-separator-border">
               {filteredFunds.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-xs text-[#80827f]">
+                  <td colSpan={5} className="px-6 py-12 text-center text-xs text-text-tertiary">
                     No transactions recorded yet.
                   </td>
                 </tr>
@@ -198,19 +191,19 @@ export default function FundsTab({
                   const isIncome = entry.type === "credit" || entry.type === "income";
 
                   return (
-                    <tr key={entry.id || idx} className="hover:bg-[#f5f1e4]/50 transition">
+                    <tr key={entry.id || idx} className="hover:bg-background-primary-hover/50 transition">
                       <td className="px-6 py-4">
-                        <p className="font-bold text-[#2c2e2a]">{entry.title || entry.description || "General Entry"}</p>
-                        <p className="text-[10px] text-[#80827f] font-mono">ID: {entry.id?.substring(0, 8) || "REC"}</p>
+                        <p className="font-bold text-text-primary">{entry.title || entry.description || "General Entry"}</p>
+                        <p className="text-[10px] text-text-tertiary font-mono">ID: {entry.id?.substring(0, 8) || "REC"}</p>
                       </td>
 
                       <td className="px-6 py-4">
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#f5f1e4] border border-[#d5d5d4] font-mono text-[10px] font-bold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-background-secondary-default border border-separator-border font-mono text-[10px] font-bold">
                           {entry.category || "Operations"}
                         </span>
                       </td>
 
-                      <td className="px-6 py-4 text-[#80827f]">
+                      <td className="px-6 py-4 text-text-tertiary">
                         {entry.date ? new Date(entry.date).toLocaleDateString() : "Recent"}
                       </td>
 
@@ -236,7 +229,7 @@ export default function FundsTab({
                             <span>View</span>
                           </a>
                         ) : (
-                          <span className="text-[10px] text-[#80827f] font-mono">No receipt</span>
+                          <span className="text-[10px] text-text-tertiary font-mono">No receipt</span>
                         )}
                       </td>
                     </tr>

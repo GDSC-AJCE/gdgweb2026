@@ -56,7 +56,11 @@ export interface TemplateLibrary {
   setDetails: (patch: Partial<TemplateDetailsDraft>) => void;
   select: (id: string) => void;
   refresh: () => Promise<void>;
-  saveContent: (input: { content: string; design: unknown }, id?: string) => Promise<TemplateRecord | null>;
+  saveContent: (
+    input: { content: string; design: unknown; subject?: string },
+    id?: string,
+    opts?: { external?: boolean },
+  ) => Promise<TemplateRecord | null>;
   saveDetails: () => Promise<TemplateRecord | null>;
   saveAs: (name: string, patch: TemplatePatch) => Promise<TemplateRecord | null>;
   rename: (name: string) => Promise<boolean>;
@@ -199,13 +203,25 @@ export function useTemplateLibrary(): TemplateLibrary {
   );
 
   const saveContent = useCallback(
-    async (input: { content: string; design: unknown }, id?: string) => {
+    async (input: { content: string; design: unknown; subject?: string }, id?: string, opts?: { external?: boolean }) => {
       const targetId = id ?? activeId;
       if (!targetId) {
         toast.error("Select or create a template first.");
         return null;
       }
-      return persist(targetId, { content: input.content, design: input.design ?? null });
+      const record = await persist(targetId, {
+        content: input.content,
+        design: input.design ?? null,
+        ...(input.subject !== undefined ? { subject: input.subject } : {}),
+      });
+      if (record && opts?.external) {
+        // Content changed outside the visual editor: make it reload.
+        setRevision((r) => r + 1);
+        if (record.id === activeId) {
+          setDetailsState({ subject: record.subject ?? "", whatsappLink: record.whatsappLink ?? "" });
+        }
+      }
+      return record;
     },
     [activeId, persist]
   );

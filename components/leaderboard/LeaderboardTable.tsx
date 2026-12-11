@@ -10,15 +10,11 @@ import {
   ChevronDown, 
   Sparkles, 
   Award, 
-  Zap, 
+  Medal,
   LayoutGrid, 
   ListFilter, 
   X, 
-  CheckCircle2, 
-  Share2,
-  TrendingUp,
   Sliders,
-  ExternalLink
 } from "lucide-react";
 import { collection, getDocs, query, orderBy, limit } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -60,13 +56,45 @@ const launchConfetti = (originX = 0.5, originY = 0.5) => {
       particleCount: 65,
       spread: 70,
       origin: { x: originX, y: originY },
-      colors: ["#4285F4", "#EA4335", "#FBBC04", "#34A853", "#ff705d", "#8ed462", "#2ba0ff"],
+      colors: ["#0078FE", "#1BC96F", "#FEE048", "#EF2E2D"],
       disableForReducedMotion: true,
     });
   } catch {
     // Fallback if canvas is unavailable
   }
 };
+
+function RankBadge({ rank }: { rank: number }) {
+  if (rank === 1) {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FEE048] text-[#010203] text-xs font-mono font-bold">
+        <Trophy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <span>#1 Gold</span>
+      </span>
+    );
+  }
+  if (rank === 2) {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EF2E2D] text-[#FFFFFF] text-xs font-mono font-bold">
+        <Medal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <span>#2 Silver</span>
+      </span>
+    );
+  }
+  if (rank === 3) {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0078FE] text-[#FFFFFF] text-xs font-mono font-bold">
+        <Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <span>#3 Bronze</span>
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F7F8FA] border border-[rgba(1,2,3,0.12)] text-[#52525B] text-xs font-mono font-bold">
+      <span>#{rank}</span>
+    </span>
+  );
+}
 
 export default function LeaderboardTable() {
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
@@ -96,6 +124,25 @@ export default function LeaderboardTable() {
   const [simStudyJams, setSimStudyJams] = useState(3);
   const [simStreak, setSimStreak] = useState(7);
   const [showSimulator, setShowSimulator] = useState(false);
+
+  // Auto-default viewMode to "cards" on mobile (<768px)
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      setViewMode("cards");
+    }
+  }, []);
+
+  // Close competitor modal on Escape key
+  useEffect(() => {
+    if (!selectedCompetitor) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedCompetitor(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedCompetitor]);
 
   useEffect(() => {
     const fetchLeaderboard = async () => {
@@ -193,14 +240,14 @@ export default function LeaderboardTable() {
           {/* Header Title with Organic Badge */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-[#ffffff] border border-[#d5d5d4] flex items-center justify-center">
-                <Trophy className="w-4 h-4 text-[#ffd600]" />
+              <div className="w-9 h-9 rounded-full bg-[#FEE048]/25 border border-[#FEE048]/50 flex items-center justify-center">
+                <Trophy className="w-4 h-4 text-[#010203]" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="text-xl sm:text-2xl font-semibold tracking-[-0.03em] text-[#2c2e2a]">
+                <h3 className="text-xl sm:text-2xl font-bold tracking-[-0.03em] text-[#010203]">
                   Podium of Champions
                 </h3>
-                <p className="text-xs text-[#80827f]">
+                <p className="text-xs text-[#52525B]">
                   Sprint leaders eligible for exclusive Google Swag Kits and verified credentials
                 </p>
               </div>
@@ -208,70 +255,77 @@ export default function LeaderboardTable() {
 
             {/* Quick Celebrate All Button */}
             <button
+              type="button"
               onClick={() => {
                 launchConfetti(0.5, 0.35);
               }}
-              className="self-start sm:self-auto group inline-flex items-center gap-2 px-4 py-2 rounded-[50px] bg-[#ffffff] hover:bg-[#f5f1e4] border border-[#d5d5d4] text-xs font-medium text-[#2c2e2a] transition active:scale-95 shadow-xs cursor-pointer"
+              className="self-start sm:self-auto group inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FFFFFF] hover:bg-[#F7F8FA] border border-[rgba(1,2,3,0.12)] text-xs font-semibold text-[#010203] transition active:scale-95 shadow-xs cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#ffd600]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#FEE048]" aria-hidden="true" />
               <span>Shower Confetti</span>
-              <span className="w-2 h-2 rounded-full bg-[#8ed462] action-dot-expand" />
+              <span className="w-2 h-2 rounded-full bg-[#1BC96F] action-dot-expand" />
             </button>
           </div>
 
           {/* Stepped Pedestals (Order: 2nd on Left, 1st in Center elevated, 3rd on Right) */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
             
-            {/* 2nd Place: Silver / Coral Pop */}
+            {/* 2nd Place: Silver / GDG Red */}
             {topThree[1] && (
               <motion.div
+                role="button"
+                tabIndex={0}
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.1 }}
                 whileHover={{ y: -6 }}
                 onClick={() => setSelectedCompetitor(topThree[1])}
-                className="group relative bg-[#ffffff] border border-[#d5d5d4] hover:border-[#ff705d] rounded-[36px] p-6 sm:p-7 flex flex-col items-center text-center cursor-pointer transition-all duration-300 shadow-xs"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedCompetitor(topThree[1]);
+                  }
+                }}
+                className="group relative bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] hover:border-[#EF2E2D] rounded-[36px] p-6 sm:p-7 flex flex-col items-center text-center cursor-pointer transition-all duration-300 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078FE]"
               >
                 <div className="absolute top-4 right-4">
-                  <span className="px-3 py-1 rounded-[50px] bg-[#f5f1e4] border border-[#d5d5d4] text-[11px] font-mono font-bold text-[#ff705d]">
-                    #2 SILVER
-                  </span>
+                  <RankBadge rank={2} />
                 </div>
 
-                <div className="relative mt-3 mb-4 group-hover:scale-105 transition">
+                <div className="relative mt-5 mb-4 group-hover:scale-105 transition">
                   <CreativeProfileAvatar
                     src={topThree[1].avatar}
                     name={topThree[1].name}
                     seed={topThree[1].id || topThree[1].name}
                     size="custom"
-                    className="w-18 h-18 sm:w-20 sm:h-20 border-2 border-[#ff705d] shadow-xs"
+                    className="w-18 h-18 sm:w-20 sm:h-20 border-2 border-[#EF2E2D] shadow-xs"
                   />
-                  <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#ffffff] border border-[#d5d5d4] text-xs flex items-center justify-center shadow-xs">
+                  <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] text-xs flex items-center justify-center shadow-xs">
                     🥈
                   </span>
                 </div>
 
-                <h4 className="text-lg font-bold text-[#2c2e2a] group-hover:text-[#ff705d] transition">
+                <h4 className="text-lg font-bold text-[#010203] group-hover:text-[#EF2E2D] transition">
                   {topThree[1].name}
                 </h4>
-                <p className="text-xs text-[#80827f] mt-0.5">{topThree[1].department}</p>
+                <p className="text-xs text-[#52525B] mt-0.5">{topThree[1].department}</p>
 
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[50px] bg-[#f5f1e4] text-[11px] font-medium text-[#2c2e2a] mt-3">
-                  <Flame className="w-3 h-3 text-[#ff705d]" />
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F7F8FA] border border-[rgba(1,2,3,0.12)] text-[11px] font-mono font-medium text-[#010203] mt-3">
+                  <Flame className="w-3 h-3 text-[#EF2E2D]" aria-hidden="true" />
                   <span>{topThree[1].streakDays} Day Streak</span>
                 </div>
 
                 {/* Stat Badges */}
-                <div className="grid grid-cols-2 gap-3 w-full mt-6 pt-5 border-t border-[#f5f1e4]">
-                  <div className="p-2.5 rounded-2xl bg-[#f5f1e4]/70">
-                    <span className="text-[10px] font-mono uppercase text-[#80827f] block">Points</span>
-                    <span className="text-lg font-extrabold text-[#2c2e2a]">
+                <div className="grid grid-cols-2 gap-3 w-full mt-6 pt-5 border-t border-[rgba(1,2,3,0.12)]">
+                  <div className="p-2.5 rounded-2xl bg-[#F7F8FA]">
+                    <span className="text-[10px] font-mono uppercase text-[#52525B] block">Points</span>
+                    <span className="text-lg font-mono font-extrabold text-[#010203]">
                       {topThree[1].points.toLocaleString()}
                     </span>
                   </div>
-                  <div className="p-2.5 rounded-2xl bg-[#f5f1e4]/70">
-                    <span className="text-[10px] font-mono uppercase text-[#80827f] block">Solved</span>
-                    <span className="text-lg font-extrabold text-[#2c2e2a]">
+                  <div className="p-2.5 rounded-2xl bg-[#F7F8FA]">
+                    <span className="text-[10px] font-mono uppercase text-[#52525B] block">Solved</span>
+                    <span className="text-lg font-mono font-extrabold text-[#010203]">
                       {topThree[1].challengesSolved}
                     </span>
                   </div>
@@ -281,11 +335,12 @@ export default function LeaderboardTable() {
                 <button
                   type="button"
                   onClick={(e) => handleCheer(topThree[1].id, e)}
-                  className="mt-5 w-full py-2.5 px-4 rounded-[50px] bg-[#f5f1e4] hover:bg-[#ff705d] text-[#2c2e2a] hover:text-white border border-[#d5d5d4] hover:border-transparent text-xs font-semibold flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer relative"
+                  onKeyDown={(e) => e.stopPropagation()}
+                  className="mt-5 w-full py-2.5 px-4 rounded-full bg-[#F7F8FA] hover:bg-[#EF2E2D] text-[#010203] hover:text-white border border-[rgba(1,2,3,0.12)] hover:border-transparent text-xs font-semibold flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer relative"
                 >
                   <span>👏 Cheer ({cheers[topThree[1].id] || 0})</span>
                   {floatingCheer === topThree[1].id && (
-                    <span className="absolute -top-7 text-xs font-bold text-[#ff705d] animate-bounce">
+                    <span className="absolute -top-7 text-xs font-bold text-[#EF2E2D] animate-bounce">
                       +1 Cheer! 🎉
                     </span>
                   )}
@@ -293,20 +348,28 @@ export default function LeaderboardTable() {
               </motion.div>
             )}
 
-            {/* 1st Place: Gold / Sunshine Pop (Elevated Center Card) */}
+            {/* 1st Place: Gold / GDG Yellow (Elevated Center Card) */}
             {topThree[0] && (
               <motion.div
+                role="button"
+                tabIndex={0}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
                 whileHover={{ y: -8 }}
                 onClick={() => setSelectedCompetitor(topThree[0])}
-                className="group relative bg-[#ffffff] border-2 border-[#ffd600] rounded-[42px] p-7 sm:p-9 flex flex-col items-center text-center cursor-pointer transition-all duration-300 md:-translate-y-4 shadow-sm z-10"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedCompetitor(topThree[0]);
+                  }
+                }}
+                className="group relative bg-[#FFFFFF] border-2 border-[#FEE048] rounded-[40px] p-7 sm:p-9 flex flex-col items-center text-center cursor-pointer transition-all duration-300 md:-translate-y-4 shadow-sm z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078FE]"
               >
                 {/* Crown Pill */}
-                <div className="px-4 py-1.5 rounded-[50px] bg-[#ffd600] text-[#2c2e2a] flex items-center gap-1.5 font-bold text-xs mb-3 shadow-xs">
-                  <Trophy className="w-3.5 h-3.5" />
-                  <span>Season Champion 🥇</span>
+                <div className="px-4 py-1.5 rounded-full bg-[#FEE048] text-[#010203] flex items-center gap-1.5 font-mono font-bold text-xs mb-3 shadow-xs">
+                  <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>#1 Season Champion 🥇</span>
                 </div>
 
                 <div className="relative mb-4 group-hover:scale-105 transition">
@@ -315,34 +378,34 @@ export default function LeaderboardTable() {
                     name={topThree[0].name}
                     seed={topThree[0].id || topThree[0].name}
                     size="custom"
-                    className="w-22 h-22 sm:w-26 sm:h-26 border-4 border-[#ffd600] shadow-md"
+                    className="w-22 h-22 sm:w-26 sm:h-26 border-4 border-[#FEE048] shadow-md"
                   />
-                  <span className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-[#ffffff] border border-[#d5d5d4] text-sm flex items-center justify-center shadow-xs">
+                  <span className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] text-sm flex items-center justify-center shadow-xs">
                     👑
                   </span>
                 </div>
 
-                <h4 className="text-xl sm:text-2xl font-black text-[#2c2e2a] tracking-tight">
+                <h4 className="text-xl sm:text-2xl font-black text-[#010203] tracking-tight">
                   {topThree[0].name}
                 </h4>
-                <p className="text-xs text-[#80827f] mt-1">{topThree[0].department}</p>
+                <p className="text-xs text-[#52525B] mt-1">{topThree[0].department}</p>
 
-                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-[50px] bg-[#ffd600]/20 border border-[#ffd600]/40 text-xs font-bold text-[#2c2e2a] mt-3">
-                  <Flame className="w-3.5 h-3.5 text-[#ff705d] fill-[#ff705d]" />
+                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FEE048]/25 border border-[#FEE048]/60 text-xs font-mono font-bold text-[#010203] mt-3">
+                  <Flame className="w-3.5 h-3.5 text-[#EF2E2D] fill-[#EF2E2D]" aria-hidden="true" />
                   <span>{topThree[0].streakDays} Day Streak! 🔥</span>
                 </div>
 
                 {/* Primary Stats */}
-                <div className="grid grid-cols-2 gap-3.5 w-full mt-6 pt-5 border-t border-[#f5f1e4]">
-                  <div className="p-3 rounded-2xl bg-[#f5f1e4]">
-                    <span className="text-[10px] font-mono uppercase text-[#80827f] block font-semibold">Total XP</span>
-                    <span className="text-2xl font-black text-[#2c2e2a]">
+                <div className="grid grid-cols-2 gap-3.5 w-full mt-6 pt-5 border-t border-[rgba(1,2,3,0.12)]">
+                  <div className="p-3 rounded-2xl bg-[#F7F8FA]">
+                    <span className="text-[10px] font-mono uppercase text-[#52525B] block font-semibold">Total XP</span>
+                    <span className="text-2xl font-mono font-black text-[#010203]">
                       {topThree[0].points.toLocaleString()}
                     </span>
                   </div>
-                  <div className="p-3 rounded-2xl bg-[#f5f1e4]">
-                    <span className="text-[10px] font-mono uppercase text-[#80827f] block font-semibold">Sprints Solved</span>
-                    <span className="text-2xl font-black text-[#2c2e2a]">
+                  <div className="p-3 rounded-2xl bg-[#F7F8FA]">
+                    <span className="text-[10px] font-mono uppercase text-[#52525B] block font-semibold">Sprints Solved</span>
+                    <span className="text-2xl font-mono font-black text-[#010203]">
                       {topThree[0].challengesSolved}
                     </span>
                   </div>
@@ -352,12 +415,13 @@ export default function LeaderboardTable() {
                 <button
                   type="button"
                   onClick={(e) => handleCheer(topThree[0].id, e)}
-                  className="mt-6 w-full py-3 px-5 rounded-[50px] bg-[#2c2e2a] hover:bg-[#1a1b18] text-white text-xs font-bold flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer relative shadow-xs"
+                  onKeyDown={(e) => e.stopPropagation()}
+                  className="mt-6 w-full py-3 px-5 rounded-full bg-[#010203] hover:bg-[#0078FE] text-[#FFFFFF] text-xs font-bold flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer relative shadow-xs"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#ffd600]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#FEE048]" aria-hidden="true" />
                   <span>Send Champion High-Five ({cheers[topThree[0].id] || 0})</span>
                   {floatingCheer === topThree[0].id && (
-                    <span className="absolute -top-8 text-xs font-bold text-[#ffd600] animate-bounce">
+                    <span className="absolute -top-8 text-xs font-bold text-[#FEE048] animate-bounce">
                       +1 Champion High-Five! 🚀
                     </span>
                   )}
@@ -365,56 +429,62 @@ export default function LeaderboardTable() {
               </motion.div>
             )}
 
-            {/* 3rd Place: Bronze / Sky Pop */}
+            {/* 3rd Place: Bronze / GDG Blue */}
             {topThree[2] && (
               <motion.div
+                role="button"
+                tabIndex={0}
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
                 whileHover={{ y: -6 }}
                 onClick={() => setSelectedCompetitor(topThree[2])}
-                className="group relative bg-[#ffffff] border border-[#d5d5d4] hover:border-[#2ba0ff] rounded-[36px] p-6 sm:p-7 flex flex-col items-center text-center cursor-pointer transition-all duration-300 shadow-xs"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedCompetitor(topThree[2]);
+                  }
+                }}
+                className="group relative bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] hover:border-[#0078FE] rounded-[36px] p-6 sm:p-7 flex flex-col items-center text-center cursor-pointer transition-all duration-300 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078FE]"
               >
                 <div className="absolute top-4 right-4">
-                  <span className="px-3 py-1 rounded-[50px] bg-[#f5f1e4] border border-[#d5d5d4] text-[11px] font-mono font-bold text-[#2ba0ff]">
-                    #3 BRONZE
-                  </span>
+                  <RankBadge rank={3} />
                 </div>
 
-                <div className="relative mt-3 mb-4 group-hover:scale-105 transition">
+                <div className="relative mt-5 mb-4 group-hover:scale-105 transition">
                   <CreativeProfileAvatar
                     src={topThree[2].avatar}
                     name={topThree[2].name}
                     seed={topThree[2].id || topThree[2].name}
                     size="custom"
-                    className="w-18 h-18 sm:w-20 sm:h-20 border-2 border-[#2ba0ff] shadow-xs"
+                    className="w-18 h-18 sm:w-20 sm:h-20 border-2 border-[#0078FE] shadow-xs"
                   />
-                  <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#ffffff] border border-[#d5d5d4] text-xs flex items-center justify-center shadow-xs">
+                  <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] text-xs flex items-center justify-center shadow-xs">
                     🥉
                   </span>
                 </div>
 
-                <h4 className="text-lg font-bold text-[#2c2e2a] group-hover:text-[#2ba0ff] transition">
+                <h4 className="text-lg font-bold text-[#010203] group-hover:text-[#0078FE] transition">
                   {topThree[2].name}
                 </h4>
-                <p className="text-xs text-[#80827f] mt-0.5">{topThree[2].department}</p>
+                <p className="text-xs text-[#52525B] mt-0.5">{topThree[2].department}</p>
 
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[50px] bg-[#f5f1e4] text-[11px] font-medium text-[#2c2e2a] mt-3">
-                  <Flame className="w-3 h-3 text-[#2ba0ff]" />
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F7F8FA] border border-[rgba(1,2,3,0.12)] text-[11px] font-mono font-medium text-[#010203] mt-3">
+                  <Flame className="w-3 h-3 text-[#0078FE]" aria-hidden="true" />
                   <span>{topThree[2].streakDays} Day Streak</span>
                 </div>
 
                 {/* Stat Badges */}
-                <div className="grid grid-cols-2 gap-3 w-full mt-6 pt-5 border-t border-[#f5f1e4]">
-                  <div className="p-2.5 rounded-2xl bg-[#f5f1e4]/70">
-                    <span className="text-[10px] font-mono uppercase text-[#80827f] block">Points</span>
-                    <span className="text-lg font-extrabold text-[#2c2e2a]">
+                <div className="grid grid-cols-2 gap-3 w-full mt-6 pt-5 border-t border-[rgba(1,2,3,0.12)]">
+                  <div className="p-2.5 rounded-2xl bg-[#F7F8FA]">
+                    <span className="text-[10px] font-mono uppercase text-[#52525B] block">Points</span>
+                    <span className="text-lg font-mono font-extrabold text-[#010203]">
                       {topThree[2].points.toLocaleString()}
                     </span>
                   </div>
-                  <div className="p-2.5 rounded-2xl bg-[#f5f1e4]/70">
-                    <span className="text-[10px] font-mono uppercase text-[#80827f] block">Solved</span>
-                    <span className="text-lg font-extrabold text-[#2c2e2a]">
+                  <div className="p-2.5 rounded-2xl bg-[#F7F8FA]">
+                    <span className="text-[10px] font-mono uppercase text-[#52525B] block">Solved</span>
+                    <span className="text-lg font-mono font-extrabold text-[#010203]">
                       {topThree[2].challengesSolved}
                     </span>
                   </div>
@@ -424,11 +494,12 @@ export default function LeaderboardTable() {
                 <button
                   type="button"
                   onClick={(e) => handleCheer(topThree[2].id, e)}
-                  className="mt-5 w-full py-2.5 px-4 rounded-[50px] bg-[#f5f1e4] hover:bg-[#2ba0ff] text-[#2c2e2a] hover:text-white border border-[#d5d5d4] hover:border-transparent text-xs font-semibold flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer relative"
+                  onKeyDown={(e) => e.stopPropagation()}
+                  className="mt-5 w-full py-2.5 px-4 rounded-full bg-[#F7F8FA] hover:bg-[#0078FE] text-[#010203] hover:text-white border border-[rgba(1,2,3,0.12)] hover:border-transparent text-xs font-semibold flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer relative"
                 >
                   <span>👏 Cheer ({cheers[topThree[2].id] || 0})</span>
                   {floatingCheer === topThree[2].id && (
-                    <span className="absolute -top-7 text-xs font-bold text-[#2ba0ff] animate-bounce">
+                    <span className="absolute -top-7 text-xs font-bold text-[#0078FE] animate-bounce">
                       +1 Cheer! ⚡
                     </span>
                   )}
@@ -441,7 +512,7 @@ export default function LeaderboardTable() {
       )}
 
       {/* 2. CONTROLS BAR: Category Pills, Season Dropdown, Search, Sort & View Modes */}
-      <div className="bg-[#ffffff] border border-[#d5d5d4] p-5 sm:p-6 rounded-[36px] space-y-4 shadow-xs">
+      <div className="bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] p-5 sm:p-6 rounded-[36px] space-y-4 shadow-xs">
 
         {/* Row 1: Filter pills + right-side controls (selects & view toggle) */}
         <div className="flex flex-col lg:flex-row gap-3 items-start lg:items-center justify-between">
@@ -451,11 +522,12 @@ export default function LeaderboardTable() {
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
+                type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`inline-flex items-center h-8 px-3.5 rounded-[50px] text-xs font-medium transition cursor-pointer whitespace-nowrap flex-shrink-0 ${
+                className={`inline-flex items-center h-8 px-3.5 rounded-full text-xs font-semibold transition cursor-pointer whitespace-nowrap flex-shrink-0 ${
                   selectedCategory === cat
-                    ? "bg-[#2c2e2a] text-white shadow-xs"
-                    : "bg-[#f5f1e4] text-[#2c2e2a] hover:bg-[#eae5d7]"
+                    ? "bg-[#010203] text-[#FFFFFF] shadow-xs"
+                    : "bg-[#F7F8FA] text-[#010203] hover:bg-[#010203]/10"
                 }`}
               >
                 {cat}
@@ -469,52 +541,58 @@ export default function LeaderboardTable() {
             {/* Season Selector */}
             <div className="relative inline-flex items-center">
               <select
+                aria-label="Filter by season"
                 value={selectedSeason}
                 onChange={(e) => setSelectedSeason(e.target.value)}
-                className="appearance-none inline-flex items-center h-8 bg-[#f5f1e4] border border-[#d5d5d4] text-[#2c2e2a] text-xs font-semibold pl-3.5 pr-8 rounded-[50px] focus:outline-none focus:border-[#2c2e2a] cursor-pointer leading-none"
+                className="appearance-none inline-flex items-center h-8 bg-[#F7F8FA] border border-[rgba(1,2,3,0.12)] text-[#010203] text-xs font-semibold pl-3.5 pr-8 rounded-full focus:outline-none focus:border-[#0078FE] cursor-pointer leading-none"
               >
                 {SEASONS.map((s) => (
-                  <option key={s} value={s} className="bg-white text-[#2c2e2a]">{s}</option>
+                  <option key={s} value={s} className="bg-white text-[#010203]">{s}</option>
                 ))}
               </select>
-              <ChevronDown className="w-3 h-3 text-[#80827f] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-3 h-3 text-[#52525B] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
             </div>
 
             {/* Sort Selector */}
             <div className="relative inline-flex items-center">
               <select
+                aria-label="Sort leaderboard"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as "points" | "solved" | "streak")}
-                className="appearance-none inline-flex items-center h-8 bg-[#f5f1e4] border border-[#d5d5d4] text-[#2c2e2a] text-xs font-semibold pl-3.5 pr-8 rounded-[50px] focus:outline-none focus:border-[#2c2e2a] cursor-pointer leading-none"
+                className="appearance-none inline-flex items-center h-8 bg-[#F7F8FA] border border-[rgba(1,2,3,0.12)] text-[#010203] text-xs font-semibold pl-3.5 pr-8 rounded-full focus:outline-none focus:border-[#0078FE] cursor-pointer leading-none"
               >
                 <option value="points">Sort: XP</option>
                 <option value="solved">Sort: Solved</option>
                 <option value="streak">Sort: Streak</option>
               </select>
-              <ChevronDown className="w-3 h-3 text-[#80827f] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-3 h-3 text-[#52525B] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
             </div>
 
             {/* View Mode Toggle */}
-            <div className="inline-flex items-center h-8 bg-[#f5f1e4] px-0.5 rounded-[50px] border border-[#d5d5d4] gap-0.5">
+            <div className="inline-flex items-center h-8 bg-[#F7F8FA] px-0.5 rounded-full border border-[rgba(1,2,3,0.12)] gap-0.5">
               <button
                 type="button"
+                aria-label="Table view"
+                aria-pressed={viewMode === "table"}
                 onClick={() => setViewMode("table")}
                 className={`h-7 w-7 inline-flex items-center justify-center rounded-full transition cursor-pointer ${
-                  viewMode === "table" ? "bg-[#ffffff] text-[#2c2e2a] shadow-xs" : "text-[#80827f] hover:text-[#2c2e2a]"
+                  viewMode === "table" ? "bg-[#FFFFFF] text-[#010203] shadow-xs" : "text-[#52525B] hover:text-[#010203]"
                 }`}
                 title="Table View"
               >
-                <ListFilter className="w-3.5 h-3.5" />
+                <ListFilter className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
               <button
                 type="button"
+                aria-label="Cards view"
+                aria-pressed={viewMode === "cards"}
                 onClick={() => setViewMode("cards")}
                 className={`h-7 w-7 inline-flex items-center justify-center rounded-full transition cursor-pointer ${
-                  viewMode === "cards" ? "bg-[#ffffff] text-[#2c2e2a] shadow-xs" : "text-[#80827f] hover:text-[#2c2e2a]"
+                  viewMode === "cards" ? "bg-[#FFFFFF] text-[#010203] shadow-xs" : "text-[#52525B] hover:text-[#010203]"
                 }`}
                 title="Bento Grid View"
               >
-                <LayoutGrid className="w-3.5 h-3.5" />
+                <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
 
@@ -523,22 +601,24 @@ export default function LeaderboardTable() {
 
         {/* Row 2: Search Input — icon always vertically centred */}
         <div className="relative flex items-center w-full">
-          <Search className="w-4 h-4 text-[#80827f] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
+          <Search className="w-4 h-4 text-[#52525B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10" aria-hidden="true" />
           <Input
             type="text"
+            aria-label="Search competitors"
             placeholder="Search by student name, department, or badge (e.g. Gemini, CSE, Flutter)..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className={`w-full h-11 bg-white border-[#d5d5d4] text-[#2c2e2a] text-xs pl-10 ${searchQuery ? "pr-9" : "pr-4"} rounded-xl transition placeholder-[#80827f] shadow-xs`}
+            className={`w-full h-11 bg-[#FFFFFF] border-[rgba(1,2,3,0.12)] text-[#010203] text-xs pl-10 ${searchQuery ? "pr-9" : "pr-4"} rounded-xl transition placeholder-[#52525B] shadow-xs`}
           />
           {searchQuery && (
             <button
               type="button"
+              aria-label="Clear search"
               onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[#d5d5d4] hover:bg-[#80827f] text-white flex items-center justify-center text-xs transition cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[#52525B] hover:bg-[#010203] text-white flex items-center justify-center text-xs transition cursor-pointer"
               title="Clear search"
             >
-              <X className="w-3 h-3" />
+              <X className="w-3 h-3" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -547,19 +627,19 @@ export default function LeaderboardTable() {
       {/* 3. LEADERBOARD DISPLAY: TABLE VIEW OR BENTO CARDS VIEW */}
       {viewMode === "table" ? (
         /* TABLE VIEW */
-        <div className="bg-[#ffffff] border border-[#d5d5d4] rounded-[36px] overflow-hidden shadow-xs">
-          <div className="p-6 border-b border-[#f5f1e4] flex items-center justify-between">
+        <div className="bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] rounded-[36px] overflow-hidden shadow-xs">
+          <div className="p-6 border-b border-[rgba(1,2,3,0.12)] flex items-center justify-between">
             <div>
-              <h3 className="text-lg font-bold text-[#2c2e2a] tracking-tight">
+              <h3 className="text-lg font-bold text-[#010203] tracking-tight">
                 All Chapter Standings
               </h3>
-              <p className="text-xs text-[#80827f] mt-0.5">
+              <p className="text-xs text-[#52525B] mt-0.5">
                 Showing {filteredEntries.length} student competitors in {selectedSeason} • Click any row for profile details
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="hidden sm:inline-flex px-3 py-1 rounded-[50px] bg-[#f5f1e4] border border-[#d5d5d4] text-[11px] font-medium text-[#2c2e2a] items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#8ed462] animate-pulse" />
+              <span className="hidden sm:inline-flex px-3 py-1 rounded-full bg-[#1BC96F]/10 border border-[#1BC96F]/25 text-[11px] font-mono font-medium text-[#010203] items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-[#1BC96F] animate-pulse" />
                 Live Firestore Active
               </span>
             </div>
@@ -568,7 +648,7 @@ export default function LeaderboardTable() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#f5f1e4] bg-[#f5f1e4]/50 text-[11px] font-mono uppercase text-[#80827f] tracking-wider">
+                <tr className="border-b border-[rgba(1,2,3,0.12)] bg-[#F7F8FA] text-[11px] font-mono uppercase text-[#52525B] tracking-wider">
                   <th className="py-4 px-6">Rank</th>
                   <th className="py-4 px-6">Competitor</th>
                   <th className="py-4 px-6">Track</th>
@@ -578,30 +658,26 @@ export default function LeaderboardTable() {
                   <th className="py-4 px-6 text-center">Cheer</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f5f1e4] text-xs">
+              <tbody className="divide-y divide-[rgba(1,2,3,0.08)] text-xs">
                 {filteredEntries.map((item, index) => {
                   const rankNum = index + 1;
                   return (
                     <tr
                       key={item.id || index}
+                      role="button"
+                      tabIndex={0}
                       onClick={() => setSelectedCompetitor(item)}
-                      className="hover:bg-[#f5f1e4]/50 transition-colors group cursor-pointer"
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelectedCompetitor(item);
+                        }
+                      }}
+                      className="hover:bg-[#F7F8FA] transition-colors group cursor-pointer focus-visible:outline-none focus-visible:bg-[#0078FE]/5"
                     >
-                      {/* Rank */}
-                      <td className="py-4 px-6 font-mono font-semibold">
-                        <span
-                          className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                            rankNum === 1
-                              ? "bg-[#ffd600] text-[#2c2e2a]"
-                              : rankNum === 2
-                              ? "bg-[#ff705d] text-white"
-                              : rankNum === 3
-                              ? "bg-[#2ba0ff] text-white"
-                              : "bg-[#f5f1e4] text-[#80827f]"
-                          }`}
-                        >
-                          {rankNum === 1 ? "🥇" : rankNum === 2 ? "🥈" : rankNum === 3 ? "🥉" : rankNum}
-                        </span>
+                      {/* Rank (icon + text + numeric value) */}
+                      <td className="py-4 px-6 font-mono font-semibold whitespace-nowrap">
+                        <RankBadge rank={rankNum} />
                       </td>
 
                       {/* Competitor Name & Dept */}
@@ -612,19 +688,19 @@ export default function LeaderboardTable() {
                             name={item.name}
                             seed={item.id || item.name}
                             size="custom"
-                            className="w-9 h-9 border border-[#d5d5d4]"
+                            className="w-9 h-9 border border-[rgba(1,2,3,0.12)]"
                           />
                           <div>
-                            <div className="font-semibold text-[#2c2e2a] group-hover:text-[#ff705d] transition flex items-center gap-1.5">
+                            <div className="font-semibold text-[#010203] group-hover:text-[#0078FE] transition flex items-center gap-1.5">
                               {item.name}
                               {item.streakDays && item.streakDays >= 5 && (
-                                <span className="flex items-center text-[10px] text-[#ff705d] font-mono font-bold bg-[#ff705d]/10 px-2 py-0.5 rounded-full">
-                                  <Flame className="w-2.5 h-2.5 fill-[#ff705d] mr-0.5" />
+                                <span className="flex items-center text-[10px] text-[#EF2E2D] font-mono font-bold bg-[#EF2E2D]/10 px-2 py-0.5 rounded-full">
+                                  <Flame className="w-2.5 h-2.5 fill-[#EF2E2D] mr-0.5" aria-hidden="true" />
                                   {item.streakDays}d
                                 </span>
                               )}
                             </div>
-                            <span className="text-[11px] text-[#80827f] block">
+                            <span className="text-[11px] text-[#52525B] block">
                               {item.department}
                             </span>
                           </div>
@@ -633,13 +709,13 @@ export default function LeaderboardTable() {
 
                       {/* Track */}
                       <td className="py-4 px-6">
-                        <span className="px-3 py-1 rounded-[50px] text-[11px] font-medium bg-[#f5f1e4] border border-[#d5d5d4] text-[#2c2e2a]">
+                        <span className="px-3 py-1 rounded-full text-[11px] font-mono font-medium bg-[#F7F8FA] border border-[rgba(1,2,3,0.12)] text-[#010203]">
                           {item.category}
                         </span>
                       </td>
 
                       {/* Solved */}
-                      <td className="py-4 px-6 text-center font-mono font-bold text-[#2c2e2a]">
+                      <td className="py-4 px-6 text-center font-mono font-bold text-[#010203]">
                         {item.challengesSolved}
                       </td>
 
@@ -649,13 +725,13 @@ export default function LeaderboardTable() {
                           {item.badges.slice(0, 2).map((badge, bIdx) => (
                             <span
                               key={bIdx}
-                              className="px-2.5 py-0.5 rounded-[50px] text-[10px] font-medium bg-[#f5f1e4] border border-[#d5d5d4] text-[#2c2e2a]"
+                              className="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-[#F7F8FA] border border-[rgba(1,2,3,0.12)] text-[#010203]"
                             >
                               {badge}
                             </span>
                           ))}
                           {item.badges.length > 2 && (
-                            <span className="text-[10px] font-medium text-[#80827f] self-center">
+                            <span className="text-[10px] font-mono font-medium text-[#52525B] self-center">
                               +{item.badges.length - 2}
                             </span>
                           )}
@@ -663,7 +739,7 @@ export default function LeaderboardTable() {
                       </td>
 
                       {/* Points */}
-                      <td className="py-4 px-6 text-right font-mono font-extrabold text-[#2c2e2a] text-sm">
+                      <td className="py-4 px-6 text-right font-mono font-extrabold text-[#010203] text-sm">
                         {item.points.toLocaleString()}
                       </td>
 
@@ -672,7 +748,8 @@ export default function LeaderboardTable() {
                         <button
                           type="button"
                           onClick={(e) => handleCheer(item.id, e)}
-                          className="px-3 py-1 rounded-[50px] bg-[#f5f1e4] hover:bg-[#8ed462] hover:text-[#2c2e2a] border border-[#d5d5d4] text-[11px] font-semibold transition active:scale-95 cursor-pointer"
+                          onKeyDown={(e) => e.stopPropagation()}
+                          className="px-3 py-1 rounded-full bg-[#F7F8FA] hover:bg-[#1BC96F] hover:text-[#010203] border border-[rgba(1,2,3,0.12)] text-[11px] font-mono font-semibold transition active:scale-95 cursor-pointer"
                         >
                           👏 {cheers[item.id] || 0}
                         </button>
@@ -683,7 +760,7 @@ export default function LeaderboardTable() {
 
                 {filteredEntries.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="py-14 text-center text-[#80827f]">
+                    <td colSpan={7} className="py-14 text-center text-[#52525B]">
                       No competitors found matching your search or filters.
                     </td>
                   </tr>
@@ -700,29 +777,25 @@ export default function LeaderboardTable() {
             return (
               <motion.div
                 key={item.id}
+                role="button"
+                tabIndex={0}
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 whileHover={{ y: -4 }}
                 transition={{ duration: 0.25 }}
                 onClick={() => setSelectedCompetitor(item)}
-                className="bg-[#ffffff] border border-[#d5d5d4] hover:border-[#2c2e2a]/40 rounded-[32px] p-6 flex flex-col justify-between cursor-pointer transition shadow-xs group"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedCompetitor(item);
+                  }
+                }}
+                className="bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] hover:border-[#0078FE] rounded-[32px] p-6 flex flex-col justify-between cursor-pointer transition shadow-xs group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078FE]"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <span
-                      className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                        rankNum === 1
-                          ? "bg-[#ffd600] text-[#2c2e2a]"
-                          : rankNum === 2
-                          ? "bg-[#ff705d] text-white"
-                          : rankNum === 3
-                          ? "bg-[#2ba0ff] text-white"
-                          : "bg-[#f5f1e4] text-[#80827f]"
-                      }`}
-                    >
-                      {rankNum === 1 ? "🥇" : rankNum === 2 ? "🥈" : rankNum === 3 ? "🥉" : `#${rankNum}`}
-                    </span>
-                    <span className="px-3 py-1 rounded-[50px] bg-[#f5f1e4] border border-[#d5d5d4] text-[11px] font-medium text-[#2c2e2a]">
+                    <RankBadge rank={rankNum} />
+                    <span className="px-3 py-1 rounded-full bg-[#F7F8FA] border border-[rgba(1,2,3,0.12)] text-[11px] font-mono font-medium text-[#010203]">
                       {item.category}
                     </span>
                   </div>
@@ -733,13 +806,13 @@ export default function LeaderboardTable() {
                       name={item.name}
                       seed={item.id || item.name}
                       size="custom"
-                      className="w-12 h-12 border border-[#d5d5d4]"
+                      className="w-12 h-12 border border-[rgba(1,2,3,0.12)]"
                     />
                     <div>
-                      <h4 className="text-base font-bold text-[#2c2e2a] group-hover:text-[#ff705d] transition">
+                      <h4 className="text-base font-bold text-[#010203] group-hover:text-[#0078FE] transition">
                         {item.name}
                       </h4>
-                      <p className="text-xs text-[#80827f]">{item.department}</p>
+                      <p className="text-xs text-[#52525B]">{item.department}</p>
                     </div>
                   </div>
 
@@ -748,7 +821,7 @@ export default function LeaderboardTable() {
                     {item.badges.slice(0, 3).map((b, bIdx) => (
                       <span
                         key={bIdx}
-                        className="px-2.5 py-0.5 rounded-[50px] text-[10px] font-medium bg-[#f5f1e4] text-[#2c2e2a]"
+                        className="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-[#F7F8FA] border border-[rgba(1,2,3,0.12)] text-[#010203]"
                       >
                         {b}
                       </span>
@@ -757,10 +830,10 @@ export default function LeaderboardTable() {
                 </div>
 
                 {/* Bottom Stats & Cheer */}
-                <div className="pt-4 border-t border-[#f5f1e4] flex items-center justify-between">
+                <div className="pt-4 border-t border-[rgba(1,2,3,0.12)] flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] font-mono uppercase text-[#80827f] block">Points</span>
-                    <span className="text-base font-extrabold text-[#2c2e2a]">
+                    <span className="text-[10px] font-mono uppercase text-[#52525B] block">Points</span>
+                    <span className="text-base font-mono font-extrabold text-[#010203]">
                       {item.points.toLocaleString()} pts
                     </span>
                   </div>
@@ -768,7 +841,8 @@ export default function LeaderboardTable() {
                   <button
                     type="button"
                     onClick={(e) => handleCheer(item.id, e)}
-                    className="px-3.5 py-1.5 rounded-[50px] bg-[#f5f1e4] hover:bg-[#8ed462] hover:text-[#2c2e2a] border border-[#d5d5d4] text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
+                    onKeyDown={(e) => e.stopPropagation()}
+                    className="px-3.5 py-1.5 rounded-full bg-[#F7F8FA] hover:bg-[#1BC96F] hover:text-[#010203] border border-[rgba(1,2,3,0.12)] text-xs font-mono font-semibold flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
                   >
                     <span>👏</span>
                     <span>{cheers[item.id] || 0}</span>
@@ -777,21 +851,26 @@ export default function LeaderboardTable() {
               </motion.div>
             );
           })}
+          {filteredEntries.length === 0 && (
+            <div className="col-span-full py-14 text-center bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] rounded-[32px] text-[#52525B] text-sm">
+              No competitors found matching your search or filters.
+            </div>
+          )}
         </div>
       )}
 
       {/* 4. GAMIFIED "HOW TO CLIMB THE RANKS" INTERACTIVE POINTS SIMULATOR */}
-      <div className="bg-[#ffffff] border border-[#d5d5d4] rounded-[36px] p-6 sm:p-8 space-y-6 shadow-xs">
+      <div className="bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] rounded-[36px] p-6 sm:p-8 space-y-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-[50px] bg-[#f5f1e4] text-xs font-medium text-[#2c2e2a]">
-              <Sliders className="w-3.5 h-3.5 text-[#2ba0ff]" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F7F8FA] border border-[rgba(1,2,3,0.12)] text-xs font-mono font-medium text-[#010203]">
+              <Sliders className="w-3.5 h-3.5 text-[#0078FE]" aria-hidden="true" />
               <span>Interactive Points Simulator</span>
             </div>
-            <h3 className="text-2xl font-bold tracking-[-0.03em] text-[#2c2e2a]">
+            <h3 className="text-2xl font-bold tracking-[-0.03em] text-[#010203]">
               Climb the Season Leaderboard
             </h3>
-            <p className="text-xs text-[#80827f] max-w-xl leading-relaxed">
+            <p className="text-xs text-[#52525B] max-w-xl leading-relaxed">
               Test how completing Codelabs, Hackathons, and Google Cloud Study Jams will increase your score.
             </p>
           </div>
@@ -799,10 +878,10 @@ export default function LeaderboardTable() {
           <button
             type="button"
             onClick={() => setShowSimulator(!showSimulator)}
-            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-[50px] bg-[#f5f1e4] hover:bg-[#2c2e2a] text-[#2c2e2a] hover:text-white border border-[#d5d5d4] text-xs font-semibold transition cursor-pointer self-start sm:self-auto"
+            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#010203] hover:bg-[#0078FE] text-[#FFFFFF] text-xs font-semibold transition cursor-pointer self-start sm:self-auto"
           >
             <span>{showSimulator ? "Hide Simulator" : "Try Simulator"}</span>
-            <span className="w-2 h-2 rounded-full bg-[#ff705d] action-dot-expand" />
+            <span className="w-2 h-2 rounded-full bg-[#FEE048] action-dot-expand" />
           </button>
         </div>
 
@@ -811,90 +890,94 @@ export default function LeaderboardTable() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             transition={{ duration: 0.3 }}
-            className="space-y-6 pt-4 border-t border-[#f5f1e4]"
+            className="space-y-6 pt-4 border-t border-[rgba(1,2,3,0.12)]"
           >
             {/* 4 Simulator Sliders */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               
               {/* Codelabs */}
-              <div className="p-4 rounded-[24px] bg-[#f5f1e4] border border-[#d5d5d4] space-y-2">
+              <div className="p-4 rounded-[24px] bg-[#F7F8FA] border border-[rgba(1,2,3,0.12)] space-y-2">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="font-semibold text-[#2c2e2a]">Codelabs Solved</span>
-                  <span className="font-mono font-bold text-[#ff705d]">{simCodelabs} (+{simCodelabs * 50} pts)</span>
+                  <span className="font-semibold text-[#010203]">Codelabs Solved</span>
+                  <span className="font-mono font-bold text-[#EF2E2D]">{simCodelabs} (+{simCodelabs * 50} pts)</span>
                 </div>
                 <input
                   type="range"
+                  aria-label="Codelabs Solved"
                   min="0"
                   max="30"
                   value={simCodelabs}
                   onChange={(e) => setSimCodelabs(Number(e.target.value))}
-                  className="w-full accent-[#ff705d] cursor-pointer"
+                  className="w-full accent-[#EF2E2D] cursor-pointer"
                 />
-                <span className="text-[10px] text-[#80827f] block">50 XP earned per verified Codelab</span>
+                <span className="text-[10px] text-[#52525B] block">50 XP earned per verified Codelab</span>
               </div>
 
               {/* Hackathons */}
-              <div className="p-4 rounded-[24px] bg-[#f5f1e4] border border-[#d5d5d4] space-y-2">
+              <div className="p-4 rounded-[24px] bg-[#F7F8FA] border border-[rgba(1,2,3,0.12)] space-y-2">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="font-semibold text-[#2c2e2a]">Hackathons Joined</span>
-                  <span className="font-mono font-bold text-[#2ba0ff]">{simHackathons} (+{simHackathons * 250} pts)</span>
+                  <span className="font-semibold text-[#010203]">Hackathons Joined</span>
+                  <span className="font-mono font-bold text-[#0078FE]">{simHackathons} (+{simHackathons * 250} pts)</span>
                 </div>
                 <input
                   type="range"
+                  aria-label="Hackathons Joined"
                   min="0"
                   max="6"
                   value={simHackathons}
                   onChange={(e) => setSimHackathons(Number(e.target.value))}
-                  className="w-full accent-[#2ba0ff] cursor-pointer"
+                  className="w-full accent-[#0078FE] cursor-pointer"
                 />
-                <span className="text-[10px] text-[#80827f] block">250 XP for each submission</span>
+                <span className="text-[10px] text-[#52525B] block">250 XP for each submission</span>
               </div>
 
               {/* Study Jams */}
-              <div className="p-4 rounded-[24px] bg-[#f5f1e4] border border-[#d5d5d4] space-y-2">
+              <div className="p-4 rounded-[24px] bg-[#F7F8FA] border border-[rgba(1,2,3,0.12)] space-y-2">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="font-semibold text-[#2c2e2a]">Cloud Study Jams</span>
-                  <span className="font-mono font-bold text-[#8ed462]">{simStudyJams} (+{simStudyJams * 120} pts)</span>
+                  <span className="font-semibold text-[#010203]">Cloud Study Jams</span>
+                  <span className="font-mono font-bold text-[#1BC96F]">{simStudyJams} (+{simStudyJams * 120} pts)</span>
                 </div>
                 <input
                   type="range"
+                  aria-label="Cloud Study Jams"
                   min="0"
                   max="10"
                   value={simStudyJams}
                   onChange={(e) => setSimStudyJams(Number(e.target.value))}
-                  className="w-full accent-[#8ed462] cursor-pointer"
+                  className="w-full accent-[#1BC96F] cursor-pointer"
                 />
-                <span className="text-[10px] text-[#80827f] block">120 XP per completed lab quest</span>
+                <span className="text-[10px] text-[#52525B] block">120 XP per completed lab quest</span>
               </div>
 
               {/* Streak Days */}
-              <div className="p-4 rounded-[24px] bg-[#f5f1e4] border border-[#d5d5d4] space-y-2">
+              <div className="p-4 rounded-[24px] bg-[#F7F8FA] border border-[rgba(1,2,3,0.12)] space-y-2">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="font-semibold text-[#2c2e2a]">Daily Streak</span>
-                  <span className="font-mono font-bold text-[#ffd600]">{simStreak}d (+{simStreak * 15} pts)</span>
+                  <span className="font-semibold text-[#010203]">Daily Streak</span>
+                  <span className="font-mono font-bold text-[#010203]">{simStreak}d (+{simStreak * 15} pts)</span>
                 </div>
                 <input
                   type="range"
+                  aria-label="Daily Streak Days"
                   min="0"
                   max="30"
                   value={simStreak}
                   onChange={(e) => setSimStreak(Number(e.target.value))}
-                  className="w-full accent-[#ffd600] cursor-pointer"
+                  className="w-full accent-[#FEE048] cursor-pointer"
                 />
-                <span className="text-[10px] text-[#80827f] block">15 XP per consecutive sprint day</span>
+                <span className="text-[10px] text-[#52525B] block">15 XP per consecutive sprint day</span>
               </div>
 
             </div>
 
-            {/* Calculated Results Banner */}
-            <div className="p-5 rounded-[28px] bg-[#f5f1e4] border border-[#d5d5d4] flex flex-col md:flex-row items-center justify-between gap-4">
+            {/* Calculated Results Banner (Dark Contrast Island) */}
+            <div className="p-6 rounded-[28px] bg-[#010203] text-[#FFFFFF] border border-[rgba(1,2,3,0.12)] flex flex-col md:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-4 text-center md:text-left">
-                <div className="w-12 h-12 rounded-2xl bg-[#ffffff] border border-[#d5d5d4] flex items-center justify-center text-2xl">
+                <div className="w-12 h-12 rounded-2xl bg-[#FEE048] text-[#010203] flex items-center justify-center text-2xl shrink-0">
                   ⚡
                 </div>
                 <div>
-                  <span className="text-[11px] font-mono uppercase text-[#80827f] block">Projected Standing</span>
-                  <h4 className="text-xl font-extrabold text-[#2c2e2a]">
+                  <span className="text-[11px] font-mono uppercase text-white/60 block">Projected Standing</span>
+                  <h4 className="text-xl font-extrabold text-[#FFFFFF]">
                     {simulatedXP.toLocaleString()} XP Points • {simulatedRank}
                   </h4>
                 </div>
@@ -902,10 +985,10 @@ export default function LeaderboardTable() {
 
               <a
                 href="/programs"
-                className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-[50px] bg-[#ff705d] hover:bg-[#ee6350] text-[#ffffff] text-xs font-semibold transition active:scale-95 shadow-xs"
+                className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#0078FE] hover:bg-[#0078FE]/90 text-[#FFFFFF] text-xs font-semibold transition active:scale-95 shadow-xs"
               >
                 <span>Join Active Sprint</span>
-                <span className="w-2 h-2 rounded-full bg-white action-dot-expand" />
+                <span className="w-2 h-2 rounded-full bg-[#FEE048] action-dot-expand" />
               </a>
             </div>
           </motion.div>
@@ -915,22 +998,29 @@ export default function LeaderboardTable() {
       {/* 5. INTERACTIVE COMPETITOR PROFILE MODAL */}
       <AnimatePresence>
         {selectedCompetitor && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2c2e2a]/40 backdrop-blur-xs">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${selectedCompetitor.name} competitor profile`}
+            onClick={() => setSelectedCompetitor(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#010203]/60 backdrop-blur-xs"
+          >
             <motion.div
               initial={{ opacity: 0, scale: 0.94, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.94, y: 15 }}
               transition={{ duration: 0.25 }}
-              className="bg-[#ffffff] border border-[#d5d5d4] rounded-[36px] max-w-lg w-full p-7 sm:p-8 space-y-6 relative shadow-lg"
+              className="bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] rounded-[36px] max-w-lg w-full p-7 sm:p-8 space-y-6 relative shadow-xl"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Close Button */}
               <button
                 type="button"
+                aria-label="Close competitor profile"
                 onClick={() => setSelectedCompetitor(null)}
-                className="absolute top-5 right-5 w-8 h-8 rounded-full bg-[#f5f1e4] hover:bg-[#eae5d7] flex items-center justify-center text-[#2c2e2a] transition cursor-pointer"
+                className="absolute top-5 right-5 w-8 h-8 rounded-full bg-[#F7F8FA] hover:bg-[#010203] hover:text-white flex items-center justify-center text-[#010203] transition cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
 
               {/* Profile Header */}
@@ -940,46 +1030,46 @@ export default function LeaderboardTable() {
                   name={selectedCompetitor.name}
                   seed={selectedCompetitor.id || selectedCompetitor.name}
                   size="custom"
-                  className="w-16 h-16 border-2 border-[#d5d5d4] shadow-xs"
+                  className="w-16 h-16 border-2 border-[rgba(1,2,3,0.12)] shadow-xs"
                 />
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-xl font-bold text-[#2c2e2a]">
+                    <h3 className="text-xl font-bold text-[#010203]">
                       {selectedCompetitor.name}
                     </h3>
-                    <span className="px-2.5 py-0.5 rounded-[50px] bg-[#f5f1e4] border border-[#d5d5d4] text-[10px] font-mono font-bold text-[#2c2e2a]">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#F7F8FA] border border-[rgba(1,2,3,0.12)] text-[10px] font-mono font-bold text-[#0078FE]">
                       {selectedCompetitor.category}
                     </span>
                   </div>
-                  <p className="text-xs text-[#80827f] mt-0.5">{selectedCompetitor.department}</p>
+                  <p className="text-xs text-[#52525B] mt-0.5">{selectedCompetitor.department}</p>
                 </div>
               </div>
 
               {/* Bio if available */}
               {selectedCompetitor.bio && (
-                <p className="text-xs text-[#80827f] leading-relaxed bg-[#f5f1e4] p-3.5 rounded-2xl border border-[#d5d5d4]">
+                <p className="text-xs text-[#52525B] leading-relaxed bg-[#F7F8FA] p-3.5 rounded-2xl border border-[rgba(1,2,3,0.12)]">
                   "{selectedCompetitor.bio}"
                 </p>
               )}
 
               {/* Stats Grid */}
               <div className="grid grid-cols-3 gap-3">
-                <div className="p-3 rounded-2xl bg-[#f5f1e4] text-center">
-                  <span className="text-[10px] font-mono uppercase text-[#80827f] block">Total XP</span>
-                  <span className="text-lg font-black text-[#2c2e2a]">
+                <div className="p-3 rounded-2xl bg-[#F7F8FA] text-center">
+                  <span className="text-[10px] font-mono uppercase text-[#52525B] block">Total XP</span>
+                  <span className="text-lg font-mono font-black text-[#010203]">
                     {selectedCompetitor.points.toLocaleString()}
                   </span>
                 </div>
-                <div className="p-3 rounded-2xl bg-[#f5f1e4] text-center">
-                  <span className="text-[10px] font-mono uppercase text-[#80827f] block">Solved</span>
-                  <span className="text-lg font-black text-[#2c2e2a]">
+                <div className="p-3 rounded-2xl bg-[#F7F8FA] text-center">
+                  <span className="text-[10px] font-mono uppercase text-[#52525B] block">Solved</span>
+                  <span className="text-lg font-mono font-black text-[#010203]">
                     {selectedCompetitor.challengesSolved}
                   </span>
                 </div>
-                <div className="p-3 rounded-2xl bg-[#f5f1e4] text-center">
-                  <span className="text-[10px] font-mono uppercase text-[#80827f] block">Streak</span>
-                  <span className="text-lg font-black text-[#ff705d] flex items-center justify-center gap-1">
-                    <Flame className="w-3.5 h-3.5 fill-[#ff705d]" />
+                <div className="p-3 rounded-2xl bg-[#F7F8FA] text-center">
+                  <span className="text-[10px] font-mono uppercase text-[#52525B] block">Streak</span>
+                  <span className="text-lg font-mono font-black text-[#EF2E2D] flex items-center justify-center gap-1">
+                    <Flame className="w-3.5 h-3.5 fill-[#EF2E2D]" aria-hidden="true" />
                     {selectedCompetitor.streakDays}d
                   </span>
                 </div>
@@ -987,14 +1077,14 @@ export default function LeaderboardTable() {
 
               {/* Badges & Accolades */}
               <div className="space-y-2">
-                <span className="text-xs font-bold text-[#2c2e2a] block">Earned Badges & Accolades</span>
+                <span className="text-xs font-bold text-[#010203] block">Earned Badges & Accolades</span>
                 <div className="flex flex-wrap gap-2">
                   {selectedCompetitor.badges.map((badge, idx) => (
                     <span
                       key={idx}
-                      className="px-3 py-1 rounded-[50px] bg-[#f5f1e4] border border-[#d5d5d4] text-xs font-medium text-[#2c2e2a] flex items-center gap-1.5"
+                      className="px-3 py-1 rounded-full bg-[#F7F8FA] border border-[rgba(1,2,3,0.12)] text-xs font-medium text-[#010203] flex items-center gap-1.5"
                     >
-                      <Award className="w-3 h-3 text-[#ffd600]" />
+                      <Award className="w-3 h-3 text-[#FEE048]" aria-hidden="true" />
                       <span>{badge}</span>
                     </span>
                   ))}
@@ -1002,20 +1092,20 @@ export default function LeaderboardTable() {
               </div>
 
               {/* Cheer Action in Modal */}
-              <div className="pt-4 border-t border-[#f5f1e4] flex items-center justify-between">
+              <div className="pt-4 border-t border-[rgba(1,2,3,0.12)] flex items-center justify-between">
                 <button
                   type="button"
                   onClick={(e) => handleCheer(selectedCompetitor.id, e)}
-                  className="group inline-flex items-center gap-2 px-6 py-2.5 rounded-[50px] bg-[#ff705d] hover:bg-[#ee6350] text-white text-xs font-semibold transition active:scale-95 cursor-pointer shadow-xs"
+                  className="group inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#010203] hover:bg-[#0078FE] text-white text-xs font-semibold transition active:scale-95 cursor-pointer shadow-xs"
                 >
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#FEE048]" aria-hidden="true" />
                   <span>Send Cheer 👏 ({cheers[selectedCompetitor.id] || 0})</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setSelectedCompetitor(null)}
-                  className="px-4 py-2 rounded-[50px] text-xs font-medium text-[#80827f] hover:text-[#2c2e2a] cursor-pointer"
+                  className="px-4 py-2 rounded-full text-xs font-medium text-[#52525B] hover:text-[#010203] cursor-pointer"
                 >
                   Close
                 </button>

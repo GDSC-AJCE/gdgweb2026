@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Shield, Award, User, LogOut, ChevronRight, Sparkles } from "lucide-react";
+import { Menu, X, Shield, Award, User, LogOut, ChevronRight } from "lucide-react";
 import GDGLogoMark from "@/components/ui/GDGLogoMark";
 import GoogleLabsLoadingIcon from "@/components/ui/GoogleLabsLoadingIcon";
 import CreativeProfileAvatar from "@/components/ui/CreativeProfileAvatar";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { gsap, prefersReducedMotion } from "@/lib/gsap";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -18,6 +19,10 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [driveOpen, setDriveOpen] = useState(false);
+  const pillRef = useRef<HTMLDivElement>(null);
+  const drawerLinksRef = useRef<HTMLDivElement>(null);
+  const hasAnimatedEntrance = useRef(false);
+  const isAdminRoute = Boolean(pathname?.startsWith("/admin"));
 
   useEffect(() => {
     const checkDrive = async () => {
@@ -32,6 +37,54 @@ export default function Navbar() {
     };
     checkDrive();
   }, []);
+
+  useEffect(() => {
+    if (isAdminRoute || hasAnimatedEntrance.current || !pillRef.current) return;
+    hasAnimatedEntrance.current = true;
+
+    if (prefersReducedMotion()) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        pillRef.current,
+        { y: -14, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.6,
+          ease: "power3.out",
+          clearProps: "transform",
+        }
+      );
+    }, pillRef);
+
+    return () => ctx.revert();
+  }, [isAdminRoute]);
+
+  useEffect(() => {
+    if (!drawerOpen || !drawerLinksRef.current || prefersReducedMotion()) return;
+
+    const links = Array.from(drawerLinksRef.current.children);
+    if (links.length === 0) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        links,
+        { x: 16, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.35,
+          stagger: 0.04,
+          delay: 0.08,
+          ease: "power2.out",
+          clearProps: "transform",
+        }
+      );
+    }, drawerLinksRef);
+
+    return () => ctx.revert();
+  }, [drawerOpen]);
 
   const handleLogin = async () => {
     try {
@@ -62,6 +115,7 @@ export default function Navbar() {
     { href: "/", label: "Home" },
     ...(driveOpen ? [{ href: "/execom", label: "Execom Apply", badge: "Hiring" }] : []),
     { href: "/programs", label: "Events" },
+    { href: "/team", label: "Team" },
     { href: "/leaderboard", label: "Leaderboard" },
     { href: "/about", label: "About" },
     { href: "/gallery", label: "Gallery" },
@@ -74,7 +128,7 @@ export default function Navbar() {
     { href: "/contact", label: "Contact Desk" },
   ];
 
-  if (pathname?.startsWith("/admin")) {
+  if (isAdminRoute) {
     return null;
   }
 
@@ -82,11 +136,14 @@ export default function Navbar() {
     <>
       {/* FLOATING PILL NAVIGATION BAR */}
       <header className="sticky top-6 sm:top-8 z-50 w-full px-4 sm:px-6 select-none pointer-events-none transition-all">
-        <div className="max-w-[980px] mx-auto">
-          <div className="pointer-events-auto bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-[50px] px-3.5 sm:px-5 py-2.5 flex items-center justify-between transition-all shadow-md shadow-slate-900/5">
+        <div className="max-w-[1120px] mx-auto">
+          <div
+            ref={pillRef}
+            className="pointer-events-auto bg-[#ffffff]/95 backdrop-blur-md border border-[#e2e8f0]/90 rounded-[50px] px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between transition-all shadow-md shadow-slate-900/5"
+          >
             
             {/* BRAND LOGO CONTAINER */}
-            <Link href="/" className="flex items-center gap-2.5 group py-0.5">
+            <Link href="/" className="flex items-center gap-2.5 group py-0.5 shrink-0">
               <div className="flex items-center justify-center group-hover:scale-105 transition-transform">
                 <GDGLogoMark width={48} height={28} />
               </div>
@@ -94,14 +151,14 @@ export default function Navbar() {
                 <span className="text-[16px] font-bold tracking-tight text-[#0f172a] leading-none">
                   GDG AJCE
                 </span>
-                <span className="text-[11px] font-medium text-slate-500 leading-tight">
+                <span className="text-[11px] font-medium text-[#64748b] leading-tight">
                   On Campus
                 </span>
               </div>
             </Link>
 
             {/* DESKTOP NAV LINKS */}
-            <nav className="hidden md:flex items-center gap-1">
+            <nav className="hidden md:flex items-center gap-1 lg:gap-1.5">
               {NAV_LINKS.map((link) => {
                 const active =
                   link.href === "/"
@@ -111,10 +168,10 @@ export default function Navbar() {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-[50px] text-[15px] font-medium transition-colors ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 lg:px-3.5 py-2 rounded-[50px] text-[14px] lg:text-[15px] font-medium whitespace-nowrap transition-colors ${
                       active
-                        ? "bg-slate-100 text-[#0f172a] font-bold"
-                        : "text-slate-600 hover:text-[#0f172a] hover:bg-slate-100/70"
+                        ? "bg-[#f8fafc] text-[#0f172a] font-bold border border-[#e2e8f0]"
+                        : "text-[#64748b] hover:text-[#0f172a] hover:bg-[#f8fafc]"
                     }`}
                   >
                     <span>{link.label}</span>
@@ -272,16 +329,16 @@ export default function Navbar() {
                 </button>
               </div>
 
-              <div className="flex flex-col gap-2 py-6">
+              <div ref={drawerLinksRef} className="flex flex-col gap-2 py-6">
                 {[...NAV_LINKS, ...OVERFLOW_LINKS].map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setDrawerOpen(false)}
-                    className="px-4 py-3 rounded-2xl text-[15px] font-semibold text-slate-800 bg-slate-50 hover:bg-slate-100 border border-slate-100 transition flex items-center justify-between"
+                    className="px-4 py-3 rounded-2xl text-[15px] font-semibold text-[#0f172a] bg-[#f8fafc] hover:bg-slate-100 border border-[#e2e8f0] transition flex items-center justify-between"
                   >
                     <span>{item.label}</span>
-                    <ChevronRight className="w-4 h-4 text-slate-400" />
+                    <ChevronRight className="w-4 h-4 text-[#64748b]" />
                   </Link>
                 ))}
               </div>

@@ -17,9 +17,12 @@ import {
 import { collection, doc, writeBatch, Timestamp, addDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/Button";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
+import { Button } from "@/components/base/buttons/button";
+import { IconButton } from "@/components/base/buttons/icon-button";
+import { NativeSelect } from "@/components/admin/controls";
 
+import { InputBase } from "@/components/base/input/input";
 interface UploadPreviousExecomModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -333,29 +336,29 @@ export default function UploadPreviousExecomModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs select-none">
       <div
         data-lenis-prevent
-        className="relative w-full max-w-4xl bg-white border border-[#d5d5d4] rounded-[36px] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-4xl bg-background-primary-default border border-separator-border rounded-[36px] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
       >
         {/* MODAL HEADER */}
-        <div className="p-6 border-b border-[#d5d5d4] flex items-center justify-between bg-white">
+        <div className="p-6 border-b border-separator-border flex items-center justify-between bg-background-primary-default">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-[#2ba0ff]/10 text-[#2ba0ff] flex items-center justify-center shadow-xs">
               <UploadCloud className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-bold text-[#2c2e2a]">Upload Previous Year's Execom</h3>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#f5f1e4] border border-[#d5d5d4] text-[10px] font-mono font-bold text-[#2ba0ff]">
+                <h3 className="text-lg font-bold text-text-primary">Upload Previous Year's Execom</h3>
+                <span className="px-2.5 py-0.5 rounded-full bg-background-secondary-default border border-separator-border text-[10px] font-mono font-bold text-[#2ba0ff]">
                   Cohort {targetYear}
                 </span>
               </div>
-              <p className="text-xs text-[#80827f]">
+              <p className="text-xs text-text-tertiary">
                 Upload past chapter rosters manually via copy-paste, CSV spreadsheet, or direct tabular entry.
               </p>
             </div>
           </div>
-          <button
+          <button type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full hover:bg-[#f5f1e4] flex items-center justify-center text-[#80827f] hover:text-[#2c2e2a] transition cursor-pointer"
+            className="w-8 h-8 rounded-full hover:bg-background-primary-hover flex items-center justify-center text-text-tertiary hover:text-text-primary transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -368,54 +371,44 @@ export default function UploadPreviousExecomModal({
           className="flex-1 overflow-y-auto p-6 space-y-6 overscroll-contain"
         >
           {/* STEP 1: TARGET COHORT SELECTION */}
-          <div className="p-4 rounded-[24px] bg-[#f5f1e4] border border-[#d5d5d4] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-4 rounded-[24px] bg-background-secondary-default border border-separator-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
               <Calendar className="w-4 h-4 text-[#ff705d]" />
               <div>
-                <label className="text-xs font-bold text-[#2c2e2a] block">Target Cohort / Year</label>
-                <span className="text-[11px] text-[#80827f]">
+                <label className="text-xs font-bold text-text-primary block">Target Cohort / Year</label>
+                <span className="text-[11px] text-text-tertiary">
                   Publicly categorized under the Alumni tabs on <span className="font-mono text-[#2ba0ff]">/about#execom</span>
                 </span>
               </div>
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
-              <select
-                value={selectedYear}
-                onChange={(e) => setSelectedYear(e.target.value)}
-                className="px-3.5 py-2 rounded-full bg-white border border-[#d5d5d4] text-xs font-medium text-[#2c2e2a] focus:outline-none focus:border-[#2ba0ff]"
-              >
+              <NativeSelect value={selectedYear} onChange={(e) => setSelectedYear(e.target.value)}>
                 {PRESET_YEARS.map((yr) => (
                   <option key={yr.value} value={yr.value}>
                     {yr.label}
                   </option>
                 ))}
                 <option value="custom">Other / Custom Year...</option>
-              </select>
+              </NativeSelect>
 
               {selectedYear === "custom" && (
-                <input
-                  type="text"
-                  placeholder="e.g. 2021"
-                  value={customYear}
-                  onChange={(e) => setCustomYear(e.target.value)}
-                  className="w-24 px-3 py-2 rounded-full bg-white border border-[#d5d5d4] text-xs font-medium text-[#2c2e2a] focus:outline-none focus:border-[#2ba0ff]"
-                />
+                <InputBase type="text" placeholder="e.g. 2021" value={customYear} onChange={(e) => setCustomYear(e.target.value)} fieldClassName="w-24" />
               )}
             </div>
           </div>
 
           {/* STEP 2: INPUT MODE TABS */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[#d5d5d4] pb-2">
+            <div className="flex items-center justify-between flex-wrap gap-2 border-b border-separator-border pb-2">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setInputMode("paste")}
                   className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                     inputMode === "paste"
-                      ? "bg-[#2c2e2a] text-white shadow-xs"
-                      : "bg-[#f5f1e4] text-[#80827f] hover:text-[#2c2e2a]"
+                      ? "bg-text-primary text-background-primary-default shadow-xs"
+                      : "bg-background-secondary-default text-text-tertiary hover:text-text-primary"
                   }`}
                 >
                   <ClipboardPaste className="w-3.5 h-3.5" />
@@ -426,8 +419,8 @@ export default function UploadPreviousExecomModal({
                   onClick={() => setInputMode("file")}
                   className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                     inputMode === "file"
-                      ? "bg-[#2c2e2a] text-white shadow-xs"
-                      : "bg-[#f5f1e4] text-[#80827f] hover:text-[#2c2e2a]"
+                      ? "bg-text-primary text-background-primary-default shadow-xs"
+                      : "bg-background-secondary-default text-text-tertiary hover:text-text-primary"
                   }`}
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -438,8 +431,8 @@ export default function UploadPreviousExecomModal({
                   onClick={() => setInputMode("manual")}
                   className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                     inputMode === "manual"
-                      ? "bg-[#2c2e2a] text-white shadow-xs"
-                      : "bg-[#f5f1e4] text-[#80827f] hover:text-[#2c2e2a]"
+                      ? "bg-text-primary text-background-primary-default shadow-xs"
+                      : "bg-background-secondary-default text-text-tertiary hover:text-text-primary"
                   }`}
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -481,11 +474,11 @@ export default function UploadPreviousExecomModal({
             {/* TAB 1: PASTE DATA */}
             {inputMode === "paste" && (
               <div className="space-y-3">
-                <div className="p-3 rounded-[20px] bg-[#f5f1e4] border border-[#d5d5d4] text-[11px] text-[#80827f] flex items-start gap-2">
+                <div className="p-3 rounded-[20px] bg-background-secondary-default border border-separator-border text-[11px] text-text-tertiary flex items-start gap-2">
                   <Sparkles className="w-3.5 h-3.5 text-[#ff705d] shrink-0 mt-0.5" />
                   <div>
-                    <strong className="text-[#2c2e2a]">Spreadsheet Copy-Paste:</strong> Simply highlight rows in Google Sheets or Excel and paste them here! Tab-separated or comma-separated formats with columns like{" "}
-                    <code className="bg-white px-1.5 py-0.5 rounded border border-[#d5d5d4] text-[#2c2e2a]">NAME | MAIL | TEAM</code> are automatically parsed.
+                    <strong className="text-text-primary">Spreadsheet Copy-Paste:</strong> Simply highlight rows in Google Sheets or Excel and paste them here! Tab-separated or comma-separated formats with columns like{" "}
+                    <code className="bg-background-primary-default px-1.5 py-0.5 rounded border border-separator-border text-text-primary">NAME | MAIL | TEAM</code> are automatically parsed.
                   </div>
                 </div>
 
@@ -494,18 +487,13 @@ export default function UploadPreviousExecomModal({
                   onChange={(e) => setRawText(e.target.value)}
                   placeholder={`Example:\nNAME\tMAIL\tTEAM\nNandhu Babu\tnandhubabuvktd@gmail.com\tAI/ML Team\nAravind R Nair\tarnair126@gmail.com\tAI/ML Team\nAdithya Ajay\tadityaajay574@gmail.com\tAndroid Team\nAlan Jimmy\talanjimmy993@gmail.com\tDesign Team`}
                   rows={6}
-                  className="w-full p-4 rounded-2xl bg-white border-[#d5d5d4] font-mono text-xs text-[#2c2e2a] focus-visible:border-[#2ba0ff] resize-y"
+                  className="w-full p-4 rounded-2xl bg-background-primary-default border-separator-border font-mono text-xs text-text-primary focus-visible:border-[#2ba0ff] resize-y"
                 />
 
                 <div className="flex justify-end">
-                  <Button
-                    type="button"
-                    onClick={() => handleParseText(rawText)}
-                    className="h-10 px-5 rounded-xl bg-[#2c2e2a] hover:bg-black text-white text-xs font-semibold shadow-xs transition cursor-pointer"
-                  >
-                    <Sparkles className="w-3.5 h-3.5 mr-2 text-[#ffd600]" />
-                    <span>Parse Pasted Data</span>
-                  </Button>
+                  <Button type="button" variant="primary" size="small" leadingIcon={Sparkles} onClick={() => handleParseText(rawText)}>
+Parse Pasted Data
+</Button>
                 </div>
               </div>
             )}
@@ -515,11 +503,11 @@ export default function UploadPreviousExecomModal({
               <div className="space-y-4">
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="p-8 rounded-[28px] border-2 border-dashed border-[#d5d5d4] hover:border-[#2ba0ff] bg-[#f5f1e4]/60 hover:bg-[#f5f1e4] flex flex-col items-center justify-center text-center cursor-pointer transition"
+                  className="p-8 rounded-[28px] border-2 border-dashed border-separator-border hover:border-[#2ba0ff] bg-background-secondary-default/60 hover:bg-background-primary-hover flex flex-col items-center justify-center text-center cursor-pointer transition"
                 >
                   <FileSpreadsheet className="w-10 h-10 text-[#2ba0ff] mb-2" />
-                  <p className="text-xs font-bold text-[#2c2e2a]">Click to select CSV or TXT file</p>
-                  <p className="text-[11px] text-[#80827f] mt-1">Supports standard CSV with Name, Email, Team, Role, Department</p>
+                  <p className="text-xs font-bold text-text-primary">Click to select CSV or TXT file</p>
+                  <p className="text-[11px] text-text-tertiary mt-1">Supports standard CSV with Name, Email, Team, Role, Department</p>
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -533,71 +521,38 @@ export default function UploadPreviousExecomModal({
 
             {/* TAB 3: MANUAL SINGLE ENTRY FORM */}
             {inputMode === "manual" && (
-              <form onSubmit={handleAddManualRow} className="p-5 rounded-[28px] bg-[#f5f1e4] border border-[#d5d5d4] space-y-3">
+              <form onSubmit={handleAddManualRow} className="p-5 rounded-[28px] bg-background-secondary-default border border-separator-border space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-[#2c2e2a] mb-1">Full Name *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Nandhu Babu"
-                      value={manualName}
-                      onChange={(e) => setManualName(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-full bg-white border border-[#d5d5d4] text-xs font-medium text-[#2c2e2a] focus:outline-none focus:border-[#2ba0ff]"
-                    />
+                    <label className="block text-[11px] font-bold text-text-primary mb-1">Full Name *</label>
+                    <InputBase type="text" required placeholder="e.g. Nandhu Babu" value={manualName} onChange={(e) => setManualName(e.target.value)} fieldClassName="w-full" />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-[#2c2e2a] mb-1">Email / Gmail</label>
-                    <input
-                      type="email"
-                      placeholder="e.g. nandhu@gmail.com"
-                      value={manualEmail}
-                      onChange={(e) => setManualEmail(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-full bg-white border border-[#d5d5d4] text-xs font-medium text-[#2c2e2a] focus:outline-none focus:border-[#2ba0ff]"
-                    />
+                    <label className="block text-[11px] font-bold text-text-primary mb-1">Email / Gmail</label>
+                    <InputBase type="email" placeholder="e.g. nandhu@gmail.com" value={manualEmail} onChange={(e) => setManualEmail(e.target.value)} fieldClassName="w-full" />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-[#2c2e2a] mb-1">Team / Committee</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. AI/ML Team"
-                      value={manualTeam}
-                      onChange={(e) => setManualTeam(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-full bg-white border border-[#d5d5d4] text-xs font-medium text-[#2c2e2a] focus:outline-none focus:border-[#2ba0ff]"
-                    />
+                    <label className="block text-[11px] font-bold text-text-primary mb-1">Team / Committee</label>
+                    <InputBase type="text" placeholder="e.g. AI/ML Team" value={manualTeam} onChange={(e) => setManualTeam(e.target.value)} fieldClassName="w-full" />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-[#2c2e2a] mb-1">Role / Designation</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. AI/ML Lead (or blank for auto)"
-                      value={manualRole}
-                      onChange={(e) => setManualRole(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-full bg-white border border-[#d5d5d4] text-xs font-medium text-[#2c2e2a] focus:outline-none focus:border-[#2ba0ff]"
-                    />
+                    <label className="block text-[11px] font-bold text-text-primary mb-1">Role / Designation</label>
+                    <InputBase type="text" placeholder="e.g. AI/ML Lead (or blank for auto)" value={manualRole} onChange={(e) => setManualRole(e.target.value)} fieldClassName="w-full" />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-[#2c2e2a] mb-1">Department</label>
-                    <select
-                      value={manualDept}
-                      onChange={(e) => setManualDept(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-full bg-white border border-[#d5d5d4] text-xs font-medium text-[#2c2e2a] focus:outline-none focus:border-[#2ba0ff]"
-                    >
+                    <label className="block text-[11px] font-bold text-text-primary mb-1">Department</label>
+                    <NativeSelect value={manualDept} onChange={(e) => setManualDept(e.target.value)} className="w-full">
                       {["CSE", "ECE", "EEE", "IT", "AIDS", "ME", "CE", "Cyber Security", "Robotics"].map((d) => (
                         <option key={d} value={d}>
                           {d}
                         </option>
                       ))}
-                    </select>
+                    </NativeSelect>
                   </div>
                   <div className="flex items-end">
-                    <button
-                      type="submit"
-                      className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#2c2e2a] hover:bg-black text-white text-xs font-semibold shadow-xs transition cursor-pointer"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Add to Queue</span>
-                    </button>
+                    <Button type="submit" variant="primary" size="small" leadingIcon={Plus} className="w-full">
+Add to Queue
+</Button>
                   </div>
                 </div>
               </form>
@@ -607,7 +562,7 @@ export default function UploadPreviousExecomModal({
           {/* STEP 3: PREVIEW & VERIFICATION TABLE */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-[#2c2e2a] uppercase tracking-wider">
+              <h4 className="text-xs font-bold text-text-primary uppercase tracking-wider">
                 Roster Preview ({parsedList.length} members ready)
               </h4>
               {parsedList.length > 0 && (
@@ -622,14 +577,14 @@ export default function UploadPreviousExecomModal({
             </div>
 
             {parsedList.length === 0 ? (
-              <div className="p-8 rounded-[28px] bg-[#f5f1e4]/50 border border-[#d5d5d4] text-center text-xs text-[#80827f]">
+              <div className="p-8 rounded-[28px] bg-background-secondary-default/50 border border-separator-border text-center text-xs text-text-tertiary">
                 No members added yet. Paste a list above, upload a CSV file, or add members one by one.
               </div>
             ) : (
-              <div className="rounded-[24px] border border-[#d5d5d4] bg-white overflow-hidden shadow-xs">
+              <div className="rounded-[24px] border border-separator-border bg-background-primary-default overflow-hidden shadow-xs">
                 <div className="max-h-60 overflow-y-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#f5f1e4] border-b border-[#d5d5d4] font-mono text-[10px] text-[#80827f] uppercase sticky top-0">
+                    <thead className="bg-background-secondary-default border-b border-separator-border font-mono text-[10px] text-text-tertiary uppercase sticky top-0">
                       <tr>
                         <th className="px-4 py-2.5">Name</th>
                         <th className="px-4 py-2.5">Role</th>
@@ -639,28 +594,22 @@ export default function UploadPreviousExecomModal({
                         <th className="px-4 py-2.5 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#f5f1e4]">
+                    <tbody className="divide-y divide-separator-border">
                       {parsedList.map((cand) => (
-                        <tr key={cand.id} className="hover:bg-[#f5f1e4]/40 transition">
-                          <td className="px-4 py-2.5 font-bold text-[#2c2e2a]">{cand.name}</td>
-                          <td className="px-4 py-2.5 text-[#2c2e2a]">{cand.role}</td>
+                        <tr key={cand.id} className="hover:bg-background-primary-hover/40 transition">
+                          <td className="px-4 py-2.5 font-bold text-text-primary">{cand.name}</td>
+                          <td className="px-4 py-2.5 text-text-primary">{cand.role}</td>
                           <td className="px-4 py-2.5">
-                            <span className="px-2 py-0.5 rounded-full bg-[#f5f1e4] border border-[#d5d5d4] font-mono text-[10px] text-[#80827f]">
+                            <span className="px-2 py-0.5 rounded-full bg-background-secondary-default border border-separator-border font-mono text-[10px] text-text-tertiary">
                               {cand.team}
                             </span>
                           </td>
-                          <td className="px-4 py-2.5 font-mono text-[10px] text-[#80827f]">{cand.dept}</td>
-                          <td className="px-4 py-2.5 text-[11px] text-[#80827f] truncate max-w-[180px]">
+                          <td className="px-4 py-2.5 font-mono text-[10px] text-text-tertiary">{cand.dept}</td>
+                          <td className="px-4 py-2.5 text-[11px] text-text-tertiary truncate max-w-[180px]">
                             {cand.email || "—"}
                           </td>
                           <td className="px-4 py-2.5 text-right">
-                            <button
-                              onClick={() => handleRemoveRow(cand.id)}
-                              className="p-1 rounded-full text-[#80827f] hover:text-[#ff705d] transition cursor-pointer"
-                              title="Remove from queue"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                            <IconButton type="button" icon={Trash2} size="medium" aria-label="Remove from queue" onClick={() => handleRemoveRow(cand.id)} title="Remove from queue" />
                           </td>
                         </tr>
                       ))}
@@ -673,29 +622,19 @@ export default function UploadPreviousExecomModal({
         </div>
 
         {/* MODAL FOOTER */}
-        <div className="p-5 border-t border-[#d5d5d4] bg-white flex items-center justify-between gap-4">
-          <div className="text-xs text-[#80827f]">
-            Target: <strong className="text-[#2c2e2a]">Cohort {targetYear}</strong> •{" "}
+        <div className="p-5 border-t border-separator-border bg-background-primary-default flex items-center justify-between gap-4">
+          <div className="text-xs text-text-tertiary">
+            Target: <strong className="text-text-primary">Cohort {targetYear}</strong> •{" "}
             <span>{parsedList.length} total members</span>
           </div>
 
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-5 py-2 rounded-full border border-[#d5d5d4] text-xs font-semibold text-[#2c2e2a] hover:bg-[#f5f1e4] transition cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              disabled={uploading || parsedList.length === 0}
-              onClick={handleCommitUpload}
-              className="inline-flex items-center gap-2 px-6 py-2 rounded-full bg-[#2c2e2a] hover:bg-black text-white text-xs font-semibold shadow-md transition disabled:opacity-50 active:scale-95 cursor-pointer"
-            >
-              <UploadCloud className="w-4 h-4 text-[#2ba0ff]" />
-              <span>{uploading ? "Uploading to Firestore..." : `Upload to Cohort ${targetYear}`}</span>
-            </button>
+            <Button type="button" variant="secondary" size="small" onClick={onClose}>
+Cancel
+</Button>
+            <Button type="button" variant="primary" size="small" leadingIcon={UploadCloud} disabled={uploading || parsedList.length === 0} onClick={handleCommitUpload}>
+{uploading ? "Uploading to Firestore..." : `Upload to Cohort ${targetYear}`}
+</Button>
           </div>
         </div>
       </div>

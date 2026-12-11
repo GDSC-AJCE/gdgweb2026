@@ -58,7 +58,9 @@ import { ChevronSortDown } from "@/components/foundations/icons/chevrons";
 import CreativeEventPoster from "@/components/programs/CreativeEventPoster";
 import { cx } from "@/utils/cx";
 import * as XLSX from "xlsx";
+import { Button } from "@/components/base/buttons/button";
 
+import { InputBase } from "@/components/base/input/input";
 export interface EventRowData {
   id: string;
   title: string;
@@ -79,6 +81,7 @@ interface EventsDataTableProps {
   onOpenEditModal: (event: any) => void;
   onDeleteEvent: (id: string) => void;
   onExportAttendees: (event: any) => void;
+  onViewRegistrations?: (event: any) => void;
   onNavigateTab?: (tab: any) => void;
   theme?: "light" | "dark";
   pageSize?: number;
@@ -128,6 +131,7 @@ export default function EventsDataTable({
   onOpenEditModal,
   onDeleteEvent,
   onExportAttendees,
+  onViewRegistrations,
   onNavigateTab,
   theme = "light",
   pageSize = 8,
@@ -247,7 +251,7 @@ export default function EventsDataTable({
           const item = row.original;
           return (
             <div className="flex items-center gap-3 min-w-[220px] max-w-[320px]">
-              <div className="size-11 rounded-xl overflow-hidden shrink-0 border border-border-table bg-slate-100 dark:bg-zinc-800">
+              <div className="size-11 rounded-xl overflow-hidden shrink-0 border border-border-table bg-background-secondary-default">
                 <CreativeEventPoster
                   posterUrl={item.posterUrl}
                   title={item.title}
@@ -259,9 +263,13 @@ export default function EventsDataTable({
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="font-bold text-sm text-text-primary truncate" title={item.title}>
+                <Link
+                  href={`/core/events/${item.id}`}
+                  className="block truncate text-sm font-bold text-text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
+                  title={`Manage ${item.title}`}
+                >
                   {item.title}
-                </p>
+                </Link>
                 <div className="flex items-center gap-1.5 text-xs text-text-tertiary mt-0.5 truncate">
                   <RiMapPinLine className="size-3.5 shrink-0" />
                   <span className="truncate">{item.location}</span>
@@ -315,7 +323,7 @@ export default function EventsDataTable({
           }
           return (
             <Chip color="neutral" variant="caption" className="font-mono text-[11px] font-medium opacity-75">
-              <span className="inline-flex size-3 shrink-0 items-center justify-center rounded-full bg-zinc-200 dark:bg-zinc-800">
+              <span className="inline-flex size-3 shrink-0 items-center justify-center rounded-full bg-background-tertiary-default">
                 <span className="size-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500" />
               </span>
               Concluded
@@ -381,7 +389,7 @@ export default function EventsDataTable({
                 {max && <span className="text-text-tertiary text-[11px]">/ {max}</span>}
               </div>
               {percent !== null && (
-                <div className="w-full bg-slate-200 dark:bg-zinc-700 h-1.5 rounded-full overflow-hidden">
+                <div className="w-full bg-background-tertiary-default h-1.5 rounded-full overflow-hidden">
                   <div
                     className={cx(
                       "h-full rounded-full transition-all",
@@ -407,6 +415,13 @@ export default function EventsDataTable({
           const item = row.original;
           return (
             <div className="flex items-center justify-end gap-1.5">
+              {onViewRegistrations && (
+                <ActionIconButton
+                  icon={RiUserFollowLine}
+                  label="View registrations"
+                  onClick={() => onViewRegistrations(item.rawEvent)}
+                />
+              )}
               <ActionIconButton
                 icon={RiEditLine}
                 label="Edit Event"
@@ -474,7 +489,7 @@ export default function EventsDataTable({
         },
       },
     ],
-    [onOpenEditModal, onExportAttendees, onDeleteEvent, onNavigateTab],
+    [onOpenEditModal, onExportAttendees, onViewRegistrations, onDeleteEvent, onNavigateTab],
   );
 
   const table = useReactTable({
@@ -524,7 +539,7 @@ export default function EventsDataTable({
       {/* BoardUI Data Table Container */}
       <section
         className={cx(
-          "flex w-full flex-col rounded-3xl border border-border-table bg-white dark:bg-[#141416] p-4 shadow-sm",
+          "flex w-full flex-col rounded-3xl border border-border-table bg-background-primary-default p-4 shadow-sm",
           isDark && "border-zinc-800",
         )}
       >
@@ -533,17 +548,10 @@ export default function EventsDataTable({
           {/* Left: Search & Result Counter */}
           <div className="flex items-center gap-3 flex-wrap">
             <div className="relative w-full sm:w-64">
-              <RiSearchLine className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary pointer-events-none" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => {
+              <InputBase leadingIcon={RiSearchLine} type="text" value={search} onChange={(e) => {
                   setSearch(e.target.value);
                   table.setPageIndex(0);
-                }}
-                placeholder="Search events, categories..."
-                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-border-input bg-background-primary-default text-text-primary placeholder:text-text-tertiary focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-              />
+                }} placeholder="Search events, categories..." />
             </div>
 
             <p className="text-xs text-text-secondary whitespace-nowrap">
@@ -621,14 +629,9 @@ export default function EventsDataTable({
               {selectedCount} event{selectedCount > 1 ? "s" : ""} selected
             </span>
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={exportSelectedAttendees}
-                className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition cursor-pointer shadow-xs text-xs"
-              >
-                <RiDownload2Line className="size-3.5" />
-                <span>Export Selected Attendees</span>
-              </button>
+              <Button type="button" variant="primary" size="xs" leadingIcon={RiDownload2Line} onClick={exportSelectedAttendees}>
+Export Selected Attendees
+</Button>
               <button
                 type="button"
                 onClick={() => setRowSelection({})}
@@ -665,7 +668,7 @@ export default function EventsDataTable({
                     key={row.id}
                     id={row.id}
                     className={cx(
-                      "hover:bg-slate-50 dark:hover:bg-zinc-800/50 transition",
+                      "hover:bg-background-primary-hover transition",
                       row.getIsSelected() && "bg-blue-50/50 dark:bg-blue-950/20",
                     )}
                   >

@@ -5,6 +5,7 @@ import MindMarketHero from "@/components/home/MindMarketHero";
 import OngoingEventsSection from "@/components/home/OngoingEventsSection";
 import MindMarketTracks from "@/components/home/MindMarketTracks";
 import MindMarketCommunity from "@/components/home/MindMarketCommunity";
+import MindMarketGalleryPreview from "@/components/home/MindMarketGalleryPreview";
 import MindMarketContact from "@/components/home/MindMarketContact";
 import ScrollDrawnPath from "@/components/home/ScrollDrawnPath";
 import { doc, getDoc } from "firebase/firestore";
@@ -17,6 +18,7 @@ export default function Home() {
     showEvents: true,
     showTracks: true,
     showCommunity: true,
+    showGallery: true,
     showContact: true,
   });
 
@@ -32,6 +34,7 @@ export default function Home() {
             showEvents: data.showEvents ?? true,
             showTracks: data.showTracks ?? true,
             showCommunity: data.showCommunity ?? true,
+            showGallery: data.showGallery ?? true,
             showContact: data.showContact ?? true,
           });
         }
@@ -43,39 +46,46 @@ export default function Home() {
   }, []);
 
   return (
-    <div ref={containerRef} className="relative min-h-screen w-full bg-[#f8fafc] overflow-x-hidden">
+    <div ref={containerRef} className="relative min-h-screen w-full bg-[#FFFFFF] gdg-grid-bg overflow-x-hidden">
       {/* Scroll-Driven Animated Line starting from the letter 'E' in 'AJCE' */}
       <ScrollDrawnPath containerRef={containerRef} />
 
-      {/* 1. Hero on Modern Slate Canvas (#f8fafc) with Bold Display & Paper-Cut Characters */}
+      {/* 1. Hero on Pure White Grid Canvas (#FFFFFF) with GDG Connection Nodes & Mascot */}
       {config.showHero && (
         <div className="relative z-10">
           <MindMarketHero />
         </div>
       )}
 
-      {/* 2. Ongoing & Live Events Showcase (Reference Pattern Mockup) */}
+      {/* 2. Ongoing & Live Events Showcase (Deep Ink #010203 Contrast Island) */}
       {config.showEvents && (
         <div className="relative z-10">
           <OngoingEventsSection />
         </div>
       )}
 
-      {/* 3. Innovation Pathways on Cream Paper (#f5f1e4) with 50px White Cards */}
+      {/* 3. Innovation Pathways & Scroll-linked GDG Activity Line */}
       {config.showTracks && (
         <div className="relative z-10">
           <MindMarketTracks />
         </div>
       )}
 
-      {/* 4. Chapter Arena Leaderboard & Credentials in 50px White Cards */}
+      {/* 4. Impact Numbers, Chapter Arena Leaderboard & Execom Preview */}
       {config.showCommunity && (
         <div className="relative z-10">
           <MindMarketCommunity />
         </div>
       )}
 
-      {/* 5. Direct Connect & Dispatch Desk (Contact Section) */}
+      {/* 5. Chapter Moments Bento Gallery Preview */}
+      {config.showGallery && (
+        <div className="relative z-10">
+          <MindMarketGalleryPreview />
+        </div>
+      )}
+
+      {/* 6. Join GDG CTA & Direct Connect Dispatch Desk */}
       {config.showContact && (
         <div className="relative z-10">
           <MindMarketContact />

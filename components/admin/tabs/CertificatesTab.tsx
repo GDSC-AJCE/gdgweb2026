@@ -20,6 +20,7 @@ import CertificateGenerator from "@/components/certificates/CertificateGenerator
 import EventMailTab from "@/components/certificates/EventMailTab";
 import GoogleBadge from "@/components/GoogleBadge";
 import Link from "next/link";
+import { NativeSelect } from "@/components/admin/controls";
 
 interface CertificatesTabProps {
     events?: any[];
@@ -127,9 +128,7 @@ export default function CertificatesTab({
         <div className="space-y-6">
             {/* Header Card */}
             <div
-                className={`p-6 rounded-3xl border shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-colors ${
-                    isDark ? "bg-[#18181b] border-zinc-800 text-white" : "bg-white border-slate-200 text-slate-900"
-                }`}
+                className={`p-6 rounded-3xl border shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-colors bg-background-primary-default border-separator-border text-text-primary`}
             >
                 <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-2xl bg-[#4285F4]/10 border border-[#4285F4]/20 flex items-center justify-center text-[#4285F4] shrink-0">
@@ -140,7 +139,7 @@ export default function CertificatesTab({
                             <h2 className="text-xl font-bold tracking-tight">Event Certificates & Credential Engine</h2>
                             <GoogleBadge label="AUTOMATED ISSUANCE" variant="blue" size="sm" />
                         </div>
-                        <p className={`text-xs ${isDark ? "text-zinc-400" : "text-slate-500"}`}>
+                        <p className={`text-xs text-text-secondary`}>
                             Select an event to upload custom frames, auto-generate student certificates with QR codes, and dispatch emails.
                         </p>
                     </div>
@@ -150,7 +149,7 @@ export default function CertificatesTab({
                     <div className="flex items-center gap-2">
                         <Link
                             href={`/core/events/${selectedEvent.id}`}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#f5f1e4] hover:bg-[#eae5d8] dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-[#d5d5d4] dark:border-zinc-700 text-xs font-semibold text-[#2c2e2a] dark:text-zinc-200 transition"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-background-secondary-default hover:bg-background-tertiary-hover border border-separator-border text-xs font-semibold text-text-primary transition"
                         >
                             <span>Open Full Deck</span>
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -161,40 +160,30 @@ export default function CertificatesTab({
 
             {/* Event Selector Toolbar */}
             <div
-                className={`p-4 rounded-2xl border flex flex-col sm:flex-row items-center justify-between gap-3 ${
-                    isDark ? "bg-[#141417] border-zinc-800" : "bg-slate-50 border-slate-200"
-                }`}
+                className={`p-4 rounded-2xl border flex flex-col sm:flex-row items-center justify-between gap-3 bg-background-secondary-default border-separator-border`}
             >
                 <div className="flex items-center gap-3 w-full sm:w-auto">
-                    <span className="text-xs font-mono uppercase font-bold text-slate-500 dark:text-zinc-400 shrink-0">
+                    <span className="text-xs font-mono uppercase font-bold text-text-secondary shrink-0">
                         Choose Event:
                     </span>
-                    <select
-                        value={selectedEventId}
-                        onChange={(e) => setSelectedEventId(e.target.value)}
-                        className={`w-full sm:w-80 px-3 py-2 rounded-xl text-xs font-medium border outline-none cursor-pointer ${
-                            isDark
-                                ? "bg-zinc-900 border-zinc-700 text-white focus:border-blue-500"
-                                : "bg-white border-slate-300 text-slate-900 focus:border-blue-500"
-                        }`}
-                    >
+                    <NativeSelect value={selectedEventId} onChange={(e) => setSelectedEventId(e.target.value)} className="w-full sm:w-80">
                         {allEvents.map((ev) => (
                             <option key={ev.id} value={ev.id}>
                                 {ev.title} {ev.date ? `(${ev.date})` : ""}
                             </option>
                         ))}
-                    </select>
+                    </NativeSelect>
                 </div>
 
                 {/* Sub-view Switcher: Certificates vs Mailer */}
-                <div className="flex items-center gap-1 bg-white dark:bg-zinc-900 p-1 rounded-xl border border-slate-200 dark:border-zinc-700 shrink-0">
+                <div className="flex items-center gap-1 bg-background-primary-default p-1 rounded-xl border border-separator-border shrink-0">
                     <button
                         type="button"
                         onClick={() => setActiveSubView("certificates")}
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                             activeSubView === "certificates"
                                 ? "bg-blue-600 text-white shadow-xs"
-                                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
+                                : "text-text-secondary hover:text-text-primary"
                         }`}
                     >
                         <Award className="w-3.5 h-3.5" />
@@ -206,7 +195,7 @@ export default function CertificatesTab({
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                             activeSubView === "mailer"
                                 ? "bg-blue-600 text-white shadow-xs"
-                                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
+                                : "text-text-secondary hover:text-text-primary"
                         }`}
                     >
                         <Mail className="w-3.5 h-3.5" />
@@ -219,7 +208,7 @@ export default function CertificatesTab({
             {loadingParticipants ? (
                 <div className="p-12 text-center space-y-2">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto text-blue-500" />
-                    <p className="text-xs text-slate-500 dark:text-zinc-400 font-mono">Loading attendee records...</p>
+                    <p className="text-xs text-text-secondary font-mono">Loading attendee records...</p>
                 </div>
             ) : selectedEvent ? (
                 activeSubView === "certificates" ? (
@@ -241,7 +230,7 @@ export default function CertificatesTab({
                     />
                 )
             ) : (
-                <div className="p-12 text-center text-xs text-slate-500 dark:text-zinc-400">
+                <div className="p-12 text-center text-xs text-text-secondary">
                     No events available. Create an event under "Manage Events" first!
                 </div>
             )}

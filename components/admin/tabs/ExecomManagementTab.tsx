@@ -26,6 +26,24 @@ import { GDG_EXECOM_2026, ExecomMember } from "@/lib/data/TeamData";
 import AddExecomMemberModal from "../modals/AddExecomMemberModal";
 import UploadPreviousExecomModal from "../modals/UploadPreviousExecomModal";
 import ReorderExecomModal from "../modals/ReorderExecomModal";
+import { Button } from "@/components/base/buttons/button";
+import { IconButton } from "@/components/base/buttons/icon-button";
+import { InputBase } from "@/components/base/input/input";
+import { Chip } from "@/components/base/badges/chip";
+import { SegmentedControl, SegmentedControlItem } from "@/components/base/segmented-control/segmented-control";
+import { toast } from "sonner";
+import {
+  COHORT_STATUSES,
+  STATUS_LABEL,
+  cohortRange,
+  isCohortStatus,
+  publicCohortLabel,
+  resolveCohortStatus,
+  saveCohortStatus,
+  subscribeCohortStatuses,
+  type CohortStatus,
+  type CohortStatusMap,
+} from "@/lib/execom-cohorts";
 
 interface ExecomManagementTabProps {
   members: ExecomMember[];
@@ -62,6 +80,26 @@ export default function ExecomManagementTab({
     });
     return Array.from(set).sort((a, b) => b.localeCompare(a));
   }, [members, customCohorts]);
+
+  const [cohortStatuses, setCohortStatuses] = useState<CohortStatusMap>({});
+  const [savingStatus, setSavingStatus] = useState(false);
+
+  React.useEffect(() => subscribeCohortStatuses(setCohortStatuses), []);
+
+  const handleStatusChange = async (year: string, status: CohortStatus) => {
+    if (resolveCohortStatus(year, cohortStatuses) === status) return;
+    setSavingStatus(true);
+    try {
+      const next = await saveCohortStatus(year, status, availableCohorts, cohortStatuses, adminName);
+      setCohortStatuses(next);
+      toast.success(`${cohortRange(year)} is now ${STATUS_LABEL[status].toLowerCase()} on the public site`);
+    } catch (err) {
+      console.error("Error saving cohort status:", err);
+      toast.error("Could not update the cohort status. Check your permissions and try again.");
+    } finally {
+      setSavingStatus(false);
+    }
+  };
 
   const handleAddNewYear = (yearToAdd: string) => {
     const trimmed = yearToAdd.trim();
@@ -144,66 +182,57 @@ export default function ExecomManagementTab({
   return (
     <div className="space-y-6 select-none">
       {/* TOOLBAR */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-[28px] bg-white border border-slate-200/90 shadow-2xs">
-        <div>
-          <div className="flex items-center gap-2">
-            <h3 className="text-base font-bold text-slate-900">
-              Chapter Leadership & Execom ({members.length})
-            </h3>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-200/60">
-              Core Roster
-            </span>
+      <div className="rounded-[28px] bg-background-primary-default border border-separator-border/90 shadow-2xs p-5 space-y-4">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-title-3-semibold text-text-primary">Chapter leadership</h3>
+              <Chip color="blue" variant="caption">{members.length} members</Chip>
+            </div>
+            <p className="mt-1 text-caption-1-regular text-text-secondary">
+              Changes sync directly with the public <span className="font-mono text-text-primary">/about#execom</span> directory.
+            </p>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
-            All changes sync directly with the public <span className="font-mono text-blue-600 font-medium">/about#execom</span> directory.
-          </p>
         </div>
 
-        <div className="flex items-center gap-2.5 flex-wrap">
+        <div className="flex flex-wrap items-center gap-2 border-t border-separator-border pt-4">
           {/* PRIMARY: Add Execom Member Button */}
-          <button
-            onClick={() => {
+          <Button type="button" variant="primary" size="small" leadingIcon={Plus} onClick={() => {
               setEditingMember(selectedCohort !== "all" ? ({ year: selectedCohort } as any) : ({ year: "2026" } as any));
               setIsModalOpen(true);
-            }}
-            className="inline-flex items-center gap-1.5 px-4.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition active:scale-95 cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add Execom Member</span>
-          </button>
+            }}>
+Add Execom Member
+</Button>
 
           {/* Add Execom for New Year Button */}
-          <button
-            onClick={() => {
+          <Button type="button" variant="primary" size="small" leadingIcon={CalendarPlus} onClick={() => {
               setNewYearInput("");
               setIsNewYearModalOpen(true);
-            }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition active:scale-95 cursor-pointer"
-            title="Create an Execom roster for a new academic year"
-          >
-            <CalendarPlus className="w-3.5 h-3.5 text-blue-400" />
-            <span>+ New Year Execom</span>
-          </button>
+            }} title="Create an Execom roster for a new academic year">
+New year roster
+</Button>
+
+          <span aria-hidden className="mx-1 hidden h-6 w-px bg-separator-border sm:block" />
 
           {/* Grid / Table view toggle */}
-          <div className="flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80">
-            <button
+          <div className="flex items-center p-1 rounded-xl bg-background-secondary-default border border-separator-border/80">
+            <button type="button"
               onClick={() => setViewMode("grid")}
               className={`p-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                 viewMode === "grid"
-                  ? "bg-white text-slate-900 shadow-2xs"
-                  : "text-slate-500 hover:text-slate-900"
+                  ? "bg-background-primary-default text-text-primary shadow-2xs"
+                  : "text-text-secondary hover:text-text-primary"
               }`}
               title="Google Labs Grid View"
             >
               <LayoutGrid className="w-3.5 h-3.5" />
             </button>
-            <button
+            <button type="button"
               onClick={() => setViewMode("table")}
               className={`p-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                 viewMode === "table"
-                  ? "bg-white text-slate-900 shadow-2xs"
-                  : "text-slate-500 hover:text-slate-900"
+                  ? "bg-background-primary-default text-text-primary shadow-2xs"
+                  : "text-text-secondary hover:text-text-primary"
               }`}
               title="Table View"
             >
@@ -213,50 +242,29 @@ export default function ExecomManagementTab({
 
           {/* Rearrange Order Button (Super Admin) */}
           {isSuperAdmin && (
-            <button
-              onClick={() => setIsReorderOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-semibold text-slate-700 transition cursor-pointer"
-              title="Rearrange Execom member display order"
-            >
-              <ArrowUpDown className="w-3.5 h-3.5 text-blue-600" />
-              <span>Rearrange Order</span>
-            </button>
+            <Button type="button" variant="secondary" size="small" leadingIcon={ArrowUpDown} onClick={() => setIsReorderOpen(true)} title="Rearrange Execom member display order">
+Rearrange Order
+</Button>
           )}
 
           {/* Upload Past Execom Button (Super Admin) */}
           {isSuperAdmin && (
-            <button
-              onClick={() => setIsUploadPastOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-semibold text-slate-700 transition cursor-pointer"
-              title="Upload previous year's Execom roster (CSV, spreadsheet text, or manual)"
-            >
-              <UploadCloud className="w-3.5 h-3.5 text-blue-600" />
-              <span>Upload Past</span>
-            </button>
+            <Button type="button" variant="secondary" size="small" leadingIcon={UploadCloud} onClick={() => setIsUploadPastOpen(true)} title="Upload previous year's Execom roster (CSV, spreadsheet text, or manual)">
+Upload Past
+</Button>
           )}
 
           {/* Seed 2026 Roster button (Super Admin) */}
           {isSuperAdmin && (
-            <button
-              onClick={handleSeed}
-              disabled={seeding}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-medium text-slate-700 transition disabled:opacity-50 cursor-pointer"
-              title="Seed default leads from TeamData"
-            >
-              <UploadCloud className="w-3.5 h-3.5 text-slate-500" />
-              <span>{seeding ? "Seeding..." : "Seed 2026"}</span>
-            </button>
+            <Button type="button" variant="secondary" size="small" leadingIcon={UploadCloud} onClick={handleSeed} disabled={seeding} title="Seed default leads from TeamData">
+{seeding ? "Seeding..." : "Seed 2026"}
+</Button>
           )}
 
           {isSuperAdmin && onOpenDriveSettings && (
-            <button
-              onClick={onOpenDriveSettings}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-semibold text-slate-700 transition cursor-pointer"
-              title="Configure Application Form & Questions"
-            >
-              <Settings className="w-3.5 h-3.5 text-blue-600" />
-              <span>Drive Settings</span>
-            </button>
+            <Button type="button" variant="secondary" size="small" leadingIcon={Settings} onClick={onOpenDriveSettings} title="Configure Application Form & Questions">
+Drive Settings
+</Button>
           )}
         </div>
       </div>
@@ -264,38 +272,27 @@ export default function ExecomManagementTab({
       {/* COHORT / YEAR FILTER PILLS */}
       <div className="flex items-center justify-between gap-2 overflow-x-auto pb-1 scrollbar-none">
         <div className="flex items-center gap-2 shrink-0">
-          <button
+          <button type="button"
             onClick={() => setSelectedCohort("all")}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer shrink-0 ${
               selectedCohort === "all"
-                ? "bg-slate-900 text-white shadow-2xs"
-                : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200"
+                ? "bg-text-primary text-background-primary-default shadow-2xs"
+                : "bg-background-primary-default text-text-secondary hover:text-text-primary border border-separator-border"
             }`}
           >
             All Rosters ({members.length})
           </button>
           {availableCohorts.map((year) => {
             const count = members.filter((m) => (m.year || "2026") === year).length;
-            const label =
-              year === "2027"
-                ? "2026-27 (Upcoming)"
-                : year === "2028"
-                ? "2027-28 (Future)"
-                : year === "2026"
-                ? "2025-26 (Active)"
-                : year === "2025"
-                ? "2024-25 Alumni"
-                : year === "2024"
-                ? "2023-24 Alumni"
-                : `${year} Cohort`;
+            const label = `${cohortRange(year)} · ${STATUS_LABEL[resolveCohortStatus(year, cohortStatuses)]}`;
             return (
-              <button
+              <button type="button"
                 key={year}
                 onClick={() => setSelectedCohort(year)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer shrink-0 ${
                   selectedCohort === year
-                    ? "bg-slate-900 text-white shadow-2xs"
-                    : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200"
+                    ? "bg-text-primary text-background-primary-default shadow-2xs"
+                    : "bg-background-primary-default text-text-secondary hover:text-text-primary border border-separator-border"
                 }`}
               >
                 {label} ({count})
@@ -304,60 +301,75 @@ export default function ExecomManagementTab({
           })}
 
           {/* Add Cohort Pill Button */}
-          <button
-            onClick={() => {
+          <Button type="button" variant="secondary" size="small" leadingIcon={Plus} className="shrink-0" onClick={() => {
               setNewYearInput("");
               setIsNewYearModalOpen(true);
-            }}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-dashed border-purple-300 dark:border-purple-600/50 hover:border-purple-500 bg-purple-50/60 dark:bg-purple-500/10 hover:bg-purple-50 text-purple-700 dark:text-purple-300 text-xs font-semibold shrink-0 cursor-pointer transition"
-          >
-            <Plus className="w-3 h-3" />
-            <span>New Year Cohort</span>
-          </button>
+            }}>
+New Year Cohort
+</Button>
         </div>
 
         {/* Quick Add Button in Filter Bar */}
-        <button
-          onClick={() => {
+        <Button type="button" variant="secondary" size="small" leadingIcon={Plus} className="shrink-0" onClick={() => {
             setEditingMember(selectedCohort !== "all" ? ({ year: selectedCohort } as any) : ({ year: "2026" } as any));
             setIsModalOpen(true);
-          }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold shrink-0 cursor-pointer transition"
-        >
-          <Plus className="w-3 h-3" />
-          <span>Add to {selectedCohort !== "all" ? selectedCohort : "2026"}</span>
-        </button>
+          }}>
+Add to {selectedCohort !== "all" ? cohortRange(selectedCohort) : "2025-26"}
+</Button>
       </div>
 
+      {/* PUBLIC-SITE STATUS FOR THE SELECTED COHORT */}
+      {selectedCohort !== "all" && isSuperAdmin && (
+        <div className="flex flex-col gap-3 rounded-[28px] border border-separator-border/90 bg-background-primary-default p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-body-semibold text-text-primary">
+              {cohortRange(selectedCohort)} on the public site
+            </p>
+            <p className="text-caption-1-regular text-text-secondary">
+              Shown on /about as &ldquo;{publicCohortLabel(selectedCohort, resolveCohortStatus(selectedCohort, cohortStatuses))}&rdquo;
+              {resolveCohortStatus(selectedCohort, cohortStatuses) === "upcoming" ? " — hidden from visitors until it becomes current." : "."}
+              {" "}Setting a cohort to Current moves the existing current cohort to Previous.
+            </p>
+          </div>
+          <SegmentedControl
+            aria-label="Cohort status on the public site"
+            selectedKeys={[resolveCohortStatus(selectedCohort, cohortStatuses)]}
+            isDisabled={savingStatus}
+            onSelectionChange={(keys) => {
+              const next = Array.from(keys)[0];
+              if (isCohortStatus(next)) void handleStatusChange(selectedCohort, next);
+            }}
+          >
+            {COHORT_STATUSES.map((s) => (
+              <SegmentedControlItem key={s} id={s}>
+                {STATUS_LABEL[s]}
+              </SegmentedControlItem>
+            ))}
+          </SegmentedControl>
+        </div>
+      )}
+
       {displayedMembers.length === 0 ? (
-        <div className="p-12 rounded-[28px] bg-white border border-slate-200 text-center space-y-4">
+        <div className="p-12 rounded-[28px] bg-background-primary-default border border-separator-border text-center space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
             <Users className="w-6 h-6 text-blue-600" />
           </div>
           <div>
-            <h4 className="text-sm font-bold text-slate-900">No members found for this roster</h4>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1">
+            <h4 className="text-sm font-bold text-text-primary">No members found for this roster</h4>
+            <p className="text-xs text-text-secondary max-w-sm mx-auto mt-1">
               No executive committee members exist for {selectedCohort !== "all" ? `cohort ${selectedCohort}` : "the selected filter"}. Upload past archives or add members to populate this roster.
             </p>
           </div>
           <div className="flex items-center justify-center gap-2 pt-2">
-            <button
-              onClick={() => {
+            <Button type="button" variant="primary" size="small" leadingIcon={Plus} onClick={() => {
                 setEditingMember(selectedCohort !== "all" ? ({ year: selectedCohort } as any) : ({ year: "2026" } as any));
                 setIsModalOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 px-4.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition cursor-pointer shadow-sm"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add Execom Member</span>
-            </button>
-            <button
-              onClick={() => setIsUploadPastOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition cursor-pointer border border-slate-200"
-            >
-              <UploadCloud className="w-3.5 h-3.5 text-blue-600" />
-              <span>Upload Past Execom</span>
-            </button>
+              }}>
+Add Execom Member
+</Button>
+            <Button type="button" variant="secondary" size="small" leadingIcon={UploadCloud} onClick={() => setIsUploadPastOpen(true)}>
+Upload Past Execom
+</Button>
           </div>
         </div>
       ) : viewMode === "grid" ? (
@@ -369,20 +381,20 @@ export default function ExecomManagementTab({
               {/* Admin Action Overlay on Top-Right */}
               {isSuperAdmin && (
                 <div className="absolute top-3 right-3 z-20 flex items-center gap-1 opacity-90 group-hover/card:opacity-100 transition">
-                  <button
+                  <button type="button"
                     onClick={() => {
                       setEditingMember(member);
                       setIsModalOpen(true);
                     }}
-                    className="w-7 h-7 rounded-full bg-white/90 hover:bg-white text-[#2c2e2a] shadow-md flex items-center justify-center transition hover:scale-105"
+                    className="w-7 h-7 rounded-full bg-background-primary-default/90 hover:bg-background-primary-default text-text-primary shadow-md flex items-center justify-center transition hover:scale-105"
                     title="Edit Member"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                   </button>
-                  <button
+                  <button type="button"
                     onClick={() => handleDelete(member)}
                     disabled={deletingId === (member.id || member.username)}
-                    className="w-7 h-7 rounded-full bg-white/90 hover:bg-[#ff705d] hover:text-white text-[#ff705d] shadow-md flex items-center justify-center transition hover:scale-105"
+                    className="w-7 h-7 rounded-full bg-background-primary-default/90 hover:bg-[#ff705d] hover:text-white text-[#ff705d] shadow-md flex items-center justify-center transition hover:scale-105"
                     title="Delete Member"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -394,10 +406,10 @@ export default function ExecomManagementTab({
         </div>
       ) : (
         /* CONTENT: TABLE VIEW */
-        <div className="rounded-[32px] bg-white border border-[#d5d5d4] shadow-xs overflow-hidden">
+        <div className="rounded-[32px] bg-background-primary-default border border-separator-border shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#f5f1e4] border-b border-[#d5d5d4] font-mono text-[#80827f] uppercase">
+              <thead className="bg-background-secondary-default border-b border-separator-border font-mono text-text-tertiary uppercase">
                 <tr>
                   <th className="px-6 py-3.5">Member</th>
                   <th className="px-6 py-3.5">Role</th>
@@ -407,21 +419,21 @@ export default function ExecomManagementTab({
                   <th className="px-6 py-3.5 text-right">{isSuperAdmin ? "Actions" : "Status"}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f5f1e4]">
+              <tbody className="divide-y divide-separator-border">
                 {displayedMembers.map((member, idx) => (
-                  <tr key={member.id || idx} className="hover:bg-[#f5f1e4]/50 transition">
+                  <tr key={member.id || idx} className="hover:bg-background-primary-hover/50 transition">
                     <td className="px-6 py-4 flex items-center gap-3">
                       <CreativeProfileAvatar
                         src={member.image}
                         name={member.name}
                         variant={idx}
                         size="sm"
-                        className="w-8 h-8 rounded-full border border-[#d5d5d4]"
+                        className="w-8 h-8 rounded-full border border-separator-border"
                       />
                       <div>
-                        <p className="font-bold text-[#2c2e2a]">{member.name}</p>
+                        <p className="font-bold text-text-primary">{member.name}</p>
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] text-[#80827f] font-mono">
+                          <span className="text-[10px] text-text-tertiary font-mono">
                             @{member.username || "gdg-lead"}
                           </span>
                           {member.linkedin && (
@@ -429,7 +441,7 @@ export default function ExecomManagementTab({
                               href={member.linkedin}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-[#80827f] hover:text-[#0077b5] transition"
+                              className="text-text-tertiary hover:text-[#0077b5] transition"
                               title="LinkedIn"
                             >
                               <FaLinkedin className="w-3 h-3" />
@@ -440,7 +452,7 @@ export default function ExecomManagementTab({
                               href={member.github}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-[#80827f] hover:text-black transition"
+                              className="text-text-tertiary hover:text-text-primary transition"
                               title="GitHub"
                             >
                               <FaGithub className="w-3 h-3" />
@@ -449,38 +461,26 @@ export default function ExecomManagementTab({
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 font-semibold text-[#2c2e2a]">{member.role}</td>
-                    <td className="px-6 py-4 text-[#80827f]">{member.track}</td>
+                    <td className="px-6 py-4 font-semibold text-text-primary">{member.role}</td>
+                    <td className="px-6 py-4 text-text-tertiary">{member.track}</td>
                     <td className="px-6 py-4">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#f5f1e4] border border-[#d5d5d4] font-mono text-[10px] font-bold">
+                      <span className="px-2.5 py-0.5 rounded-full bg-background-secondary-default border border-separator-border font-mono text-[10px] font-bold">
                         {member.dept || "CSE"}
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#f5f1e4] border border-[#d5d5d4] font-mono text-[10px] font-bold">
+                      <span className="px-2.5 py-0.5 rounded-full bg-background-secondary-default border border-separator-border font-mono text-[10px] font-bold">
                         {member.year || "2026"}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-right space-x-2">
                       {isSuperAdmin ? (
                         <>
-                          <button
-                            onClick={() => {
+                          <IconButton type="button" icon={Edit2} size="medium" aria-label="Edit" onClick={() => {
                               setEditingMember(member);
                               setIsModalOpen(true);
-                            }}
-                            className="p-1.5 rounded-full hover:bg-[#f5f1e4] text-[#2ba0ff] transition"
-                            title="Edit"
-                          >
-                            <Edit2 className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            onClick={() => handleDelete(member)}
-                            className="p-1.5 rounded-full hover:bg-[#ff705d]/15 text-[#ff705d] transition"
-                            title="Delete"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                            }} title="Edit" />
+                          <IconButton type="button" icon={Trash2} size="medium" aria-label="Delete" onClick={() => handleDelete(member)} title="Delete" />
                         </>
                       ) : (
                         <span className="text-[10px] font-mono text-[#34A853] bg-[#8ed462]/20 px-2.5 py-1 rounded-full font-semibold">
@@ -532,48 +532,35 @@ export default function ExecomManagementTab({
       {/* MODAL: ADD EXECOM FOR NEW YEAR */}
       {isNewYearModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#141416] border border-slate-200 dark:border-zinc-800 p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
+          <div className="w-full max-w-md rounded-2xl bg-background-primary-default border border-separator-border p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-separator-border pb-3">
               <div className="flex items-center gap-2">
                 <div className="size-8 rounded-lg bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-400 flex items-center justify-center">
                   <CalendarPlus className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  <h3 className="text-base font-bold text-text-primary">
                     Add Execom for New Year
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400">
+                  <p className="text-xs text-text-secondary">
                     Initiate or configure a new organizing committee cohort
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsNewYearModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <IconButton type="button" icon={X} size="medium" aria-label="Close" onClick={() => setIsNewYearModalOpen(false)} />
             </div>
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+                <label className="block text-xs font-semibold text-text-secondary mb-1">
                   Academic Term / Cohort Year
                 </label>
-                <input
-                  type="text"
-                  placeholder="e.g. 2027 (or 2026-27)"
-                  value={newYearInput}
-                  onChange={(e) => setNewYearInput(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#18181b] text-sm text-slate-900 dark:text-white outline-none focus:border-purple-500 font-mono"
-                  autoFocus
-                />
+                <InputBase type="text" placeholder="e.g. 2027 (or 2026-27)" value={newYearInput} onChange={(e) => setNewYearInput(e.target.value)} autoFocus fieldClassName="w-full" />
               </div>
 
               {/* Quick Preset Buttons */}
               <div>
-                <p className="text-[11px] font-medium text-slate-400 mb-1.5">Quick selections:</p>
+                <p className="text-[11px] font-medium text-text-tertiary mb-1.5">Quick selections:</p>
                 <div className="flex flex-wrap gap-1.5">
                   {["2027", "2026-27", "2028", "2027-28"].map((preset) => (
                     <button
@@ -583,7 +570,7 @@ export default function ExecomManagementTab({
                       className={`px-2.5 py-1 rounded-lg text-xs font-mono transition cursor-pointer ${
                         newYearInput === preset
                           ? "bg-purple-600 text-white font-bold"
-                          : "bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-200"
+                          : "bg-background-secondary-default text-text-secondary hover:bg-background-tertiary-hover"
                       }`}
                     >
                       {preset}
@@ -593,28 +580,18 @@ export default function ExecomManagementTab({
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setIsNewYearModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 transition cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={!newYearInput.trim()}
-                onClick={() => {
+            <div className="pt-3 border-t border-separator-border flex items-center justify-end gap-2">
+              <Button type="button" variant="ghost" size="small" onClick={() => setIsNewYearModalOpen(false)}>
+Cancel
+</Button>
+              <Button type="button" variant="ghost" size="small" leadingIcon={Plus} disabled={!newYearInput.trim()} onClick={() => {
                   const yr = newYearInput.trim();
                   handleAddNewYear(yr);
                   setEditingMember({ year: yr } as any);
                   setIsModalOpen(true);
-                }}
-                className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition shadow-sm disabled:opacity-40 cursor-pointer inline-flex items-center gap-1.5"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Create & Add Member</span>
-              </button>
+                }}>
+Create & Add Member
+</Button>
             </div>
           </div>
         </div>

@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect, useRef } from "react";
 import { db } from "@/lib/firebase";
 import { collection, addDoc, Timestamp, doc, getDoc } from "firebase/firestore";
+import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { 
     CheckCircle2, 
     XCircle, 
@@ -26,11 +26,13 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 import { resolveName, formatNameFromEmail } from "@/lib/utils";
 import { GDG_EXECOM_2026 } from "@/lib/data/TeamData";
 import CustomImageUploader from "@/components/ui/CustomImageUploader";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/label";
 
 export default function ExecomPage() {
     const { user, userData, loading: authLoading, googleSignIn } = useAuth();
+    const mainRef = useRef<HTMLElement>(null);
     
     const [submitting, setSubmitting] = useState(false);
     const [submitted, setSubmitted] = useState(false);
@@ -90,6 +92,29 @@ export default function ExecomPage() {
     
     const [driveSettings, setDriveSettings] = useState<{ isOpen: boolean; title: string; description: string; deadline: string; fields?: any[] } | null>(null);
     const [loadingSettings, setLoadingSettings] = useState(true);
+
+    useEffect(() => {
+        if (loadingSettings || authLoading || !driveSettings?.isOpen || !user || prefersReducedMotion() || !mainRef.current) return;
+        const ctx = gsap.context(() => {
+            gsap.from(".execom-header-item", {
+                y: 20,
+                opacity: 0,
+                duration: 0.65,
+                stagger: 0.08,
+                ease: "power3.out",
+                clearProps: "transform",
+            });
+            gsap.from(".execom-form-card", {
+                y: 24,
+                opacity: 0,
+                duration: 0.7,
+                delay: 0.12,
+                ease: "power3.out",
+                clearProps: "transform",
+            });
+        }, mainRef);
+        return () => ctx.revert();
+    }, [loadingSettings, authLoading, driveSettings?.isOpen, user]);
 
     useEffect(() => {
         const fetchSettings = async () => {
@@ -194,7 +219,8 @@ export default function ExecomPage() {
                 particleCount: 100,
                 spread: 70,
                 origin: { y: 0.6 },
-                colors: ["#4285F4", "#EA4335", "#FBBC04", "#34A853"]
+                colors: ["#0078FE", "#1BC96F", "#FEE048", "#EF2E2D"],
+                disableForReducedMotion: true,
             });
         } catch (err) {
             console.error("Error saving Execom application:", err);
@@ -206,7 +232,7 @@ export default function ExecomPage() {
 
     if (loadingSettings || authLoading) {
         return (
-            <main className="min-h-screen py-16 px-4 flex items-center justify-center bg-[#f8fafc]">
+            <main className="min-h-screen py-16 px-4 flex items-center justify-center bg-[#FFFFFF] gdg-grid-bg text-[#010203]">
                 <LoadingSpinner text="Loading Application..." size="lg" variant="cluster" />
             </main>
         );
@@ -214,21 +240,22 @@ export default function ExecomPage() {
 
     if (!driveSettings?.isOpen) {
         return (
-            <main className="min-h-screen py-16 px-4 sm:px-6 relative z-10 flex flex-col items-center justify-center bg-[#f8fafc]">
-                <div className="w-full max-w-lg bg-white border border-slate-200 rounded-3xl p-8 sm:p-12 text-center space-y-6 shadow-sm">
-                    <div className="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mx-auto text-slate-500">
+            <main className="min-h-screen py-16 px-4 sm:px-6 relative z-10 flex flex-col items-center justify-center bg-[#FFFFFF] gdg-grid-bg text-[#010203]">
+                <div className="w-full max-w-lg bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] rounded-[36px] p-8 sm:p-12 text-center space-y-6 shadow-xs">
+                    <div className="w-20 h-20 rounded-full bg-[#F7F8FA] border border-[rgba(1,2,3,0.12)] flex items-center justify-center mx-auto text-[#52525B]">
                         <XCircle className="w-10 h-10" />
                     </div>
-                    <h2 className="text-3xl font-extrabold text-[#0f172a] tracking-tight">{driveSettings?.title || "Recruitment Closed"}</h2>
-                    <p className="text-sm text-slate-500 leading-relaxed max-w-md mx-auto">
+                    <h2 className="text-3xl font-extrabold text-[#010203] tracking-tight">{driveSettings?.title || "Recruitment Closed"}</h2>
+                    <p className="text-sm text-[#52525B] leading-relaxed max-w-md mx-auto">
                         {driveSettings?.description || "We are not currently accepting applications for the core team."}
                     </p>
-                    <button
+                    <Button
+                        type="button"
                         onClick={() => window.location.href = "/"}
-                        className="px-8 py-3 bg-[#0f172a] hover:bg-black text-white text-xs font-semibold rounded-full transition shadow-xs cursor-pointer"
+                        className="px-8 py-3 bg-[#010203] hover:bg-[#0078FE] text-white text-xs font-semibold rounded-full transition shadow-xs"
                     >
                         Return to Homepage
-                    </button>
+                    </Button>
                 </div>
             </main>
         );
@@ -236,80 +263,83 @@ export default function ExecomPage() {
 
     if (!user) {
         return (
-            <main className="min-h-screen bg-[#f8fafc] flex items-center justify-center select-none p-4">
-                <div className="p-8 sm:p-10 rounded-[32px] bg-white border border-slate-200 shadow-xl text-center space-y-6 max-w-md w-full">
-                    <div className="w-16 h-16 rounded-2xl bg-[#2563EB]/10 border border-[#2563EB]/20 flex items-center justify-center mx-auto text-[#2563EB]">
+            <main className="min-h-screen bg-[#FFFFFF] gdg-grid-bg text-[#010203] flex items-center justify-center select-none p-4">
+                <div className="p-8 sm:p-10 rounded-[36px] bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] shadow-xl text-center space-y-6 max-w-md w-full">
+                    <div className="w-16 h-16 rounded-2xl bg-[#0078FE]/10 border border-[#0078FE]/25 flex items-center justify-center mx-auto text-[#0078FE]">
                         <Lock className="w-7 h-7" />
                     </div>
 
                     <div className="space-y-2">
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2563EB]/10 text-[#2563EB] text-xs font-bold">
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0078FE]/10 text-[#0078FE] text-xs font-mono font-bold">
                             <Sparkles className="w-3.5 h-3.5" />
-                            <span>Execom Recruitment</span>
+                            <span>EXECOM RECRUITMENT</span>
                         </div>
-                        <h2 className="text-2xl font-bold text-[#0f172a] tracking-tight">
+                        <h2 className="text-2xl font-bold text-[#010203] tracking-tight">
                             Sign In to Apply
                         </h2>
-                        <p className="text-xs text-slate-500 leading-relaxed">
+                        <p className="text-xs text-[#52525B] leading-relaxed">
                             Sign in with your Google account to submit your application for the GDG AJCE Executive Committee.
                         </p>
                     </div>
 
-                    <button
+                    <Button
+                        type="button"
                         onClick={googleSignIn}
-                        className="w-full inline-flex items-center justify-center gap-3 px-6 py-3.5 rounded-xl bg-[#0f172a] hover:bg-black text-white text-sm font-semibold shadow-md transition active:scale-95 cursor-pointer"
+                        className="w-full inline-flex items-center justify-center gap-3 px-6 py-3.5 rounded-full bg-[#010203] hover:bg-[#0078FE] text-white text-sm font-semibold shadow-xs transition"
                     >
                         <span>Sign in with Google</span>
                         <ArrowRight className="w-4 h-4" />
-                    </button>
+                    </Button>
                 </div>
             </main>
         );
     }
 
     return (
-        <main className="min-h-screen py-16 px-4 sm:px-6 relative z-10 flex flex-col items-center justify-center bg-[#f8fafc]">
+        <main ref={mainRef} className="min-h-screen py-16 sm:py-24 px-5 sm:px-8 relative z-10 flex flex-col items-center justify-center bg-[#FFFFFF] gdg-grid-bg text-[#010203]">
             {/* Header displaying dynamic settings */}
-            <div className="w-full max-w-2xl text-center mb-8 space-y-3">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2563EB]/10 text-[#2563EB] text-xs font-bold tracking-wide border border-[#2563EB]/20">
+            <div className="w-full max-w-2xl text-center mb-10 space-y-4">
+                <div className="execom-header-item inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0078FE]/10 text-[#0078FE] text-xs font-mono font-bold tracking-wide border border-[#0078FE]/25">
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>Executive Committee Recruitment Drive</span>
+                    <span>EXECUTIVE COMMITTEE RECRUITMENT DRIVE</span>
                 </div>
-                <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0f172a] tracking-tight">{driveSettings.title}</h1>
-                <p className="text-sm text-slate-500 max-w-xl mx-auto leading-relaxed">{driveSettings.description}</p>
+                <h1 className="execom-header-item text-3xl sm:text-5xl font-extrabold text-[#010203] tracking-tight">{driveSettings.title}</h1>
+                <p className="execom-header-item text-sm sm:text-base text-[#52525B] max-w-xl mx-auto leading-relaxed">{driveSettings.description}</p>
                 {driveSettings.deadline && (
-                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#EA4335] bg-[#EA4335]/10 px-3 py-1 rounded-full border border-[#EA4335]/20">
+                    <div className="execom-header-item inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#EF2E2D] bg-[#EF2E2D]/10 px-3.5 py-1.5 rounded-full border border-[#EF2E2D]/25">
                         <CalendarClock className="w-3.5 h-3.5" />
                         <span>Deadline: {new Date(driveSettings.deadline).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span>
                     </div>
                 )}
             </div>
 
-            <div className="w-full max-w-2xl bg-[#ffffff] border border-[#d5d5d4] rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden transition-colors">
+            <div className="execom-form-card w-full max-w-2xl bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] rounded-[2.25rem] p-7 sm:p-12 shadow-xs relative overflow-hidden transition-colors">
                 {submitted ? (
                     <div className="text-center py-12 space-y-6">
-                        <div className="w-20 h-20 rounded-full bg-[#34A853]/10 border border-[#34A853]/30 flex items-center justify-center mx-auto text-[#34A853]">
+                        <div className="w-20 h-20 rounded-full bg-[#1BC96F]/10 border border-[#1BC96F]/30 flex items-center justify-center mx-auto text-[#1BC96F]">
                             <CheckCircle2 className="w-10 h-10" />
                         </div>
-                        <h2 className="text-3xl font-extrabold text-[#2c2e2a] tracking-tight">Application Submitted!</h2>
-                        <p className="text-sm text-[#80827f] max-w-md mx-auto leading-relaxed">
+                        <h2 className="text-3xl font-extrabold text-[#010203] tracking-tight">Application Submitted!</h2>
+                        <p className="text-sm text-[#52525B] max-w-md mx-auto leading-relaxed">
                             Thank you for stepping up to lead GDG AJCE! Your application has been received and is now under review by the core panel.
                         </p>
                         <div className="pt-2">
-                            <button
+                            <Button
+                                type="button"
                                 onClick={() => window.location.href = "/"}
-                                className="px-8 py-3 bg-[#2c2e2a] hover:bg-[#1a1a1a] text-white text-xs font-semibold rounded-xl transition shadow-sm cursor-pointer inline-flex items-center gap-2"
+                                size="lg"
+                                className="px-8 bg-[#010203] hover:bg-[#0078FE] text-white text-xs font-semibold"
                             >
                                 <span>Return to Homepage</span>
                                 <ArrowRight className="w-4 h-4" />
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 ) : (
-                    <div className="space-y-8">
+                    <div className="space-y-7">
                         {/* Applicant Information Form */}
-                        <div className="bg-[#f5f1e4]/60 border border-[#d5d5d4] rounded-2xl p-6 space-y-5">
-                            <div className="flex items-center gap-3.5 pb-4 border-b border-[#d5d5d4]">
+                        <div className="bg-[#F7F8FA] border border-[rgba(1,2,3,0.12)] rounded-2xl p-6 sm:p-7 space-y-6">
+                            <div className="flex items-center gap-3.5 pb-4 border-b border-[rgba(1,2,3,0.12)]">
                                 <img
                                     src={(applicantProfile.photoURL || "").trim() || user.photoURL || `https://api.dicebear.com/7.x/initials/svg?seed=${user.email}`}
                                     alt="Avatar"
@@ -319,19 +349,19 @@ export default function ExecomPage() {
                                     }}
                                 />
                                 <div className="min-w-0">
-                                    <h3 className="text-sm font-bold text-[#2c2e2a] flex items-center gap-1.5">
-                                        <User className="w-4 h-4 text-[#4285F4]" />
+                                    <h3 className="text-sm font-bold text-[#010203] flex items-center gap-1.5">
+                                        <User className="w-4 h-4 text-[#0078FE]" />
                                         <span>Candidate Profile</span>
                                     </h3>
-                                    <p className="text-xs text-[#80827f]">Verify your contact, academic, and profile details.</p>
+                                    <p className="text-xs text-[#52525B]">Verify your contact, academic, and profile details.</p>
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs font-semibold text-[#2c2e2a] flex items-center justify-between">
+                                    <Label className="text-xs font-semibold text-[#010203] flex items-center justify-between">
                                         <span>Full Name</span>
-                                        <span className="text-[#EA4335] text-[10px] font-mono">*Required</span>
+                                        <span className="text-[#EF2E2D] text-[10px] font-mono">*Required</span>
                                     </Label>
                                     <Input
                                         type="text"
@@ -343,25 +373,25 @@ export default function ExecomPage() {
                                         placeholder="Your full name"
                                         error={Boolean(errors.name)}
                                     />
-                                    {errors.name && <p className="text-[11px] text-[#EA4335] font-medium">{errors.name}</p>}
+                                    {errors.name && <p className="text-[11px] text-[#EF2E2D] font-medium">{errors.name}</p>}
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs font-semibold text-[#2c2e2a]">
+                                    <Label className="text-xs font-semibold text-[#010203]">
                                         Email Address
                                     </Label>
                                     <Input
                                         type="email"
                                         value={user.email || ""}
                                         disabled
-                                        className="bg-[#f5f1e4]/80 text-[#80827f]"
+                                        className="bg-[#FFFFFF] text-[#52525B]"
                                     />
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs font-semibold text-[#2c2e2a] flex items-center justify-between">
+                                    <Label className="text-xs font-semibold text-[#010203] flex items-center justify-between">
                                         <span>Phone / WhatsApp</span>
-                                        <span className="text-[#EA4335] text-[10px] font-mono">*Required</span>
+                                        <span className="text-[#EF2E2D] text-[10px] font-mono">*Required</span>
                                     </Label>
                                     <Input
                                         type="tel"
@@ -373,18 +403,19 @@ export default function ExecomPage() {
                                         placeholder="+91 XXXXX XXXXX"
                                         error={Boolean(errors.phone)}
                                     />
-                                    {errors.phone && <p className="text-[11px] text-[#EA4335] font-medium">{errors.phone}</p>}
+                                    {errors.phone && <p className="text-[11px] text-[#EF2E2D] font-medium">{errors.phone}</p>}
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs font-semibold text-[#2c2e2a]">
+                                    <Label className="text-xs font-semibold text-[#010203]">
                                         Department / Branch
                                     </Label>
                                     <div className="relative">
                                         <select
+                                            aria-label="Department or Branch"
                                             value={applicantProfile.department}
                                             onChange={(e) => setApplicantProfile({ ...applicantProfile, department: e.target.value })}
-                                            className="flex h-10 w-full rounded-xl border border-[#d5d5d4] bg-white px-3.5 py-2 text-sm text-[#2c2e2a] shadow-xs transition-all duration-200 focus-visible:outline-none focus-visible:border-[#4285F4] focus-visible:ring-3 focus-visible:ring-[#4285F4]/20 hover:border-[#a0a29f] cursor-pointer appearance-none pr-10"
+                                            className="flex h-10 w-full rounded-xl border border-[rgba(1,2,3,0.12)] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#010203] shadow-xs transition-all duration-200 focus-visible:outline-none focus-visible:border-[#0078FE] focus-visible:ring-3 focus-visible:ring-[#0078FE]/20 hover:border-[#010203]/30 cursor-pointer appearance-none pr-10"
                                         >
                                             <option value="CSE">Computer Science & Engineering (CSE)</option>
                                             <option value="IT">Information Technology (IT)</option>
@@ -395,37 +426,38 @@ export default function ExecomPage() {
                                             <option value="AI & DS">Artificial Intelligence & Data Science</option>
                                             <option value="MCA">Computer Applications (MCA)</option>
                                         </select>
-                                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#80827f] pointer-events-none" />
+                                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#52525B] pointer-events-none" />
                                     </div>
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs font-semibold text-[#2c2e2a]">
+                                    <Label className="text-xs font-semibold text-[#010203]">
                                         Current Semester
                                     </Label>
                                     <div className="relative">
                                         <select
+                                            aria-label="Current Semester"
                                             value={applicantProfile.semester}
                                             onChange={(e) => setApplicantProfile({ ...applicantProfile, semester: e.target.value })}
-                                            className="flex h-10 w-full rounded-xl border border-[#d5d5d4] bg-white px-3.5 py-2 text-sm text-[#2c2e2a] shadow-xs transition-all duration-200 focus-visible:outline-none focus-visible:border-[#4285F4] focus-visible:ring-3 focus-visible:ring-[#4285F4]/20 hover:border-[#a0a29f] cursor-pointer appearance-none pr-10"
+                                            className="flex h-10 w-full rounded-xl border border-[rgba(1,2,3,0.12)] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#010203] shadow-xs transition-all duration-200 focus-visible:outline-none focus-visible:border-[#0078FE] focus-visible:ring-3 focus-visible:ring-[#0078FE]/20 hover:border-[#010203]/30 cursor-pointer appearance-none pr-10"
                                         >
                                             {["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"].map((sem) => (
                                                 <option key={sem} value={sem}>{sem}</option>
                                             ))}
                                         </select>
-                                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#80827f] pointer-events-none" />
+                                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#52525B] pointer-events-none" />
                                     </div>
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs font-semibold text-[#2c2e2a]">
+                                    <Label className="text-xs font-semibold text-[#010203]">
                                         College
                                     </Label>
                                     <Input
                                         type="text"
                                         value={applicantProfile.college}
                                         disabled
-                                        className="bg-[#f5f1e4]/80 text-[#80827f]"
+                                        className="bg-[#FFFFFF] text-[#52525B]"
                                     />
                                 </div>
 
@@ -446,9 +478,9 @@ export default function ExecomPage() {
                         {/* Custom Form Questions */}
                         {driveSettings.fields && driveSettings.fields.length > 0 ? (
                             <div className="space-y-4 pt-2">
-                                <div className="border-b border-[#d5d5d4] pb-2">
-                                    <h3 className="text-base font-bold text-[#2c2e2a]">Application Questionnaire</h3>
-                                    <p className="text-xs text-[#80827f]">Please respond thoughtfully to help us evaluate your nomination.</p>
+                                <div className="border-b border-[rgba(1,2,3,0.12)] pb-2.5">
+                                    <h3 className="text-base font-bold text-[#010203]">Application Questionnaire</h3>
+                                    <p className="text-xs text-[#52525B]">Please respond thoughtfully to help us evaluate your nomination.</p>
                                 </div>
                                 <CustomFormRenderer 
                                     fields={driveSettings.fields}
@@ -458,29 +490,30 @@ export default function ExecomPage() {
                                 />
                             </div>
                         ) : (
-                            <div className="py-4 text-center text-sm text-[#80827f] bg-[#f5f1e4]/40 rounded-xl border border-dashed border-[#d5d5d4]">
+                            <div className="py-5 text-center text-sm text-[#52525B] bg-[#F7F8FA] rounded-xl border border-dashed border-[rgba(1,2,3,0.12)]">
                                 No additional questions configured for this drive. You may submit your nomination directly.
                             </div>
                         )}
 
                         {errors.submit && (
-                            <div className="flex items-center gap-2 p-3 bg-[#EA4335]/10 border border-[#EA4335]/30 rounded-xl text-xs text-[#EA4335]">
+                            <div className="flex items-center gap-2 p-3.5 bg-[#EF2E2D]/10 border border-[#EF2E2D]/25 rounded-xl text-xs text-[#EF2E2D]">
                                 <AlertCircle className="w-4 h-4 shrink-0" />
                                 <span>{errors.submit}</span>
                             </div>
                         )}
 
                         {/* Navigation Buttons */}
-                        <div className="flex items-center justify-end pt-6 border-t border-[#d5d5d4]">
-                            <button
+                        <div className="flex items-center justify-end pt-6 border-t border-[rgba(1,2,3,0.12)]">
+                            <Button
                                 type="button"
                                 onClick={handleSubmit}
                                 disabled={submitting}
-                                className="px-8 py-3.5 rounded-xl bg-[#2c2e2a] hover:bg-[#1a1a1a] text-white text-sm font-semibold shadow-md transition active:scale-95 disabled:opacity-50 cursor-pointer flex items-center gap-2.5"
+                                size="lg"
+                                className="px-8 bg-[#010203] hover:bg-[#0078FE] text-white text-sm font-semibold shadow-xs"
                             >
                                 {submitting ? "Submitting..." : "Submit Execom Application"}
                                 <ArrowRight className="w-4 h-4" />
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 )}

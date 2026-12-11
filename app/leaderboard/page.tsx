@@ -1,15 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
+import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import LeaderboardTable from "@/components/leaderboard/LeaderboardTable";
-import { Trophy, Flame, Target, Sparkles, Zap, Award } from "lucide-react";
+import { Trophy, Flame, Target, Sparkles } from "lucide-react";
 import {
   YellowHexagon,
   BlueWavyRosette,
-  PeriwinkleDome,
   OrangeClover,
   PinkCloud,
   LimeClover,
@@ -41,7 +41,7 @@ function LeaderboardMascot() {
         particleCount: 40,
         spread: 60,
         origin: { x, y },
-        colors: ["#ffd600", "#ff705d", "#8ed462", "#2ba0ff"],
+        colors: ["#0078FE", "#1BC96F", "#FEE048", "#EF2E2D"],
         disableForReducedMotion: true,
       });
     } catch {
@@ -60,10 +60,10 @@ function LeaderboardMascot() {
         transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.94 }}
-        className="absolute -top-7 -left-10 sm:-left-16 z-30 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#ffffff] border border-[#d5d5d4] shadow-md text-xs font-semibold text-[#2c2e2a] hover:border-[#2c2e2a]/40 transition-all cursor-pointer whitespace-nowrap"
+        className="absolute -top-7 -left-10 sm:-left-16 z-30 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] shadow-md text-xs font-semibold text-[#010203] hover:border-[#0078FE] transition-all cursor-pointer whitespace-nowrap"
         title="Click mascot for cheer & confetti!"
       >
-        <span className="w-2 h-2 rounded-full bg-[#34A853] animate-pulse" />
+        <span className="w-2 h-2 rounded-full bg-[#1BC96F] animate-pulse" />
         <AnimatePresence mode="wait">
           <motion.span
             key={quoteIndex}
@@ -75,7 +75,7 @@ function LeaderboardMascot() {
             {quotes[quoteIndex]}
           </motion.span>
         </AnimatePresence>
-        <Sparkles className="w-3.5 h-3.5 text-[#ffd600]" />
+        <Sparkles className="w-3.5 h-3.5 text-[#FEE048]" />
       </motion.button>
 
       {/* 2D Mascot Video */}
@@ -112,10 +112,37 @@ function LeaderboardMascot() {
 }
 
 export default function LeaderboardPage() {
+  const mainRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (prefersReducedMotion() || !mainRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.from(".lb-header-item", {
+        y: 22,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.08,
+        ease: "power3.out",
+        clearProps: "transform",
+      });
+
+      gsap.from(".lb-stat-card", {
+        y: 24,
+        opacity: 0,
+        duration: 0.65,
+        stagger: 0.07,
+        delay: 0.15,
+        ease: "power3.out",
+        clearProps: "transform",
+      });
+    }, mainRef);
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <main className="min-h-screen bg-[#f5f1e4] text-[#2c2e2a] relative overflow-hidden pb-32 select-none">
+    <main ref={mainRef} className="min-h-screen bg-[#FFFFFF] gdg-grid-bg text-[#010203] relative overflow-hidden pb-32 select-none">
       
-      {/* FLOATING GOOGLE LABS ORGANIC SHAPES & STORYBOOK CLOUDS (Hero UI Theme) */}
+      {/* FLOATING GOOGLE LABS ORGANIC SHAPES & STORYBOOK CLOUDS */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
         {/* Clouds */}
         <div className="absolute top-6 left-[6%] hidden sm:block">
@@ -160,91 +187,91 @@ export default function LeaderboardPage() {
         </div>
       </div>
 
-      <section className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-10 sm:pt-14">
+      <section className="relative z-10 max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 pt-14 sm:pt-20">
         
-        {/* PAGE HEADER: Inter Display Typography & Cheering Mascot */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-8 mb-12">
+        {/* PAGE HEADER: Urbanist Display Typography & Cheering Mascot */}
+        <div className="flex flex-col md:flex-row items-center justify-between gap-10 mb-14">
           
-          <div className="text-center md:text-left space-y-4 max-w-2xl">
+          <div className="text-center md:text-left space-y-5 max-w-2xl">
             {/* Pill Chip */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-[50px] bg-[#ffffff] border border-[#d5d5d4] text-[13px] font-medium text-[#2c2e2a] shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-[#ff705d] animate-pulse" />
-              <span>Campus Standings & Hall of Fame</span>
-              <span className="text-[#80827f]">•</span>
-              <span className="text-[#80827f]">Amal Jyothi Chapter</span>
+            <div className="lb-header-item inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] text-xs font-mono font-medium text-[#010203] shadow-xs">
+              <span className="w-2 h-2 rounded-full bg-[#EF2E2D] animate-pulse" />
+              <span>CAMPUS STANDINGS & HALL OF FAME</span>
+              <span className="text-[#52525B]">•</span>
+              <span className="text-[#52525B]">AJCE CHAPTER</span>
             </div>
 
-            {/* Oversized Inter Display Heading */}
-            <h1 className="text-4xl sm:text-6xl md:text-7xl font-medium tracking-[-0.045em] text-[#2c2e2a] leading-[1.02]">
+            {/* Oversized Display Heading */}
+            <h1 className="lb-header-item text-4xl sm:text-6xl md:text-7xl font-bold tracking-[-0.045em] text-[#010203] leading-[1.02]">
               Developer Arena & Leaderboard
             </h1>
 
-            <p className="text-[16px] sm:text-[17px] text-[#80827f] leading-relaxed max-w-xl">
+            <p className="lb-header-item text-[16px] sm:text-[17px] text-[#52525B] leading-relaxed max-w-xl">
               Real code. Real builders. Compete in monthly hackathons, build Gemini AI prompts, and complete Cloud Study Jams to rack up XP and climb the seasonal ranks.
             </p>
           </div>
 
           {/* Interactive Mascot on right */}
-          <div className="shrink-0 flex items-center justify-center pt-4 md:pt-0">
+          <div className="lb-header-item shrink-0 flex items-center justify-center pt-4 md:pt-0">
             <LeaderboardMascot />
           </div>
 
         </div>
 
-        {/* SEASON OVERVIEW STATS (Tactile Cream & White Cards) */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-12">
+        {/* SEASON OVERVIEW STATS */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7 mb-16">
           
-          <div className="bg-[#ffffff] border border-[#d5d5d4] hover:border-[#2ba0ff] p-5 sm:p-6 rounded-[32px] flex items-center gap-4 transition shadow-xs group">
-            <div className="w-12 h-12 rounded-2xl bg-[#f5f1e4] border border-[#d5d5d4] flex items-center justify-center text-[#2ba0ff] group-hover:scale-105 transition">
+          <div className="lb-stat-card card-interactive bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] hover:border-[#0078FE] p-6 sm:p-7 rounded-[2rem] flex items-center gap-4 transition shadow-xs group">
+            <div className="w-12 h-12 rounded-2xl bg-[#0078FE]/10 border border-[#0078FE]/20 flex items-center justify-center text-[#0078FE] group-hover:scale-105 transition shrink-0">
               <Target className="w-6 h-6" />
             </div>
             <div>
-              <span className="text-[10px] sm:text-[11px] font-mono uppercase text-[#80827f] block font-semibold">
+              <span className="text-[10px] sm:text-[11px] font-mono uppercase text-[#52525B] block font-semibold">
                 Current Season
               </span>
-              <span className="text-base sm:text-xl font-bold text-[#2c2e2a]">
+              <span className="text-base sm:text-xl font-bold text-[#010203]">
                 Season 2026
               </span>
             </div>
           </div>
 
-          <div className="bg-[#ffffff] border border-[#d5d5d4] hover:border-[#8ed462] p-5 sm:p-6 rounded-[32px] flex items-center gap-4 transition shadow-xs group">
-            <div className="w-12 h-12 rounded-2xl bg-[#f5f1e4] border border-[#d5d5d4] flex items-center justify-center text-[#8ed462] group-hover:scale-105 transition">
+          <div className="lb-stat-card card-interactive bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] hover:border-[#1BC96F] p-6 sm:p-7 rounded-[2rem] flex items-center gap-4 transition shadow-xs group">
+            <div className="w-12 h-12 rounded-2xl bg-[#1BC96F]/10 border border-[#1BC96F]/20 flex items-center justify-center text-[#1BC96F] group-hover:scale-105 transition shrink-0">
               <Sparkles className="w-6 h-6" />
             </div>
             <div>
-              <span className="text-[10px] sm:text-[11px] font-mono uppercase text-[#80827f] block font-semibold">
+              <span className="text-[10px] sm:text-[11px] font-mono uppercase text-[#52525B] block font-semibold">
                 Active Builders
               </span>
-              <span className="text-base sm:text-xl font-bold text-[#2c2e2a]">
+              <span className="text-base sm:text-xl font-bold text-[#010203]">
                 140+ Students
               </span>
             </div>
           </div>
 
-          <div className="bg-[#ffffff] border border-[#d5d5d4] hover:border-[#ffd600] p-5 sm:p-6 rounded-[32px] flex items-center gap-4 transition shadow-xs group">
-            <div className="w-12 h-12 rounded-2xl bg-[#f5f1e4] border border-[#d5d5d4] flex items-center justify-center text-[#ffd600] group-hover:scale-105 transition">
+          <div className="lb-stat-card card-interactive bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] hover:border-[#FEE048] p-6 sm:p-7 rounded-[2rem] flex items-center gap-4 transition shadow-xs group">
+            <div className="w-12 h-12 rounded-2xl bg-[#FEE048]/25 border border-[#FEE048]/50 flex items-center justify-center text-[#010203] group-hover:scale-105 transition shrink-0">
               <Trophy className="w-6 h-6" />
             </div>
             <div>
-              <span className="text-[10px] sm:text-[11px] font-mono uppercase text-[#80827f] block font-semibold">
+              <span className="text-[10px] sm:text-[11px] font-mono uppercase text-[#52525B] block font-semibold">
                 Sprints Completed
               </span>
-              <span className="text-base sm:text-xl font-bold text-[#2c2e2a]">
+              <span className="text-base sm:text-xl font-bold text-[#010203]">
                 8 Hackathons
               </span>
             </div>
           </div>
 
-          <div className="bg-[#ffffff] border border-[#d5d5d4] hover:border-[#ff705d] p-5 sm:p-6 rounded-[32px] flex items-center gap-4 transition shadow-xs group">
-            <div className="w-12 h-12 rounded-2xl bg-[#f5f1e4] border border-[#d5d5d4] flex items-center justify-center text-[#ff705d] group-hover:scale-105 transition">
+          <div className="lb-stat-card card-interactive bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] hover:border-[#EF2E2D] p-6 sm:p-7 rounded-[2rem] flex items-center gap-4 transition shadow-xs group">
+            <div className="w-12 h-12 rounded-2xl bg-[#EF2E2D]/10 border border-[#EF2E2D]/20 flex items-center justify-center text-[#EF2E2D] group-hover:scale-105 transition shrink-0">
               <Flame className="w-6 h-6" />
             </div>
             <div>
-              <span className="text-[10px] sm:text-[11px] font-mono uppercase text-[#80827f] block font-semibold">
+              <span className="text-[10px] sm:text-[11px] font-mono uppercase text-[#52525B] block font-semibold">
                 Record Streak
               </span>
-              <span className="text-base sm:text-xl font-bold text-[#2c2e2a]">
+              <span className="text-base sm:text-xl font-bold text-[#010203]">
                 14 Sprints 🔥
               </span>
             </div>

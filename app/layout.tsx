@@ -7,7 +7,7 @@ import SmoothScrollProvider from "@/components/providers/SmoothScrollProvider";
 import GoogleLabsPreloader from "@/components/GoogleLabsPreloader";
 import { AuthProvider } from "@/context/AuthContext";
 import { DialogProvider } from "@/context/DialogContext";
-import { ThemeProvider } from "@/context/ThemeContext";
+import { ThemeProvider, ThemeInitScript } from "@/context/ThemeContext";
 import { Toaster } from "@/components/ui/sonner";
 
 const urbanist = Urbanist({
@@ -75,13 +75,9 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try { localStorage.removeItem('gdg_theme'); document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); document.documentElement.setAttribute('data-theme', 'light'); } catch(e) {}`,
-          }}
-        />
       </head>
-      <body className={`${urbanist.className} ${urbanist.variable} ${robotoMono.variable} bg-[#f8fafc] text-[#0f172a] antialiased min-h-screen flex flex-col selection:bg-[#2563EB]/20 selection:text-[#0f172a]`}>
+      <body className={`${urbanist.className} ${urbanist.variable} ${robotoMono.variable} bg-background text-foreground antialiased min-h-screen flex flex-col selection:bg-sky-pop/20 selection:text-foreground`}>
+        <ThemeInitScript />
         <SmoothScrollProvider>
           <GoogleLabsPreloader />
           <ThemeProvider>

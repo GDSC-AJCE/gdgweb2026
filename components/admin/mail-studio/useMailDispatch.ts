@@ -7,11 +7,12 @@ import { getErrorMessage, type DeliverySettings, type Recipient, type SendProgre
 const PREVIEW_DEBOUNCE_MS = 350;
 const SEND_DELAY_MS = 800;
 
+/** Used only when no recipients are loaded yet: descriptive placeholders, not a fake person. */
 const SAMPLE_RECIPIENT = {
-  name: "Rahul Sharma",
-  email: "rahul@amaljyothi.ac.in",
-  category: "Web Team",
-  team: "Web Team",
+  name: "Recipient name",
+  email: "recipient email",
+  category: "Team",
+  team: "Team",
 };
 
 /* ------------------------------------------------------------------ */

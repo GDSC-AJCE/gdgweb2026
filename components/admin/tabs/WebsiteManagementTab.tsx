@@ -3,7 +3,7 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Save, AlertCircle } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/base/buttons/button";
 
 interface WebsiteManagementTabProps {
   adminName?: string | null;
@@ -76,11 +76,11 @@ export default function WebsiteManagementTab({ adminName }: WebsiteManagementTab
 
   if (loading) {
     return (
-      <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-[#d5d5d4] animate-pulse">
-        <div className="h-6 w-1/3 bg-gray-200 rounded mb-4"></div>
+      <div className="bg-background-primary-default rounded-3xl p-6 md:p-8 shadow-sm border border-separator-border animate-pulse">
+        <div className="h-6 w-1/3 bg-background-tertiary-default rounded mb-4"></div>
         <div className="space-y-4">
-          <div className="h-10 w-full bg-gray-200 rounded"></div>
-          <div className="h-10 w-full bg-gray-200 rounded"></div>
+          <div className="h-10 w-full bg-background-tertiary-default rounded"></div>
+          <div className="h-10 w-full bg-background-tertiary-default rounded"></div>
         </div>
       </div>
     );
@@ -96,22 +96,17 @@ export default function WebsiteManagementTab({ adminName }: WebsiteManagementTab
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div className="bg-white rounded-[32px] border border-[#d5d5d4] overflow-hidden shadow-sm">
-        <div className="p-6 sm:p-8 border-b border-[#d5d5d4] flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#faf9f6]">
+      <div className="bg-background-primary-default rounded-[32px] border border-separator-border overflow-hidden shadow-sm">
+        <div className="p-6 sm:p-8 border-b border-separator-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-background-secondary-default">
           <div>
-            <h3 className="text-lg font-bold text-[#2c2e2a]">Homepage Sections Configuration</h3>
-            <p className="text-xs text-[#80827f] mt-1 max-w-lg leading-relaxed">
+            <h3 className="text-lg font-bold text-text-primary">Homepage Sections Configuration</h3>
+            <p className="text-xs text-text-tertiary mt-1 max-w-lg leading-relaxed">
               Toggle the visibility of different sections on the homepage. Useful for hiding sections during maintenance or when no data is available.
             </p>
           </div>
-          <Button
-            onClick={handleSave}
-            disabled={saving}
-            className="shrink-0 h-10 px-5 rounded-xl bg-[#2c2e2a] hover:bg-[#1a1a1a] text-white text-xs font-semibold shadow-sm cursor-pointer"
-          >
-            <Save className="w-4 h-4 mr-2" />
-            <span>{saving ? "Saving..." : "Save Configuration"}</span>
-          </Button>
+          <Button type="button" variant="primary" size="small" leadingIcon={Save} className="shrink-0" onClick={handleSave} disabled={saving}>
+{saving ? "Saving..." : "Save Configuration"}
+</Button>
         </div>
 
         {saveMessage && (
@@ -130,12 +125,12 @@ export default function WebsiteManagementTab({ adminName }: WebsiteManagementTab
               <div
                 key={section.id}
                 className={`flex items-center justify-between p-4 sm:p-6 rounded-2xl transition-colors ${
-                  idx !== sections.length - 1 ? "border-b border-[#d5d5d4]/50" : ""
+                  idx !== sections.length - 1 ? "border-b border-separator-border/50" : ""
                 } hover:bg-[#f5f1e4]/30`}
               >
                 <div className="pr-4">
-                  <h4 className="text-sm font-semibold text-[#2c2e2a]">{section.label}</h4>
-                  <p className="text-xs text-[#80827f] mt-1">{section.description}</p>
+                  <h4 className="text-sm font-semibold text-text-primary">{section.label}</h4>
+                  <p className="text-xs text-text-tertiary mt-1">{section.description}</p>
                 </div>
                 <Switch
                   checked={Boolean(isEnabled)}

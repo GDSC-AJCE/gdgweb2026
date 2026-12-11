@@ -179,7 +179,7 @@ export default function CertificateBuilder({
     return (
         <div className="fixed inset-0 z-[120] flex flex-col bg-[#131314] text-white">
             {/* Top Toolbar */}
-            <header className="h-16 px-6 border-b border-white/10 flex items-center justify-between bg-[#18191b] shrink-0">
+            <header className="h-16 px-6 border-b border-white/10 flex items-center justify-between bg-background-primary-default shrink-0">
                 <div className="flex items-center gap-3">
                     <Award className="w-5 h-5 text-[#4285F4]" />
                     <input
@@ -195,7 +195,7 @@ export default function CertificateBuilder({
                 <div className="flex items-center gap-3">
                     <button
                         onClick={onClose}
-                        className="px-4 py-2 rounded-full border border-zinc-700 text-zinc-300 hover:text-white text-xs font-medium transition"
+                        className="px-4 py-2 rounded-full border border-separator-border text-text-primary hover:text-text-primary text-xs font-medium transition"
                     >
                         Cancel
                     </button>
@@ -212,29 +212,29 @@ export default function CertificateBuilder({
             {/* Main Studio Area */}
             <div className="flex-1 flex overflow-hidden">
                 {/* Left: Elements & Background Controls */}
-                <div className="w-80 border-r border-white/10 bg-[#18191b] p-5 flex flex-col overflow-y-auto space-y-6 shrink-0">
+                <div className="w-80 border-r border-white/10 bg-background-primary-default p-5 flex flex-col overflow-y-auto space-y-6 shrink-0">
                     <div className="space-y-3">
-                        <label className="text-[10px] font-mono uppercase text-zinc-400 block font-semibold">Background Image URL</label>
+                        <label className="text-[10px] font-mono uppercase text-text-secondary block font-semibold">Background Image URL</label>
                         <input
                             type="text"
                             value={backgroundUrl}
                             onChange={(e) => setBackgroundUrl(e.target.value)}
                             placeholder="https://.../certificate-bg.png"
-                            className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-white text-xs focus:outline-none focus:border-[#4285F4]"
+                            className="w-full px-3 py-2 rounded-xl bg-background-secondary-default border border-separator-border text-text-primary text-xs focus:outline-none focus:border-[#4285F4]"
                         />
                     </div>
 
                     <div className="space-y-3">
-                        <label className="text-[10px] font-mono uppercase text-zinc-400 block font-semibold">Add Layout Element</label>
+                        <label className="text-[10px] font-mono uppercase text-text-secondary block font-semibold">Add Layout Element</label>
                         <div className="grid grid-cols-2 gap-2">
                             {ELEMENT_TYPES.map((t) => (
                                 <button
                                     key={t.type}
                                     onClick={() => addElement(t.type)}
-                                    className="p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left transition flex flex-col gap-1 text-xs"
+                                    className="p-3 rounded-xl bg-background-primary-default/5 hover:bg-background-primary-default/10 border border-white/10 text-left transition flex flex-col gap-1 text-xs"
                                 >
                                     <t.icon className="w-4 h-4 text-[#4285F4]" />
-                                    <span className="font-semibold text-zinc-200">{t.label}</span>
+                                    <span className="font-semibold text-text-primary">{t.label}</span>
                                 </button>
                             ))}
                         </div>
@@ -253,11 +253,11 @@ export default function CertificateBuilder({
                             {selectedElement.type !== "qrcode" && (
                                 <>
                                     <div>
-                                        <label className="text-[10px] font-mono text-zinc-400 uppercase block mb-1">Font Family</label>
+                                        <label className="text-[10px] font-mono text-text-secondary uppercase block mb-1">Font Family</label>
                                         <select
                                             value={selectedElement.fontFamily}
                                             onChange={(e) => updateSelected({ fontFamily: e.target.value })}
-                                            className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-white text-xs"
+                                            className="w-full px-3 py-2 rounded-xl bg-background-primary-default border border-separator-border text-text-primary text-xs"
                                         >
                                             {FONT_OPTIONS.map(f => (
                                                 <option key={f.value} value={f.value}>{f.label}</option>
@@ -267,28 +267,28 @@ export default function CertificateBuilder({
 
                                     <div className="grid grid-cols-2 gap-2">
                                         <div>
-                                            <label className="text-[10px] font-mono text-zinc-400 uppercase block mb-1">Font Size</label>
+                                            <label className="text-[10px] font-mono text-text-secondary uppercase block mb-1">Font Size</label>
                                             <input
                                                 type="number"
                                                 value={selectedElement.fontSize}
                                                 onChange={(e) => updateSelected({ fontSize: parseInt(e.target.value) || 12 })}
-                                                className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-white text-xs"
+                                                className="w-full px-3 py-2 rounded-xl bg-background-primary-default border border-separator-border text-text-primary text-xs"
                                             />
                                         </div>
                                         <div>
-                                            <label className="text-[10px] font-mono text-zinc-400 uppercase block mb-1">Color</label>
+                                            <label className="text-[10px] font-mono text-text-secondary uppercase block mb-1">Color</label>
                                             <input
                                                 type="color"
                                                 value={selectedElement.color}
                                                 onChange={(e) => updateSelected({ color: e.target.value })}
-                                                className="w-full h-8 rounded-xl bg-zinc-900 border border-zinc-700 cursor-pointer"
+                                                className="w-full h-8 rounded-xl bg-background-primary-default border border-separator-border cursor-pointer"
                                             />
                                         </div>
                                     </div>
 
                                     <div>
-                                        <label className="text-[10px] font-mono text-zinc-400 uppercase block mb-1">Text Alignment</label>
-                                        <div className="grid grid-cols-3 gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-700">
+                                        <label className="text-[10px] font-mono text-text-secondary uppercase block mb-1">Text Alignment</label>
+                                        <div className="grid grid-cols-3 gap-1 bg-background-primary-default p-1 rounded-xl border border-separator-border">
                                             <button
                                                 type="button"
                                                 onClick={() => updateSelected({ textAlign: "left" })}
@@ -317,27 +317,27 @@ export default function CertificateBuilder({
 
                             <div className="grid grid-cols-2 gap-2 text-xs">
                                 <div>
-                                    <label className="text-[10px] font-mono text-zinc-400 uppercase block mb-1">X Coord</label>
+                                    <label className="text-[10px] font-mono text-text-secondary uppercase block mb-1">X Coord</label>
                                     <input
                                         type="number"
                                         value={selectedElement.x}
                                         onChange={(e) => updateSelected({ x: parseInt(e.target.value) || 0 })}
-                                        className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-white text-xs"
+                                        className="w-full px-3 py-2 rounded-xl bg-background-primary-default border border-separator-border text-text-primary text-xs"
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-[10px] font-mono text-zinc-400 uppercase block mb-1">Y Coord</label>
+                                    <label className="text-[10px] font-mono text-text-secondary uppercase block mb-1">Y Coord</label>
                                     <input
                                         type="number"
                                         value={selectedElement.y}
                                         onChange={(e) => updateSelected({ y: parseInt(e.target.value) || 0 })}
-                                        className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-white text-xs"
+                                        className="w-full px-3 py-2 rounded-xl bg-background-primary-default border border-separator-border text-text-primary text-xs"
                                     />
                                 </div>
                             </div>
                         </div>
                     ) : (
-                        <p className="text-zinc-500 text-xs italic pt-4 border-t border-white/10">Click on an element on the canvas to configure its properties.</p>
+                        <p className="text-text-tertiary text-xs italic pt-4 border-t border-white/10">Click on an element on the canvas to configure its properties.</p>
                     )}
                 </div>
 
@@ -353,7 +353,7 @@ export default function CertificateBuilder({
                             transform: `scale(${scale})`,
                             transformOrigin: "center center",
                         }}
-                        className="relative shadow-2xl rounded-xl overflow-hidden bg-zinc-950 shrink-0 border border-white/20 select-none"
+                        className="relative shadow-2xl rounded-xl overflow-hidden bg-background-primary-default shrink-0 border border-white/20 select-none"
                     >
                         {/* Background Poster */}
                         {backgroundUrl && (
@@ -395,9 +395,9 @@ export default function CertificateBuilder({
                                     {elem.type === "qrcode" ? (
                                         <div
                                             style={{ width: `${elem.fontSize}px`, height: `${elem.fontSize}px` }}
-                                            className="bg-white rounded-xl flex items-center justify-center p-2 shadow-lg"
+                                            className="bg-background-primary-default rounded-xl flex items-center justify-center p-2 shadow-lg"
                                         >
-                                            <QrCode className="w-full h-full text-black" />
+                                            <QrCode className="w-full h-full text-text-primary" />
                                         </div>
                                     ) : elem.type === "name" ? (
                                         "Alex Morgan"

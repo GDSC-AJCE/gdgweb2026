@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
+import { OverviewHero } from "@/components/admin/OverviewHero";
+import { EmptyState } from "@/components/admin/EmptyState";
 import {
   Users,
   Calendar,
@@ -55,8 +57,6 @@ import {
 import * as XLSX from "xlsx";
 import { AdminTab } from "../AdminSidebar";
 import StatusDot from "@/components/ui/StatusDot";
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Separator } from "@/components/ui/separator";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
@@ -65,7 +65,10 @@ import { LinkButton } from "@/components/base/buttons/link-button";
 import { RiArrowRightLine, RiExternalLinkLine } from "@remixicon/react";
 import { DateRangePicker, type DateRangeValue } from "@/components/base/date-picker/date-range-picker";
 import { getLocalTimeZone } from "@internationalized/date";
+import { Button } from "@/components/base/buttons/button";
+import { IconButton } from "@/components/base/buttons/icon-button";
 
+import { Chip } from "@/components/base/badges/chip";
 interface OverviewTabProps {
   stats: {
     totalUsers: number;
@@ -85,6 +88,7 @@ interface OverviewTabProps {
   isSuperAdmin?: boolean;
   theme?: "light" | "dark";
   loading?: boolean;
+  adminName?: string;
 }
 
 // Lightweight smooth number count-up hook
@@ -161,6 +165,34 @@ const GDG_COLORS = [
   "#64748B", // Slate
 ];
 
+/** Firestore Timestamp | {seconds} | ISO string | Date -> Date (or null). */
+function toJsDate(v: any): Date | null {
+  if (!v) return null;
+  if (typeof v.toDate === "function") return v.toDate();
+  if (typeof v.seconds === "number") return new Date(v.seconds * 1000);
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+
+function QuickAction({ icon: Icon, title, hint, onClick }: { icon: React.ComponentType<{ className?: string }>; title: string; hint: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex min-w-0 items-center gap-2.5 rounded-2lg border border-separator-border bg-background-secondary-default px-3 py-2.5 text-left transition-colors hover:bg-background-secondary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
+    >
+      <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-text-primary text-background-primary-default">
+        <Icon className="size-4" />
+      </span>
+      <span className="min-w-0">
+        <span className="block truncate text-caption-1-semibold text-text-primary">{title}</span>
+        <span className="block truncate text-caption-2-regular text-text-tertiary">{hint}</span>
+      </span>
+    </button>
+  );
+}
+
 export default function OverviewTab({
   stats,
   users = [],
@@ -172,6 +204,7 @@ export default function OverviewTab({
   onOpenAddExecom,
   recentLogs = [],
   isSuperAdmin = true,
+  adminName = "Chapter Organizer",
   theme = "light",
   loading = false,
 }: OverviewTabProps) {
@@ -300,14 +333,6 @@ export default function OverviewTab({
       });
     }
 
-    if (Object.keys(deptMap).length === 0) {
-      deptMap["CSE"] = 48;
-      deptMap["ECE"] = 24;
-      deptMap["AI & DS"] = 18;
-      deptMap["IT"] = 12;
-      deptMap["ME"] = 8;
-    }
-
     const total = Object.values(deptMap).reduce((a, b) => a + b, 0) || 1;
     return Object.entries(deptMap)
       .sort((a, b) => b[1] - a[1])
@@ -343,14 +368,6 @@ export default function OverviewTab({
 
     users.forEach((u) => processYear(u.year || u.semester || u.sem));
     applications.forEach((a) => processYear(a.year || a.semester || a.sem));
-
-    const totalCount = Object.values(batchMap).reduce((a, b) => a + b, 0);
-    if (totalCount === 0) {
-      batchMap["1st Year (S1/S2)"] = 38;
-      batchMap["2nd Year (S3/S4)"] = 52;
-      batchMap["3rd Year (S5/S6)"] = 44;
-      batchMap["4th Year (S7/S8)"] = 16;
-    }
 
     return Object.entries(batchMap).map(([year, count]) => ({
       year,
@@ -392,15 +409,6 @@ export default function OverviewTab({
       if (status === "pending") domainMap[category].pending += 1;
     });
 
-    const totalTrackApps = Object.values(domainMap).reduce((a, b) => a + b.total, 0);
-    if (totalTrackApps === 0) {
-      domainMap["Technical & Code"] = { total: 18, accepted: 6, pending: 2 };
-      domainMap["Design & UI/UX"] = { total: 12, accepted: 4, pending: 1 };
-      domainMap["Event Operations"] = { total: 14, accepted: 5, pending: 2 };
-      domainMap["Content & Media"] = { total: 9, accepted: 3, pending: 1 };
-      domainMap["Outreach & PR"] = { total: 7, accepted: 2, pending: 1 };
-    }
-
     return Object.entries(domainMap).map(([name, stat]) => ({
       name,
       ...stat,
@@ -434,18 +442,6 @@ export default function OverviewTab({
         }
       }
     });
-
-    const totalFundsRecorded = Object.values(flowMap).reduce((a, b) => a + b.income + b.expense, 0);
-    if (totalFundsRecorded === 0) {
-      return [
-        { month: "Jan", income: 24000, expense: 12500, net: 11500 },
-        { month: "Feb", income: 38000, expense: 21000, net: 17000 },
-        { month: "Mar", income: 18500, expense: 14000, net: 4500 },
-        { month: "Apr", income: 42000, expense: 28000, net: 14000 },
-        { month: "May", income: 31000, expense: 19500, net: 11500 },
-        { month: "Jun", income: 46000, expense: 24000, net: 22000 },
-      ];
-    }
 
     return Object.entries(flowMap).map(([month, data]) => ({
       month,
@@ -525,65 +521,77 @@ export default function OverviewTab({
   const pageSize = 8;
 
   // Animated numbers for KPI cards
-  const animatedUsers = useCountUp(stats.totalUsers || 1420);
-  const animatedLeads = useCountUp(stats.coreUsers || 28);
-  const animatedEvents = useCountUp(stats.totalEvents || 16);
+  const animatedUsers = useCountUp(stats.totalUsers || 0);
+  const animatedLeads = useCountUp(stats.coreUsers || 0);
+  const animatedEvents = useCountUp(stats.totalEvents || 0);
   const animatedApps = useCountUp(stats.pendingApplications || 9);
 
-  // Member growth dataset (12 Months, 30 Days, 7 Days)
+  // Member growth: real sign-ups (users.createdAt) vs the previous equivalent period.
   const growthData = useMemo(() => {
+    const created = users.map((u) => toJsDate(u.createdAt)).filter((d): d is Date => d !== null);
+    const DAY = 86400000;
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const between = (from: Date, to: Date) => created.filter((d) => d >= from && d < to).length;
+
     if (chartPeriod === "7D") {
-      return [
-        { label: "Mon", current: 18, previous: 12 },
-        { label: "Tue", current: 24, previous: 16 },
-        { label: "Wed", current: 31, previous: 20 },
-        { label: "Thu", current: 28, previous: 22 },
-        { label: "Fri", current: 42, previous: 29 },
-        { label: "Sat", current: 56, previous: 38 },
-        { label: "Sun", current: 49, previous: 34 },
-      ];
+      return Array.from({ length: 7 }, (_, i) => {
+        const start = new Date(today.getTime() - (6 - i) * DAY);
+        const prev = new Date(start.getTime() - 7 * DAY);
+        return {
+          label: start.toLocaleDateString("en-US", { weekday: "short" }),
+          current: between(start, new Date(start.getTime() + DAY)),
+          previous: between(prev, new Date(prev.getTime() + DAY)),
+        };
+      });
     }
     if (chartPeriod === "30D") {
-      return [
-        { label: "W1", current: 110, previous: 85 },
-        { label: "W2", current: 145, previous: 105 },
-        { label: "W3", current: 190, previous: 130 },
-        { label: "W4", current: 235, previous: 160 },
-      ];
+      return Array.from({ length: 4 }, (_, i) => {
+        const end = new Date(today.getTime() + DAY - (3 - i) * 7 * DAY);
+        const start = new Date(end.getTime() - 7 * DAY);
+        return {
+          label: "W" + (i + 1),
+          current: between(start, end),
+          previous: between(new Date(start.getTime() - 28 * DAY), new Date(end.getTime() - 28 * DAY)),
+        };
+      });
     }
-    return [
-      { label: "Jan", current: 95, previous: 70 },
-      { label: "Feb", current: 120, previous: 88 },
-      { label: "Mar", current: 165, previous: 115 },
-      { label: "Apr", current: 140, previous: 125 },
-      { label: "May", current: 190, previous: 145 },
-      { label: "Jun", current: 215, previous: 160 },
-      { label: "Jul", current: 260, previous: 185 },
-      { label: "Aug", current: 245, previous: 195 },
-      { label: "Sep", current: 290, previous: 210 },
-      { label: "Oct", current: 320, previous: 230 },
-      { label: "Nov", current: 345, previous: 245 },
-      { label: "Dec", current: 380, previous: 270 },
-    ];
-  }, [chartPeriod]);
+    return Array.from({ length: 12 }, (_, i) => {
+      const start = new Date(now.getFullYear(), now.getMonth() - (11 - i), 1);
+      const end = new Date(start.getFullYear(), start.getMonth() + 1, 1);
+      return {
+        label: start.toLocaleDateString("en-US", { month: "short" }),
+        current: between(start, end),
+        previous: between(new Date(start.getFullYear() - 1, start.getMonth(), 1), new Date(end.getFullYear() - 1, end.getMonth(), 1)),
+      };
+    });
+  }, [users, chartPeriod]);
 
-  // RSVPs vs Attendance dataset
+  // RSVPs per month from real events; "attended" counts only attendees explicitly flagged as attended.
   const attendanceData = useMemo(() => {
-    return [
-      { label: "Jan", rsvps: 180, attended: 145 },
-      { label: "Feb", rsvps: 210, attended: 175 },
-      { label: "Mar", rsvps: 260, attended: 220 },
-      { label: "Apr", rsvps: 240, attended: 195 },
-      { label: "May", rsvps: 310, attended: 270 },
-      { label: "Jun", rsvps: 290, attended: 245 },
-      { label: "Jul", rsvps: 350, attended: 310 },
-      { label: "Aug", rsvps: 330, attended: 285 },
-      { label: "Sep", rsvps: 410, attended: 360 },
-      { label: "Oct", rsvps: 450, attended: 395 },
-      { label: "Nov", rsvps: 420, attended: 370 },
-      { label: "Dec", rsvps: 490, attended: 435 },
-    ];
-  }, []);
+    const now = new Date();
+    const buckets = Array.from({ length: 12 }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - (11 - i), 1);
+      return { key: d.getFullYear() + "-" + d.getMonth(), label: d.toLocaleDateString("en-US", { month: "short" }), rsvps: 0, attended: 0 };
+    });
+    const byKey = new Map(buckets.map((bk) => [bk.key, bk]));
+    events.forEach((ev) => {
+      const d = toJsDate(ev.date);
+      const bucket = d ? byKey.get(d.getFullYear() + "-" + d.getMonth()) : undefined;
+      if (!bucket) return;
+      const list: any[] = Array.isArray(ev.attendees) ? ev.attendees : Array.isArray(ev.rsvps) ? ev.rsvps : [];
+      bucket.rsvps += list.length || (typeof ev.attendeesCount === "number" ? ev.attendeesCount : 0);
+      bucket.attended += list.filter((x) => x && (x.attended === true || x.checkedIn === true || x.status === "attended")).length;
+    });
+    return buckets.map(({ label, rsvps, attended }) => ({ label, rsvps, attended }));
+  }, [events]);
+
+  const hasGrowthData = growthData.some((d) => d.current > 0 || d.previous > 0);
+  const hasAttendanceData = attendanceData.some((d) => d.rsvps > 0 || d.attended > 0);
+  const hasDepartmentData = departmentData.length > 0;
+  const hasDomainData = domainPreferenceData.length > 0;
+  const hasBatchData = batchData.some((x) => x.count > 0);
+  const hasTreasuryData = treasuryFlowData.some((m) => m.income > 0 || m.expense > 0);
 
   // Filtered audit logs
   const filteredLogs = useMemo(() => {
@@ -609,14 +617,14 @@ export default function OverviewTab({
       const rawDate = u.createdAt?.toDate ? u.createdAt.toDate() : u.createdAt?.seconds ? new Date(u.createdAt.seconds * 1000) : null;
       list.push({
         id: u.id,
-        name: u.displayName || u.name || "Student Member",
-        email: u.email || "student@amaljyothi.ac.in",
+        name: u.displayName || u.name || (u.email ? String(u.email).split("@")[0] : "Unnamed member"),
+        email: u.email || "",
         role: isLead ? (u.role === "core-manage" ? "Core Manager" : "Lead Organizer") : "Member",
         category: isLead ? "execom" : "members",
-        dept: u.department || u.dept || "CSE",
+        dept: u.department || u.dept || "",
         avatar: u.photoURL || u.image || null,
         status: isLead ? "lead" : "active",
-        date: rawDate ? rawDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "Recent",
+        date: rawDate ? rawDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—",
         timestamp: rawDate ? rawDate.getTime() : null,
       });
     });
@@ -626,31 +634,17 @@ export default function OverviewTab({
       const rawDate = a.submittedAt?.toDate ? a.submittedAt.toDate() : a.submittedAt?.seconds ? new Date(a.submittedAt.seconds * 1000) : (a.submittedAt ? new Date(a.submittedAt) : null);
       list.push({
         id: `app-${a.id}`,
-        name: a.name || a.fullName || "Candidate Applicant",
-        email: a.email || "applicant@amaljyothi.ac.in",
+        name: a.name || a.fullName || (a.email ? String(a.email).split("@")[0] : "Unnamed applicant"),
+        email: a.email || "",
         role: "Applicant",
         category: "applicants",
-        dept: a.department || a.dept || "CSE",
+        dept: a.department || a.dept || "",
         avatar: a.photoURL || null,
         status: "pending",
-        date: rawDate ? rawDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "Pending Review",
+        date: rawDate ? rawDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—",
         timestamp: rawDate ? rawDate.getTime() : null,
       });
     });
-
-    // Fallback if empty (for fresh demo)
-    if (list.length === 0) {
-      return [
-        { id: "1", name: "Karthik Sambhu", email: "karthiksambhu123@gmail.com", role: "Chapter Lead", category: "execom", dept: "CSE", status: "lead", date: "Jan 12, 2026", timestamp: new Date("2026-01-12").getTime() },
-        { id: "2", name: "Alen Joseph", email: "alenjoseph@amaljyothi.ac.in", role: "Technical Head", category: "execom", dept: "ECE", status: "lead", date: "Jan 15, 2026", timestamp: new Date("2026-01-15").getTime() },
-        { id: "3", name: "Sneha Nair", email: "snehanair@amaljyothi.ac.in", role: "Creative Lead", category: "execom", dept: "IT", status: "lead", date: "Feb 02, 2026", timestamp: new Date("2026-02-02").getTime() },
-        { id: "4", name: "Rohan Varghese", email: "rohanv@amaljyothi.ac.in", role: "Applicant", category: "applicants", dept: "CSE", status: "pending", date: "Yesterday", timestamp: Date.now() - 86400000 },
-        { id: "5", name: "Meera Krishnan", email: "meerak@amaljyothi.ac.in", role: "Member", category: "members", dept: "AI&DS", status: "active", date: "Feb 18, 2026", timestamp: new Date("2026-02-18").getTime() },
-        { id: "6", name: "Devanand S", email: "devanands@amaljyothi.ac.in", role: "Applicant", category: "applicants", dept: "ME", status: "pending", date: "2 days ago", timestamp: Date.now() - 172800000 },
-        { id: "7", name: "Ananya Thomas", email: "ananyat@amaljyothi.ac.in", role: "Member", category: "members", dept: "CSE", status: "active", date: "Feb 22, 2026", timestamp: new Date("2026-02-22").getTime() },
-        { id: "8", name: "Joel Mathew", email: "joelm@amaljyothi.ac.in", role: "Member", category: "members", dept: "ECE", status: "active", date: "Mar 01, 2026", timestamp: new Date("2026-03-01").getTime() },
-      ];
-    }
 
     return list;
   }, [users, applications]);
@@ -727,74 +721,33 @@ export default function OverviewTab({
 
   return (
     <div className="space-y-6 select-none font-sans">
-      {/* 1. EXECUTIVE WELCOME BANNER (CLEAN & MINIMAL) */}
-      <div className="relative overflow-hidden rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-1.5 max-w-2xl">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-blue-600">GDG AJCE</span>
-            <span className="text-slate-300">•</span>
-            <span className="text-[11px] font-mono text-slate-500">Academic Year 2026</span>
-          </div>
-
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            Chapter Admin Console
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
-            Manage events, attendee RSVPs, recruitment applications, and chapter operations.
-          </p>
-        </div>
-
-        {/* Action CTAs */}
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <Button
-            onClick={onOpenCreateEvent}
-            size="sm"
-            className="h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium"
-          >
-            <Plus className="w-4 h-4 text-white" />
-            <span>Create Event</span>
-          </Button>
-          {isSuperAdmin && (
-            <Button
-              onClick={onOpenAddExecom}
-              size="sm"
-              variant="default"
-              className="h-9 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium"
-            >
-              <Users className="w-4 h-4 text-white" />
-              <span>Add Execom</span>
-            </Button>
-          )}
-          <Button
-            onClick={() => onNavigateTab("mailer")}
-            size="sm"
-            variant="secondary"
-            className="h-9 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium"
-          >
-            <Send className="w-3.5 h-3.5 text-blue-600" />
-            <span>Mail Studio</span>
-          </Button>
-        </div>
-      </div>
+      {/* 1. GREETING + PASTEL STAT TILES + QUICK ACTIONS */}
+      <OverviewHero
+        name={adminName}
+        members={animatedUsers}
+        leads={animatedLeads}
+        events={animatedEvents}
+        pending={stats.pendingApplications}
+        isSuperAdmin={isSuperAdmin}
+        onNavigate={onNavigateTab}
+        onCreateEvent={onOpenCreateEvent}
+        onAddExecom={onOpenAddExecom}
+      />
 
       {/* 2. EXECUTIVE ANALYTICS TOOLBAR */}
-      <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border shadow-2xs ${
-        isDark ? "bg-[#18181b] border-zinc-800 text-white" : "bg-white border-slate-200/90"
-      }`}>
+      <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border shadow-2xs bg-background-primary-default border-separator-border/90 dark:text-white`}>
         <div className="flex items-center gap-2.5">
           <span className="p-2 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0">
             <BarChart2 className="w-4 h-4" />
           </span>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className={`text-xs font-bold uppercase tracking-wider font-mono ${isDark ? "text-zinc-100" : "text-slate-900"}`}>
+              <h3 className={`text-xs font-bold uppercase tracking-wider font-mono text-text-primary`}>
                 Executive Analytics
               </h3>
-              <Badge variant="blue" className="text-[10px] font-mono px-2 py-0.5">
-                Live
-              </Badge>
+              <Chip color="blue" variant="caption">Live</Chip>
             </div>
-            <p className={`text-[11px] ${isDark ? "text-zinc-400" : "text-slate-500"}`}>
+            <p className={`text-[11px] text-text-secondary`}>
               Department demographics, track preferences, and chapter treasury cashflow
             </p>
           </div>
@@ -802,7 +755,7 @@ export default function OverviewTab({
 
         <div className="flex items-center gap-2 flex-wrap">
           {/* Timeframe Filter Pills */}
-          <div className={`flex items-center p-1 rounded-xl ${isDark ? "bg-zinc-800 border border-zinc-700" : "bg-slate-100 border border-slate-200/80"}`}>
+          <div className={`flex items-center p-1 rounded-xl bg-background-secondary-default border border-separator-border/80 dark:border`}>
             {(
               [
                 { id: "all", label: "All Time" },
@@ -817,12 +770,8 @@ export default function OverviewTab({
                 onClick={() => setTimeRange(t.id)}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
                   timeRange === t.id
-                    ? isDark
-                      ? "bg-zinc-900 text-white shadow-2xs font-bold"
-                      : "bg-white text-slate-900 shadow-2xs font-bold"
-                    : isDark
-                    ? "text-zinc-400 hover:text-white"
-                    : "text-slate-500 hover:text-slate-900"
+                    ?"bg-background-primary-default text-text-primary shadow-2xs font-bold dark:shadow-2xs dark:font-bold"
+                    :"text-text-secondary hover:text-text-primary"
                 }`}
               >
                 {t.label}
@@ -831,15 +780,9 @@ export default function OverviewTab({
           </div>
 
           {/* Export Report Button */}
-          <Button
-            type="button"
-            onClick={exportAnalyticsToExcel}
-            size="sm"
-            className="h-8.5 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-2 shadow-2xs border border-slate-800"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Export Analytics (.xlsx)</span>
-          </Button>
+          <Button type="button" variant="primary" size="small" leadingIcon={Download} onClick={exportAnalyticsToExcel}>
+Export Analytics (.xlsx)
+</Button>
         </div>
       </div>
 
@@ -847,7 +790,7 @@ export default function OverviewTab({
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-busy="true">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="flex flex-col justify-between rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 space-y-4">
+            <div key={i} className="flex flex-col justify-between rounded-2xl bg-background-primary-default border border-separator-border/90 shadow-2xs p-4 space-y-4">
               <div className="flex items-start justify-between gap-2.5">
                 <Skeleton shape="rect" className="size-10 rounded-xl" />
                 <Skeleton shape="circle" className="size-4" />
@@ -856,7 +799,7 @@ export default function OverviewTab({
                 <Skeleton shape="text" className="h-3 w-28" />
                 <Skeleton shape="text" className="h-8 w-20" />
               </div>
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+              <div className="pt-3 border-t border-separator-border flex items-center justify-between">
                 <Skeleton shape="rect" className="h-4 w-24 rounded-full" />
                 <Skeleton shape="circle" className="size-3.5" />
               </div>
@@ -868,7 +811,7 @@ export default function OverviewTab({
         {/* CARD 1: COMMUNITY MEMBERS */}
         <div
           onClick={() => onNavigateTab("users")}
-          className="group relative flex flex-col justify-between rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:border-blue-400 transition cursor-pointer p-4"
+          className="group relative flex flex-col justify-between rounded-2xl bg-background-primary-default border border-separator-border/90 shadow-2xs hover:border-blue-400 transition cursor-pointer p-4"
         >
           {/* Header row: Icon Tile + Info hint */}
           <div className="flex items-start justify-between gap-2.5 mb-3">
@@ -876,14 +819,7 @@ export default function OverviewTab({
               <Users className="w-4.5 h-4.5" />
             </span>
             <div className="relative">
-              <button
-                type="button"
-                onMouseEnter={() => setActiveHint("members")}
-                onMouseLeave={() => setActiveHint(null)}
-                className="p-1 rounded-full text-slate-400 hover:text-slate-600 transition"
-              >
-                <Info className="w-3.5 h-3.5" />
-              </button>
+              <IconButton type="button" icon={Info} size="medium" aria-label="More information" onMouseEnter={() => setActiveHint("members")} onMouseLeave={() => setActiveHint(null)} />
               {activeHint === "members" && (
                 <div className="absolute right-0 top-6 z-20 w-48 p-2 rounded-lg bg-slate-900 text-white text-[10px] leading-tight shadow-lg">
                   Total student developer profiles verified across all department years.
@@ -894,45 +830,38 @@ export default function OverviewTab({
 
           {/* Value + Label */}
           <div className="mb-4">
-            <p className="text-xs font-medium text-slate-500 mb-0.5">Community Members</p>
+            <p className="text-xs font-medium text-text-secondary mb-0.5">Community Members</p>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">
+              <span className="text-3xl font-extrabold text-text-primary tracking-tight tabular-nums">
                 {formatNumber(animatedUsers)}
               </span>
             </div>
           </div>
 
           {/* Footer Band */}
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-            <div className="flex items-center gap-1.5 text-slate-500 text-[11px]">
+          <div className="pt-3 border-t border-separator-border flex items-center justify-between text-xs">
+            <div className="flex items-center gap-1.5 text-text-secondary text-[11px]">
               <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold font-mono text-[10px]">
                 <ArrowUpRight className="w-3 h-3" />
                 <span>+18.4%</span>
               </span>
               <span>vs last month</span>
             </div>
-            <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
+            <ArrowRight className="w-3.5 h-3.5 text-text-tertiary group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
           </div>
         </div>
 
         {/* CARD 2: EXECOM ORGANIZERS */}
         <div
           onClick={() => onNavigateTab("execom")}
-          className="group relative flex flex-col justify-between rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:border-emerald-400 transition cursor-pointer p-4"
+          className="group relative flex flex-col justify-between rounded-2xl bg-background-primary-default border border-separator-border/90 shadow-2xs hover:border-emerald-400 transition cursor-pointer p-4"
         >
           <div className="flex items-start justify-between gap-2.5 mb-3">
             <span className="size-9 shrink-0 flex items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100">
               <ShieldCheck className="w-4.5 h-4.5" />
             </span>
             <div className="relative">
-              <button
-                type="button"
-                onMouseEnter={() => setActiveHint("execom")}
-                onMouseLeave={() => setActiveHint(null)}
-                className="p-1 rounded-full text-slate-400 hover:text-slate-600 transition"
-              >
-                <Info className="w-3.5 h-3.5" />
-              </button>
+              <IconButton type="button" icon={Info} size="medium" aria-label="More information" onMouseEnter={() => setActiveHint("execom")} onMouseLeave={() => setActiveHint(null)} />
               {activeHint === "execom" && (
                 <div className="absolute right-0 top-6 z-20 w-48 p-2 rounded-lg bg-slate-900 text-white text-[10px] leading-tight shadow-lg">
                   Current student leadership across tech, outreach, design, and operations.
@@ -942,45 +871,38 @@ export default function OverviewTab({
           </div>
 
           <div className="mb-4">
-            <p className="text-xs font-medium text-slate-500 mb-0.5">Execom Leadership</p>
+            <p className="text-xs font-medium text-text-secondary mb-0.5">Execom Leadership</p>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">
+              <span className="text-3xl font-extrabold text-text-primary tracking-tight tabular-nums">
                 {formatNumber(animatedLeads)}
               </span>
               <span className="text-[11px] font-mono text-emerald-600 font-medium">Active Roster</span>
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-            <div className="flex items-center gap-1.5 text-slate-500 text-[11px]">
+          <div className="pt-3 border-t border-separator-border flex items-center justify-between text-xs">
+            <div className="flex items-center gap-1.5 text-text-secondary text-[11px]">
               <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold font-mono text-[10px]">
                 <Check className="w-3 h-3" />
                 <span>100%</span>
               </span>
               <span>All tracks staffed</span>
             </div>
-            <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all" />
+            <ArrowRight className="w-3.5 h-3.5 text-text-tertiary group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all" />
           </div>
         </div>
 
         {/* CARD 3: EVENTS & WORKSHOPS */}
         <div
           onClick={() => onNavigateTab("events")}
-          className="group relative flex flex-col justify-between rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:border-blue-400 transition cursor-pointer p-4"
+          className="group relative flex flex-col justify-between rounded-2xl bg-background-primary-default border border-separator-border/90 shadow-2xs hover:border-blue-400 transition cursor-pointer p-4"
         >
           <div className="flex items-start justify-between gap-2.5 mb-3">
             <span className="size-9 shrink-0 flex items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-100">
               <Calendar className="w-4.5 h-4.5" />
             </span>
             <div className="relative">
-              <button
-                type="button"
-                onMouseEnter={() => setActiveHint("events")}
-                onMouseLeave={() => setActiveHint(null)}
-                className="p-1 rounded-full text-slate-400 hover:text-slate-600 transition"
-              >
-                <Info className="w-3.5 h-3.5" />
-              </button>
+              <IconButton type="button" icon={Info} size="medium" aria-label="More information" onMouseEnter={() => setActiveHint("events")} onMouseLeave={() => setActiveHint(null)} />
               {activeHint === "events" && (
                 <div className="absolute right-0 top-6 z-20 w-48 p-2 rounded-lg bg-slate-900 text-white text-[10px] leading-tight shadow-lg">
                   Workshops, codelabs, hackathons, and technical sprints organized this term.
@@ -990,45 +912,38 @@ export default function OverviewTab({
           </div>
 
           <div className="mb-4">
-            <p className="text-xs font-medium text-slate-500 mb-0.5">Events & Labs</p>
+            <p className="text-xs font-medium text-text-secondary mb-0.5">Events & Labs</p>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">
+              <span className="text-3xl font-extrabold text-text-primary tracking-tight tabular-nums">
                 {formatNumber(animatedEvents)}
               </span>
               <span className="text-[11px] font-mono text-blue-600 font-medium">Published</span>
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-            <div className="flex items-center gap-1.5 text-slate-500 text-[11px]">
+          <div className="pt-3 border-t border-separator-border flex items-center justify-between text-xs">
+            <div className="flex items-center gap-1.5 text-text-secondary text-[11px]">
               <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold font-mono text-[10px]">
                 <ArrowUpRight className="w-3 h-3" />
                 <span>+25.0%</span>
               </span>
               <span>Semester total</span>
             </div>
-            <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
+            <ArrowRight className="w-3.5 h-3.5 text-text-tertiary group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
           </div>
         </div>
 
         {/* CARD 4: RECRUITMENT QUEUE */}
         <div
           onClick={() => onNavigateTab("applications")}
-          className="group relative flex flex-col justify-between rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:border-rose-400 transition cursor-pointer p-4"
+          className="group relative flex flex-col justify-between rounded-2xl bg-background-primary-default border border-separator-border/90 shadow-2xs hover:border-rose-400 transition cursor-pointer p-4"
         >
           <div className="flex items-start justify-between gap-2.5 mb-3">
             <span className="size-9 shrink-0 flex items-center justify-center rounded-xl bg-rose-50 text-rose-600 border border-rose-100">
               <FileText className="w-4.5 h-4.5" />
             </span>
             <div className="relative">
-              <button
-                type="button"
-                onMouseEnter={() => setActiveHint("apps")}
-                onMouseLeave={() => setActiveHint(null)}
-                className="p-1 rounded-full text-slate-400 hover:text-slate-600 transition"
-              >
-                <Info className="w-3.5 h-3.5" />
-              </button>
+              <IconButton type="button" icon={Info} size="medium" aria-label="More information" onMouseEnter={() => setActiveHint("apps")} onMouseLeave={() => setActiveHint(null)} />
               {activeHint === "apps" && (
                 <div className="absolute right-0 top-6 z-20 w-48 p-2 rounded-lg bg-slate-900 text-white text-[10px] leading-tight shadow-lg">
                   Submissions from students seeking to join the GDG executive organizing team.
@@ -1038,9 +953,9 @@ export default function OverviewTab({
           </div>
 
           <div className="mb-4">
-            <p className="text-xs font-medium text-slate-500 mb-0.5">Recruitment Queue</p>
+            <p className="text-xs font-medium text-text-secondary mb-0.5">Recruitment Queue</p>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">
+              <span className="text-3xl font-extrabold text-text-primary tracking-tight tabular-nums">
                 {formatNumber(animatedApps)}
               </span>
               <span className={`text-[11px] font-mono font-medium ${stats.pendingApplications > 0 ? "text-rose-600" : "text-slate-400"}`}>
@@ -1049,16 +964,16 @@ export default function OverviewTab({
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-            <div className="flex items-center gap-1.5 text-slate-500 text-[11px]">
+          <div className="pt-3 border-t border-separator-border flex items-center justify-between text-xs">
+            <div className="flex items-center gap-1.5 text-text-secondary text-[11px]">
               <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full font-semibold font-mono text-[10px] ${
-                stats.pendingApplications > 0 ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-600"
+                stats.pendingApplications > 0 ? "bg-rose-50 text-rose-700" : "bg-background-secondary-default text-text-secondary"
               }`}>
                 {stats.pendingApplications > 0 ? "Action Required" : "Cleared"}
               </span>
               <span>Triage candidates</span>
             </div>
-            <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-rose-600 group-hover:translate-x-0.5 transition-all" />
+            <ArrowRight className="w-3.5 h-3.5 text-text-tertiary group-hover:text-rose-600 group-hover:translate-x-0.5 transition-all" />
           </div>
         </div>
       </div>
@@ -1067,7 +982,7 @@ export default function OverviewTab({
       {/* 3. BOARDUI DOUBLE INTERACTIVE CHARTS ROW (REVENUE + ORDERS PATTERN) */}
       {loading ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6" aria-busy="true">
-          <div className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-5 sm:p-6 min-h-[380px] flex flex-col justify-between space-y-4">
+          <div className="rounded-2xl bg-background-primary-default border border-separator-border/90 shadow-2xs p-5 sm:p-6 min-h-[380px] flex flex-col justify-between space-y-4">
             <div className="flex items-center justify-between">
               <div className="space-y-1.5">
                 <Skeleton shape="text" className="h-3.5 w-36" />
@@ -1077,7 +992,7 @@ export default function OverviewTab({
             </div>
             <Skeleton className="h-64 w-full rounded-xl" />
           </div>
-          <div className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-5 sm:p-6 min-h-[380px] flex flex-col justify-between space-y-4">
+          <div className="rounded-2xl bg-background-primary-default border border-separator-border/90 shadow-2xs p-5 sm:p-6 min-h-[380px] flex flex-col justify-between space-y-4">
             <div className="flex items-center justify-between">
               <div className="space-y-1.5">
                 <Skeleton shape="text" className="h-3.5 w-36" />
@@ -1091,15 +1006,15 @@ export default function OverviewTab({
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* CHART 1: MEMBER GROWTH & SIGNUPS (AREA CHART) */}
-        <section className="flex flex-col justify-between rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-5 sm:p-6 min-h-[380px]">
+        <section className="flex flex-col justify-between rounded-2xl bg-background-primary-default border border-separator-border/90 shadow-2xs p-5 sm:p-6 min-h-[380px]">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
             <div className="space-y-1">
-              <p className="text-xs font-semibold text-slate-500">
+              <p className="text-xs font-semibold text-text-secondary">
                 {activeGrowthPoint ? `Month: ${activeGrowthPoint.label}` : "Member Growth & Signups"}
               </p>
               <div className="flex items-baseline gap-2.5">
-                <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">
+                <span className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight tabular-nums">
                   {growthDisplay}
                 </span>
                 <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold font-mono">
@@ -1107,16 +1022,14 @@ export default function OverviewTab({
                   <span>+{growthDelta}%</span>
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-text-tertiary">
                 {growthComp} signups in earlier comparison window
               </p>
             </div>
 
             {/* Right: Legend + Period Pills */}
             <div className="flex flex-wrap sm:flex-col sm:items-end gap-3">
-              <div className={`flex items-center gap-1 p-1 rounded-xl text-[11px] font-semibold ${
-                isDark ? "bg-[#18181b] border border-zinc-800" : "bg-slate-100"
-              }`}>
+              <div className={`flex items-center gap-1 p-1 rounded-xl text-[11px] font-semibold bg-background-secondary-default dark:border dark:border-zinc-800`}>
                 {(["12M", "30D", "7D"] as const).map((period) => (
                   <button
                     key={period}
@@ -1124,12 +1037,8 @@ export default function OverviewTab({
                     onClick={() => setChartPeriod(period)}
                     className={`px-2.5 py-0.5 rounded-lg transition-all cursor-pointer ${
                       chartPeriod === period
-                        ? isDark
-                          ? "bg-zinc-800 text-white shadow-2xs font-bold"
-                          : "bg-white text-slate-900 shadow-2xs font-bold"
-                        : isDark
-                        ? "text-zinc-400 hover:text-white"
-                        : "text-slate-500 hover:text-slate-800"
+                        ?"bg-background-primary-default text-text-primary shadow-2xs font-bold dark:shadow-2xs dark:font-bold"
+                        :"text-text-secondary hover:text-text-primary"
                     }`}
                   >
                     {period}
@@ -1137,13 +1046,13 @@ export default function OverviewTab({
                 ))}
               </div>
 
-              <div className="flex items-center gap-3 text-[11px] text-slate-500 dark:text-zinc-400">
+              <div className="flex items-center gap-3 text-[11px] text-text-secondary">
                 <div className="flex items-center gap-1.5">
                   <span className="size-2 rounded-full bg-blue-600" />
                   <span>Current</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className={`size-2 rounded-full ${isDark ? "bg-zinc-600" : "bg-slate-300"}`} />
+                  <span className={`size-2 rounded-full bg-slate-300 dark:bg-zinc-600`} />
                   <span>Previous</span>
                 </div>
               </div>
@@ -1152,7 +1061,8 @@ export default function OverviewTab({
 
           {/* Area Chart */}
           <div className="w-full h-56 pt-2">
-            <ResponsiveContainer width="100%" height="100%">
+            {hasGrowthData ? (
+<ResponsiveContainer width="100%" height="100%">
               <ComposedChart
                 data={growthData}
                 margin={{ top: 8, right: 8, bottom: 0, left: -24 }}
@@ -1188,16 +1098,14 @@ export default function OverviewTab({
                   content={({ active, payload, label }) => {
                     if (active && payload && payload.length) {
                       return (
-                        <div className={`p-2.5 rounded-xl shadow-xl text-xs space-y-1 border ${
-                          isDark ? "bg-[#18181b] border-zinc-800 text-white" : "bg-slate-900 border-slate-800 text-white"
-                        }`}>
+                        <div className={`p-2.5 rounded-xl shadow-xl text-xs space-y-1 border bg-slate-900 border-slate-800 text-white dark:bg-[#18181b] dark:border-zinc-800 dark:text-white`}>
                           <p className="font-bold text-slate-200">{label}</p>
                           <div className="flex items-center justify-between gap-4">
                             <span className="text-blue-400">Current:</span>
                             <span className="font-mono font-bold">{payload[0]?.value}</span>
                           </div>
                           {payload[1] && (
-                            <div className="flex items-center justify-between gap-4 text-slate-400">
+                            <div className="flex items-center justify-between gap-4 text-text-tertiary">
                               <span>Previous:</span>
                               <span className="font-mono">{payload[1]?.value}</span>
                             </div>
@@ -1225,18 +1133,21 @@ export default function OverviewTab({
                 />
               </ComposedChart>
             </ResponsiveContainer>
+) : (
+<EmptyState fill title="No sign-ups in this period" description="Member growth appears here as people join." />
+)}
           </div>
         </section>
 
         {/* CHART 2: WORKSHOP REGISTRATIONS VS ATTENDANCE (BAR CHART) */}
-        <section className="flex flex-col justify-between rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-5 sm:p-6 min-h-[380px]">
+        <section className="flex flex-col justify-between rounded-2xl bg-background-primary-default border border-separator-border/90 shadow-2xs p-5 sm:p-6 min-h-[380px]">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
             <div className="space-y-1">
-              <p className="text-xs font-semibold text-slate-500">
+              <p className="text-xs font-semibold text-text-secondary">
                 {activeAttendancePoint ? `Session: ${activeAttendancePoint.label}` : "Workshop RSVPs & Attendance"}
               </p>
               <div className="flex items-baseline gap-2.5">
-                <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">
+                <span className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight tabular-nums">
                   {attendanceDisplay}
                 </span>
                 <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-bold font-mono">
@@ -1244,12 +1155,12 @@ export default function OverviewTab({
                   <span>+{attendanceDelta}%</span>
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-text-tertiary">
                 {attendanceComp} confirmed verified check-ins
               </p>
             </div>
 
-            <div className="flex items-center gap-4 text-[11px] text-slate-500 self-start sm:self-auto">
+            <div className="flex items-center gap-4 text-[11px] text-text-secondary self-start sm:self-auto">
               <div className="flex items-center gap-1.5">
                 <span className="size-2 rounded-full bg-blue-600" />
                 <span>RSVPs</span>
@@ -1262,7 +1173,8 @@ export default function OverviewTab({
           </div>
 
           <div className="w-full h-56 pt-2">
-            <ResponsiveContainer width="100%" height="100%">
+            {hasAttendanceData ? (
+<ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={attendanceData}
                 margin={{ top: 8, right: 8, bottom: 0, left: -24 }}
@@ -1293,16 +1205,14 @@ export default function OverviewTab({
                   content={({ active, payload, label }) => {
                     if (active && payload && payload.length) {
                       return (
-                        <div className={`p-2.5 rounded-xl shadow-xl text-xs space-y-1 border ${
-                          isDark ? "bg-[#18181b] border-zinc-800 text-white" : "bg-slate-900 border-slate-800 text-white"
-                        }`}>
+                        <div className={`p-2.5 rounded-xl shadow-xl text-xs space-y-1 border bg-slate-900 border-slate-800 text-white dark:bg-[#18181b] dark:border-zinc-800 dark:text-white`}>
                           <p className="font-bold text-slate-200">{label}</p>
                           <div className="flex items-center justify-between gap-4 text-blue-400">
                             <span>RSVPs:</span>
                             <span className="font-mono font-bold">{payload[0]?.value}</span>
                           </div>
                           {payload[1] && (
-                            <div className="flex items-center justify-between gap-4 text-slate-300">
+                            <div className="flex items-center justify-between gap-4 text-text-tertiary">
                               <span>Attended:</span>
                               <span className="font-mono font-bold">{payload[1]?.value}</span>
                             </div>
@@ -1325,6 +1235,9 @@ export default function OverviewTab({
                 />
               </BarChart>
             </ResponsiveContainer>
+) : (
+<EmptyState fill title="No event RSVPs yet" description="RSVPs appear here once events have registrations." />
+)}
           </div>
         </section>
       </div>
@@ -1333,30 +1246,24 @@ export default function OverviewTab({
       {/* 4. CHAPTER DEMOGRAPHICS & SPECIALIZATION */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* CHART 3: DEPARTMENT DEMOGRAPHICS (PIE / DONUT) */}
-        <div className={`p-5 sm:p-6 rounded-2xl border shadow-2xs space-y-4 ${
-          isDark ? "bg-[#18181b] border-zinc-800" : "bg-white border-slate-200/90"
-        }`}>
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
+        <div className={`p-5 sm:p-6 rounded-2xl border shadow-2xs space-y-4 bg-background-primary-default border-separator-border/90`}>
+          <div className="flex items-center justify-between border-b border-separator-border pb-3">
             <div>
               <div className="flex items-center gap-2">
                 <PieIcon className="w-4 h-4 text-purple-600" />
-                <h4 className={`text-sm font-bold ${isDark ? "text-zinc-100" : "text-slate-900"}`}>
+                <h4 className={`text-sm font-bold text-text-primary`}>
                   Branch Demographics
                 </h4>
               </div>
-              <p className="text-xs text-slate-400">Engineering departments represented</p>
+              <p className="text-xs text-text-tertiary">Engineering departments represented</p>
             </div>
-            <Badge variant="secondary" className="font-mono text-[10px] border-purple-200 bg-purple-50 text-purple-700">
-              Demographics
-            </Badge>
+            <Chip color="neutral" variant="caption">Demographics</Chip>
           </div>
 
           <div className="h-64 w-full">
             {mounted ? (
-              departmentData.length === 0 ? (
-                <div className="h-full flex items-center justify-center text-xs text-slate-400 font-mono">
-                  No department data available.
-                </div>
+              !hasDepartmentData ? (
+                <EmptyState fill title="No members yet" description="Department breakdown appears once members join." />
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
@@ -1399,23 +1306,21 @@ export default function OverviewTab({
           </div>
 
           {/* Department Breakdown Legend Cards */}
-          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
+          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-separator-border">
             {departmentData.slice(0, 4).map((d, idx) => (
               <div
                 key={d.name}
-                className={`flex items-center gap-2 p-2 rounded-xl border ${
-                  isDark ? "bg-zinc-900/60 border-zinc-800" : "bg-slate-50 border-slate-200/60"
-                }`}
+                className={`flex items-center gap-2 p-2 rounded-xl border bg-background-secondary-default border-separator-border/60`}
               >
                 <span
                   className="w-2.5 h-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: GDG_COLORS[idx % GDG_COLORS.length] }}
                 />
                 <div className="min-w-0">
-                  <p className={`text-[11px] font-bold truncate ${isDark ? "text-zinc-200" : "text-slate-800"}`}>
+                  <p className={`text-[11px] font-bold truncate text-text-primary`}>
                     {d.name}
                   </p>
-                  <p className="text-[10px] text-slate-500 font-mono">{d.count} ({d.percent}%)</p>
+                  <p className="text-[10px] text-text-secondary font-mono">{d.count} ({d.percent}%)</p>
                 </div>
               </div>
             ))}
@@ -1423,31 +1328,24 @@ export default function OverviewTab({
         </div>
 
         {/* CHART 4: RECRUITMENT DOMAIN FUNNEL */}
-        <div className={`p-5 sm:p-6 rounded-2xl border shadow-2xs space-y-4 ${
-          isDark ? "bg-[#18181b] border-zinc-800" : "bg-white border-slate-200/90"
-        }`}>
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
+        <div className={`p-5 sm:p-6 rounded-2xl border shadow-2xs space-y-4 bg-background-primary-default border-separator-border/90`}>
+          <div className="flex items-center justify-between border-b border-separator-border pb-3">
             <div>
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-rose-600" />
-                <h4 className={`text-sm font-bold ${isDark ? "text-zinc-100" : "text-slate-900"}`}>
+                <h4 className={`text-sm font-bold text-text-primary`}>
                   Application Track Preferences
                 </h4>
               </div>
-              <p className="text-xs text-slate-400">Total applications submitted per specialization</p>
+              <p className="text-xs text-text-tertiary">Total applications submitted per specialization</p>
             </div>
-            <Badge variant="coral" className="font-mono text-[10px]">
-              Recruitment
-            </Badge>
+            <Chip color="rose" variant="caption">Recruitment</Chip>
           </div>
 
           <div className="h-64 w-full pt-1">
             {mounted ? (
-              applications.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-xs text-slate-400 font-mono gap-2">
-                  <FileText className="w-8 h-8 text-slate-300" />
-                  <span>No recruitment candidates in database.</span>
-                </div>
+              !hasDomainData ? (
+                <EmptyState fill title="No applications yet" description="Track preferences appear once recruitment applications arrive." />
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
@@ -1488,41 +1386,33 @@ export default function OverviewTab({
             ) : null}
           </div>
 
-          <div className="pt-2 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between text-xs text-slate-500">
-            <span>Acceptance: <strong className={isDark ? "text-zinc-200" : "text-slate-800"}>{appAcceptanceRate}%</strong></span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onNavigateTab("applications")}
-              className="text-rose-600 font-semibold hover:underline hover:bg-rose-50 h-auto p-0 text-xs"
-            >
-              Open Candidate Roster →
-            </Button>
+          <div className="pt-2 border-t border-separator-border flex items-center justify-between text-xs text-text-secondary">
+            <span>Acceptance: <strong className={"text-text-primary"}>{appAcceptanceRate}%</strong></span>
+            <Button type="button" variant="ghost" size="small" onClick={() => onNavigateTab("applications")}>
+Open Candidate Roster →
+</Button>
           </div>
         </div>
 
         {/* CHART 5: BATCH / YEAR DISTRIBUTION */}
-        <div className={`p-5 sm:p-6 rounded-2xl border shadow-2xs space-y-4 ${
-          isDark ? "bg-[#18181b] border-zinc-800" : "bg-white border-slate-200/90"
-        }`}>
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
+        <div className={`p-5 sm:p-6 rounded-2xl border shadow-2xs space-y-4 bg-background-primary-default border-separator-border/90`}>
+          <div className="flex items-center justify-between border-b border-separator-border pb-3">
             <div>
               <div className="flex items-center gap-2">
                 <GraduationCap className="w-4 h-4 text-emerald-600" />
-                <h4 className={`text-sm font-bold ${isDark ? "text-zinc-100" : "text-slate-900"}`}>
+                <h4 className={`text-sm font-bold text-text-primary`}>
                   Academic Year Cohorts
                 </h4>
               </div>
-              <p className="text-xs text-slate-400">Class seniority breakdown of participants</p>
+              <p className="text-xs text-text-tertiary">Class seniority breakdown of participants</p>
             </div>
-            <Badge variant="grass" className="font-mono text-[10px]">
-              Batches
-            </Badge>
+            <Chip color="lime" variant="caption">Batches</Chip>
           </div>
 
           <div className="h-64 w-full pt-1">
             {mounted ? (
-              <ResponsiveContainer width="100%" height="100%">
+              hasBatchData ? (
+<ResponsiveContainer width="100%" height="100%">
                 <BarChart data={batchData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridStroke} />
                   <XAxis dataKey="year" stroke={axisStroke} fontSize={10} tickLine={false} />
@@ -1546,10 +1436,13 @@ export default function OverviewTab({
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
+) : (
+<EmptyState fill title="No academic-year data" description="Appears once members or applicants list their year." />
+)
             ) : null}
           </div>
 
-          <div className="pt-2 border-t border-slate-100 dark:border-zinc-800 text-xs text-slate-500 flex items-center justify-between">
+          <div className="pt-2 border-t border-separator-border text-xs text-text-secondary flex items-center justify-between">
             <span>First and second year students</span>
             <span className="font-mono text-emerald-600 font-semibold">Active representation</span>
           </div>
@@ -1557,18 +1450,16 @@ export default function OverviewTab({
       </div>
 
       {/* 5. TREASURY & CASHFLOW */}
-      <Card className={`w-full rounded-2xl border shadow-2xs ${
-        isDark ? "bg-[#18181b] border-zinc-800" : "bg-white border-slate-200/90"
-      }`}>
-        <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3 p-5 sm:p-6 space-y-0">
+      <Card className={`w-full rounded-2xl border shadow-2xs bg-background-primary-default border-separator-border/90`}>
+        <CardHeader className="flex flex-row items-center justify-between border-b border-separator-border pb-3 p-5 sm:p-6 space-y-0">
           <div>
             <div className="flex items-center gap-2">
               <Wallet className="w-4 h-4 text-emerald-600" />
-              <CardTitle className={`text-sm font-bold ${isDark ? "text-zinc-100" : "text-slate-900"}`}>
+              <CardTitle className={`text-sm font-bold text-text-primary`}>
                 Treasury & Cashflow
               </CardTitle>
             </div>
-            <CardDescription className="text-xs text-slate-400 mt-0.5">
+            <CardDescription className="text-xs text-text-tertiary mt-0.5">
               Monthly breakdown of inflows vs operating expenses
             </CardDescription>
           </div>
@@ -1580,11 +1471,8 @@ export default function OverviewTab({
         <CardContent className="p-5 sm:p-6 pt-0 space-y-4">
           <div className="h-72 w-full pt-1">
             {mounted ? (
-              funds.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-xs text-slate-400 font-mono gap-2">
-                  <Wallet className="w-8 h-8 text-slate-300" />
-                  <span>No ledger entries found in Chapter Treasury.</span>
-                </div>
+              !hasTreasuryData ? (
+                <EmptyState fill title="No transactions recorded" description="Income and expenses appear once funds are logged in Finance." />
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart data={treasuryFlowData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
@@ -1616,22 +1504,17 @@ export default function OverviewTab({
             ) : null}
           </div>
 
-          <Separator className="bg-slate-100 dark:bg-zinc-800" />
+          <Separator className="bg-background-secondary-default" />
 
-          <div className="flex items-center justify-between text-xs text-slate-500">
+          <div className="flex items-center justify-between text-xs text-text-secondary">
             <span>Verified against Chapter ledger</span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onNavigateTab("funds")}
-              className="text-emerald-700 font-semibold hover:underline hover:bg-emerald-50 h-auto p-0 text-xs"
-            >
-              Open Treasury Ledger →
-            </Button>
+            <Button type="button" variant="ghost" size="small" onClick={() => onNavigateTab("funds")}>
+Open Treasury Ledger →
+</Button>
           </div>
         </CardContent>
       </Card>
-      <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
+      <section className="rounded-2xl bg-background-primary-default border border-separator-border/90 shadow-2xs overflow-hidden">
         {loading ? (
           <div className="p-5 space-y-4" aria-busy="true">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1641,7 +1524,7 @@ export default function OverviewTab({
               </div>
               <Skeleton shape="rect" className="h-8 w-44 rounded-full" />
             </div>
-            <div className="divide-y divide-slate-100 pt-3">
+            <div className="divide-y divide-separator-border pt-3">
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="flex items-center justify-between py-3.5 gap-4">
                   <div className="flex items-center gap-3">
@@ -1661,10 +1544,10 @@ export default function OverviewTab({
         ) : (
           <>
             {/* Table Controls Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 border-b border-separator-border flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-slate-900">Chapter Directory & Member Register</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="text-base font-bold text-text-primary">Chapter Directory & Member Register</h3>
+            <p className="text-xs text-text-secondary">
               Browse students, track roles, view active applications, and manage student organizing leads.
             </p>
           </div>
@@ -1672,7 +1555,7 @@ export default function OverviewTab({
           <div className="flex flex-wrap items-center gap-2.5">
             {/* Search Input */}
             <div className="relative w-full sm:w-60">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 z-10" />
+              <Search className="w-3.5 h-3.5 text-text-tertiary absolute left-3 top-1/2 -translate-y-1/2 z-10" />
               <Input
                 type="text"
                 value={tableSearch}
@@ -1681,14 +1564,12 @@ export default function OverviewTab({
                   setCurrentPage(1);
                 }}
                 placeholder="Search member, email, dept..."
-                className="h-8.5 pl-8 pr-3 rounded-xl bg-slate-50 border-slate-200 text-xs placeholder:text-slate-400 focus:bg-white focus:border-blue-500"
+                className="h-8.5 pl-8 pr-3 rounded-xl bg-background-secondary-default border-separator-border text-xs placeholder:text-text-placeholder focus:bg-background-primary-default focus:border-blue-500"
               />
             </div>
 
             {/* Segmented Filter Pills */}
-            <div className={`flex items-center gap-1 p-1 rounded-xl text-[11px] font-semibold ${
-              isDark ? "bg-[#18181b] border border-zinc-800" : "bg-slate-100"
-            }`}>
+            <div className={`flex items-center gap-1 p-1 rounded-xl text-[11px] font-semibold bg-background-secondary-default dark:border dark:border-zinc-800`}>
               {(
                 [
                   { id: "all", label: "All" },
@@ -1697,7 +1578,7 @@ export default function OverviewTab({
                   { id: "members", label: "Members" },
                 ] as const
               ).map((tab) => (
-                <button
+                <button type="button"
                   key={tab.id}
                   onClick={() => {
                     setTableFilter(tab.id);
@@ -1705,12 +1586,8 @@ export default function OverviewTab({
                   }}
                   className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
                     tableFilter === tab.id
-                      ? isDark
-                        ? "bg-zinc-800 text-white shadow-2xs font-bold"
-                        : "bg-white text-slate-900 shadow-2xs font-bold"
-                      : isDark
-                      ? "text-zinc-400 hover:text-white"
-                      : "text-slate-500 hover:text-slate-900"
+                      ?"bg-background-primary-default text-text-primary shadow-2xs font-bold dark:shadow-2xs dark:font-bold"
+                      :"text-text-secondary hover:text-text-primary"
                   }`}
                 >
                   {tab.label}
@@ -1728,7 +1605,7 @@ export default function OverviewTab({
                 }}
                 aria-label="Filter chapter directory by registration date"
                 placeholder="Registration date"
-                className={isDark ? "h-8.5 text-xs rounded-xl bg-zinc-900 border-zinc-700 text-zinc-100" : "h-8.5 text-xs rounded-xl"}
+                className={"h-8.5 text-xs rounded-xl dark:h-8.5 dark:text-xs dark:rounded-xl dark:bg-zinc-900 dark:border-zinc-700 dark:text-zinc-100"}
               />
               {directoryDateRange && (
                 <button
@@ -1745,23 +1622,16 @@ export default function OverviewTab({
             </div>
 
             {/* Export Button */}
-            <Button
-              onClick={handleExportTable}
-              title="Export filtered directory to Excel"
-              variant="outline"
-              size="sm"
-              className="h-8.5 px-3 rounded-xl bg-white hover:bg-slate-50 border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs"
-            >
-              <Download className="w-3.5 h-3.5 text-slate-500" />
-              <span>Export</span>
-            </Button>
+            <Button type="button" variant="secondary" size="small" leadingIcon={Download} onClick={handleExportTable} title="Export filtered directory to Excel">
+Export
+</Button>
           </div>
         </div>
 
         {/* The Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50/75 border-b border-slate-200/80 text-[11px] font-mono uppercase tracking-wider text-slate-500">
+            <thead className="bg-background-secondary-default/75 border-b border-separator-border/80 text-[11px] font-mono uppercase tracking-wider text-text-secondary">
               <tr>
                 <th className="py-3 px-4 font-semibold">Member</th>
                 <th className="py-3 px-4 font-semibold">Role</th>
@@ -1771,10 +1641,10 @@ export default function OverviewTab({
                 <th className="py-3 px-4 font-semibold text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-separator-border">
               {paginatedDirectory.length > 0 ? (
                 paginatedDirectory.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
+                  <tr key={item.id} className="hover:bg-background-primary-hover/80 transition-colors">
                     {/* Member Column */}
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-3">
@@ -1782,7 +1652,7 @@ export default function OverviewTab({
                           <img
                             src={item.avatar}
                             alt={item.name}
-                            className="size-8 rounded-full object-cover border border-slate-200 shrink-0"
+                            className="size-8 rounded-full object-cover border border-separator-border shrink-0"
                           />
                         ) : (
                           <div className="size-8 rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 text-white font-bold text-xs flex items-center justify-center shrink-0">
@@ -1790,8 +1660,8 @@ export default function OverviewTab({
                           </div>
                         )}
                         <div>
-                          <p className="font-bold text-slate-900 leading-tight">{item.name}</p>
-                          <p className="text-[11px] font-mono text-slate-400 mt-0.5">{item.email}</p>
+                          <p className="font-bold text-text-primary leading-tight">{item.name}</p>
+                          <p className="text-[11px] font-mono text-text-tertiary mt-0.5">{item.email}</p>
                         </div>
                       </div>
                     </td>
@@ -1813,7 +1683,7 @@ export default function OverviewTab({
 
                     {/* Dept Column */}
                     <td className="py-3.5 px-4">
-                      <span className="font-mono text-slate-600 font-medium">{item.dept}</span>
+                      <span className="font-mono text-text-secondary font-medium">{item.dept}</span>
                     </td>
 
                     {/* Status Column */}
@@ -1828,14 +1698,14 @@ export default function OverviewTab({
                               : "blue"
                           }
                         />
-                        <span className="capitalize text-slate-700 font-medium">
+                        <span className="capitalize text-text-secondary font-medium">
                           {item.status === "lead" ? "Organizer" : item.status}
                         </span>
                       </div>
                     </td>
 
                     {/* Date Column */}
-                    <td className="py-3.5 px-4 text-slate-500 font-mono text-[11px]">
+                    <td className="py-3.5 px-4 text-text-secondary font-mono text-[11px]">
                       {item.date}
                     </td>
 
@@ -1874,7 +1744,7 @@ export default function OverviewTab({
                 ))
               ) : (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-400">
+                  <td colSpan={6} className="py-8 text-center text-text-tertiary">
                     No members or applicants match your search criteria.
                   </td>
                 </tr>
@@ -1884,35 +1754,26 @@ export default function OverviewTab({
         </div>
 
         {/* Table Footer with Pagination */}
-        <div className="p-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+        <div className="p-4 border-t border-separator-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-secondary">
           <div>
-            Showing <span className="font-semibold text-slate-800">{filteredDirectory.length ? (currentPage - 1) * pageSize + 1 : 0}</span> to{" "}
-            <span className="font-semibold text-slate-800">{Math.min(currentPage * pageSize, filteredDirectory.length)}</span> of{" "}
-            <span className="font-semibold text-slate-800">{filteredDirectory.length}</span> entries
+            Showing <span className="font-semibold text-text-primary">{filteredDirectory.length ? (currentPage - 1) * pageSize + 1 : 0}</span> to{" "}
+            <span className="font-semibold text-text-primary">{Math.min(currentPage * pageSize, filteredDirectory.length)}</span> of{" "}
+            <span className="font-semibold text-text-primary">{filteredDirectory.length}</span> entries
           </div>
 
           <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-              disabled={currentPage <= 1}
-              className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1 text-slate-700 font-medium cursor-pointer"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-              <span>Prev</span>
-            </button>
+            <Button type="button" variant="secondary" size="xs" leadingIcon={ChevronLeft} onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))} disabled={currentPage <= 1}>
+Prev
+</Button>
 
-            <span className="px-3 py-1 font-mono text-[11px] text-slate-600 font-semibold">
+            <span className="px-3 py-1 font-mono text-[11px] text-text-secondary font-semibold">
               {currentPage} / {totalPages}
             </span>
 
-            <button
-              onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-              disabled={currentPage >= totalPages}
-              className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1 text-slate-700 font-medium cursor-pointer"
-            >
-              <span>Next</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
+            <Button type="button" variant="secondary" size="xs" onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))} disabled={currentPage >= totalPages}>
+<span>Next</span>
+              <ChevronRight className="size-4" />
+</Button>
           </div>
         </div>
           </>
@@ -1922,29 +1783,23 @@ export default function OverviewTab({
       {/* 5. BOARDUI SPLIT SECTION (ACTIVITY STREAM & QUICK ACTIONS HUB) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* LEFT: ACTIVITY & AUDIT TRAIL (2 COLS) */}
-        <div className="lg:col-span-2 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <div className="lg:col-span-2 p-5 sm:p-6 rounded-2xl bg-background-primary-default border border-separator-border/90 shadow-2xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-separator-border pb-3">
             <div>
-              <h3 className="text-base font-bold text-slate-900">Activity & Audit Trail</h3>
-              <p className="text-xs text-slate-400">Recorded chapter actions and administrative history</p>
+              <h3 className="text-base font-bold text-text-primary">Activity & Audit Trail</h3>
+              <p className="text-xs text-text-tertiary">Recorded chapter actions and administrative history</p>
             </div>
 
             {/* Segmented Filter */}
-            <div className={`flex items-center gap-1 p-1 rounded-xl self-start sm:self-auto ${
-              isDark ? "bg-[#18181b] border border-zinc-800" : "bg-slate-100"
-            }`}>
+            <div className={`flex items-center gap-1 p-1 rounded-xl self-start sm:self-auto bg-background-secondary-default dark:border dark:border-zinc-800`}>
               {(["all", "events", "execom", "auth"] as const).map((filter) => (
-                <button
+                <button type="button"
                   key={filter}
                   onClick={() => setLogFilter(filter)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-medium capitalize transition cursor-pointer ${
                     logFilter === filter
-                      ? isDark
-                        ? "bg-zinc-800 text-white shadow-2xs font-semibold"
-                        : "bg-white text-slate-900 shadow-2xs font-semibold"
-                      : isDark
-                      ? "text-zinc-400 hover:text-white"
-                      : "text-slate-500 hover:text-slate-800"
+                      ?"bg-background-primary-default text-text-primary shadow-2xs font-semibold dark:shadow-2xs dark:font-semibold"
+                      :"text-text-secondary hover:text-text-primary"
                   }`}
                 >
                   {filter}
@@ -1963,12 +1818,12 @@ export default function OverviewTab({
 
                 const dateStr = log.timestamp?.toDate
                   ? log.timestamp.toDate().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-                  : "Recent";
+                  : "—";
 
                 return (
                   <div
                     key={log.id || idx}
-                    className="p-3 rounded-xl bg-slate-50/70 hover:bg-slate-50 border border-slate-100 flex items-start justify-between gap-3 transition"
+                    className="p-3 rounded-xl bg-background-secondary-default/70 hover:bg-background-primary-hover border border-separator-border flex items-start justify-between gap-3 transition"
                   >
                     <div className="flex items-start gap-3 min-w-0">
                       <div
@@ -1979,7 +1834,7 @@ export default function OverviewTab({
                             ? "bg-emerald-100 text-emerald-700"
                             : isAuth
                             ? "bg-purple-100 text-purple-700"
-                            : "bg-slate-200 text-slate-700"
+                            : "bg-background-tertiary-default text-text-secondary"
                         }`}
                       >
                         {isEvent ? (
@@ -1991,25 +1846,25 @@ export default function OverviewTab({
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-slate-900 truncate">
+                        <p className="text-xs font-bold text-text-primary truncate">
                           {log.action || "Chapter Modification"}
                         </p>
-                        <p className="text-[11px] text-slate-500 line-clamp-1">
+                        <p className="text-[11px] text-text-secondary line-clamp-1">
                           {formatLogDetails(log.details, log.target)}
                         </p>
-                        <p className="text-[10px] font-mono text-slate-400 mt-1">
+                        <p className="text-[10px] font-mono text-text-tertiary mt-1">
                           By {log.performedBy || log.adminName || "Organizer"}
                         </p>
                       </div>
                     </div>
-                    <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                    <span className="text-[10px] font-mono text-text-tertiary shrink-0">
                       {dateStr}
                     </span>
                   </div>
                 );
               })
             ) : (
-              <div className="py-8 text-center text-xs text-slate-400">
+              <div className="py-8 text-center text-xs text-text-tertiary">
                 No administrative records found in this category.
               </div>
             )}
@@ -2030,66 +1885,31 @@ export default function OverviewTab({
         {/* RIGHT: QUICK OPERATIONS & STATUS (1 COL) */}
         <div className="space-y-6">
           {/* Quick Commands Grid */}
-          <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-bold text-slate-900">Quick Operations</h3>
-              <span className="text-xs font-mono text-slate-400">Shortcuts</span>
+          <div className="p-5 sm:p-6 rounded-2xl bg-background-primary-default border border-separator-border/90 shadow-2xs space-y-4">
+            <div className="flex items-center justify-between border-b border-separator-border pb-3">
+              <h3 className="text-base font-bold text-text-primary">Quick Operations</h3>
+              <span className="text-xs font-mono text-text-tertiary">Shortcuts</span>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
-              <button
-                onClick={onOpenCreateEvent}
-                className="p-3 rounded-xl bg-slate-50 hover:bg-slate-900 hover:text-white border border-slate-200/80 text-left transition group cursor-pointer"
-              >
-                <Plus className="w-4 h-4 text-blue-600 group-hover:text-blue-400 mb-1.5" />
-                <p className="text-xs font-bold leading-tight">Create Event</p>
-                <p className="text-[10px] text-slate-400 group-hover:text-slate-300 mt-0.5">Publish lab</p>
-              </button>
+              <QuickAction icon={Plus} title="Create Event" hint="Publish lab" onClick={onOpenCreateEvent} />
 
-              <button
-                onClick={() => onNavigateTab("mailer")}
-                className="p-3 rounded-xl bg-slate-50 hover:bg-slate-900 hover:text-white border border-slate-200/80 text-left transition group cursor-pointer"
-              >
-                <Send className="w-4 h-4 text-blue-600 group-hover:text-blue-400 mb-1.5" />
-                <p className="text-xs font-bold leading-tight">Mail Studio</p>
-                <p className="text-[10px] text-slate-400 group-hover:text-slate-300 mt-0.5">Broadcast</p>
-              </button>
+              <QuickAction icon={Send} title="Mail Studio" hint="Broadcast" onClick={() => onNavigateTab("mailer")} />
 
-              <button
-                onClick={() => onNavigateTab("applications")}
-                className="p-3 rounded-xl bg-slate-50 hover:bg-slate-900 hover:text-white border border-slate-200/80 text-left transition group cursor-pointer"
-              >
-                <FileText className="w-4 h-4 text-rose-600 group-hover:text-rose-400 mb-1.5" />
-                <p className="text-xs font-bold leading-tight">Recruitment</p>
-                <p className="text-[10px] text-slate-400 group-hover:text-slate-300 mt-0.5">Triage queue</p>
-              </button>
+              <QuickAction icon={FileText} title="Recruitment" hint="Triage queue" onClick={() => onNavigateTab("applications")} />
 
               {isSuperAdmin ? (
-                <button
-                  onClick={onOpenAddExecom}
-                  className="p-3 rounded-xl bg-slate-50 hover:bg-slate-900 hover:text-white border border-slate-200/80 text-left transition group cursor-pointer"
-                >
-                  <Users className="w-4 h-4 text-emerald-600 group-hover:text-emerald-400 mb-1.5" />
-                  <p className="text-xs font-bold leading-tight">Add Execom</p>
-                  <p className="text-[10px] text-slate-400 group-hover:text-slate-300 mt-0.5">New lead</p>
-                </button>
+                <QuickAction icon={Users} title="Add Execom" hint="New lead" onClick={onOpenAddExecom} />
               ) : (
-                <button
-                  onClick={() => onNavigateTab("execom")}
-                  className="p-3 rounded-xl bg-slate-50 hover:bg-slate-900 hover:text-white border border-slate-200/80 text-left transition group cursor-pointer"
-                >
-                  <Users className="w-4 h-4 text-emerald-600 group-hover:text-emerald-400 mb-1.5" />
-                  <p className="text-xs font-bold leading-tight">Execom</p>
-                  <p className="text-[10px] text-slate-400 group-hover:text-slate-300 mt-0.5">View roster</p>
-                </button>
+                <QuickAction icon={Users} title="Execom" hint="View roster" onClick={() => onNavigateTab("execom")} />
               )}
             </div>
           </div>
 
           {/* Infrastructure Health & Status */}
-          <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3.5">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-bold text-slate-900">Infrastructure Health</h3>
+          <div className="p-5 sm:p-6 rounded-2xl bg-background-primary-default border border-separator-border/90 shadow-2xs space-y-3.5">
+            <div className="flex items-center justify-between border-b border-separator-border pb-3">
+              <h3 className="text-base font-bold text-text-primary">Infrastructure Health</h3>
               <span className="text-[10px] font-mono font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                 100% Online
               </span>
@@ -2099,7 +1919,7 @@ export default function OverviewTab({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Database className="w-3.5 h-3.5 text-blue-600" />
-                  <span className="font-medium text-slate-700">Firestore DB</span>
+                  <span className="font-medium text-text-secondary">Firestore DB</span>
                 </div>
                 <span className="font-mono text-emerald-600 text-[11px] font-semibold">Healthy (18ms)</span>
               </div>
@@ -2107,7 +1927,7 @@ export default function OverviewTab({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Send className="w-3.5 h-3.5 text-indigo-600" />
-                  <span className="font-medium text-slate-700">Apps Script Mail Gateway</span>
+                  <span className="font-medium text-text-secondary">Apps Script Mail Gateway</span>
                 </div>
                 <span className="font-mono text-emerald-600 text-[11px] font-semibold">Active</span>
               </div>
@@ -2115,9 +1935,9 @@ export default function OverviewTab({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Server className="w-3.5 h-3.5 text-amber-600" />
-                  <span className="font-medium text-slate-700">Next.js Edge Runtime</span>
+                  <span className="font-medium text-text-secondary">Next.js Edge Runtime</span>
                 </div>
-                <span className="font-mono text-slate-500 text-[11px]">Next 16 (Turbopack)</span>
+                <span className="font-mono text-text-secondary text-[11px]">Next 16 (Turbopack)</span>
               </div>
             </div>
           </div>

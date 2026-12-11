@@ -3,7 +3,7 @@
 import React from "react";
 import { ShieldAlert, Lock, ArrowRight, ArrowLeft, Sparkles } from "lucide-react";
 import { AdminTab } from "./AdminSidebar";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/base/buttons/button";
 
 interface RestrictedAccessCardProps {
   tab: AdminTab;
@@ -102,25 +102,13 @@ export default function RestrictedAccessCard({
 
       {/* Navigation Buttons */}
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-        <Button
-          variant="outline"
-          size="default"
-          onClick={() => onNavigateTab("overview")}
-          className="w-full sm:w-auto"
-        >
-          <ArrowLeft className="w-3.5 h-3.5 mr-1" />
-          <span>Return to Chapter Overview</span>
-        </Button>
+        <Button type="button" variant="secondary" size="medium" leadingIcon={ArrowLeft} className="w-full sm:w-auto" onClick={() => onNavigateTab("overview")}>
+Return to Chapter Overview
+</Button>
 
-        <Button
-          variant="default"
-          size="default"
-          actionDot
-          onClick={() => onNavigateTab(details.alternativeTab)}
-          className="w-full sm:w-auto"
-        >
-          <span>Open {details.alternativeTab === "events" ? "Events & Workshops" : details.alternativeTab === "applications" ? "Applications" : "Dashboard"}</span>
-        </Button>
+        <Button type="button" variant="primary" size="medium" className="w-full sm:w-auto" onClick={() => onNavigateTab(details.alternativeTab)}>
+Open {details.alternativeTab === "events" ? "Events & Workshops" : details.alternativeTab === "applications" ? "Applications" : "Dashboard"}
+</Button>
       </div>
 
       {/* Testing mode prompt */}

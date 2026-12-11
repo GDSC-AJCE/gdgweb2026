@@ -56,6 +56,10 @@ import GoogleBadge from "../GoogleBadge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/Input";
 import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/base/buttons/button";
+import { IconButton } from "@/components/base/buttons/icon-button";
+import { InputBase } from "@/components/base/input/input";
+import { NativeSelect } from "@/components/admin/controls";
 
 export type ElementType = "text" | "qr" | "signatory";
 export type TextAlignment = "left" | "center" | "right";
@@ -955,7 +959,7 @@ Amal Jyothi College of Engineering
     const isCurrentIssued = !!issuedCertificates[currentParticipant?.email?.toLowerCase()];
 
     return (
-        <div className="space-y-8 text-[#0f172a] dark:text-zinc-100">
+        <div className="space-y-8 text-text-primary">
             {/* Google Fonts import for rich typography */}
             <link rel="preconnect" href="https://fonts.googleapis.com" />
             <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -965,19 +969,19 @@ Amal Jyothi College of Engineering
             />
 
             {/* Top Command Banner */}
-            <div className="bg-white dark:bg-zinc-900 border border-[#e2e8f0] dark:border-zinc-800 rounded-3xl p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="bg-background-primary-default border border-separator-border rounded-3xl p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-2xl bg-[#2563EB]/10 border border-[#2563EB]/20 flex items-center justify-center text-[#2563EB] shrink-0">
                         <Award className="w-6 h-6" />
                     </div>
                     <div>
                         <div className="flex items-center gap-2">
-                            <h2 className="text-xl font-bold text-[#0f172a] dark:text-white tracking-tight">
+                            <h2 className="text-xl font-bold text-text-primary tracking-tight">
                                 Certificate Studio & Issuance
                             </h2>
                             <GoogleBadge label="OFFICIAL GDG ENGINE" variant="blue" size="sm" />
                         </div>
-                        <p className="text-xs text-[#64748b] dark:text-zinc-400">
+                        <p className="text-xs text-text-secondary">
                             Fully customizable layout: drag &amp; edit text, fonts, colors, positions, and issue cryptographically signed credentials.
                         </p>
                     </div>
@@ -986,49 +990,31 @@ Amal Jyothi College of Engineering
                 <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
                     {/* Save Template Config */}
                     {isWriter && (
-                        <button
-                            type="button"
-                            onClick={handleSaveTemplate}
-                            disabled={isSavingTemplate}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#f8fafc] hover:bg-[#f1f5f9] dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-[#e2e8f0] dark:border-zinc-700 text-[#0f172a] dark:text-zinc-200 text-xs font-semibold transition"
-                            title="Save current layout & styling as the default template for this event"
-                        >
-                            <Save className="w-3.5 h-3.5 text-[#2563EB]" />
-                            <span>{isSavingTemplate ? "Saving..." : "Save Layout"}</span>
-                        </button>
+                        <Button type="button" variant="secondary" size="small" leadingIcon={Save} onClick={handleSaveTemplate} disabled={isSavingTemplate} title="Save current layout & styling as the default template for this event">
+{isSavingTemplate ? "Saving..." : "Save Layout"}
+</Button>
                     )}
 
                     {/* Download Base Template */}
-                    <button
-                        type="button"
-                        onClick={handleDownloadBaseTemplate}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#f8fafc] hover:bg-[#f1f5f9] dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-[#e2e8f0] dark:border-zinc-700 text-[#0f172a] dark:text-zinc-200 text-xs font-semibold transition"
-                        title="Download blank base certificate template to edit in Figma or Photoshop"
-                    >
-                        <Download className="w-3.5 h-3.5 text-[#2563EB]" />
-                        <span>Base SVG</span>
-                    </button>
+                    <Button type="button" variant="secondary" size="small" leadingIcon={Download} onClick={handleDownloadBaseTemplate} title="Download blank base certificate template to edit in Figma or Photoshop">
+Base SVG
+</Button>
 
                     {/* Batch Issue */}
                     {isWriter && (
-                        <button
-                            type="button"
-                            onClick={handleBatchIssueAll}
-                            disabled={batchIssuing || participants.length === 0}
-                            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#2563EB] hover:bg-[#1d4ed8] text-white text-xs font-semibold shadow-xs transition disabled:opacity-50"
-                        >
-                            {batchIssuing ? (
+                        <Button type="button" variant="primary" size="small" onClick={handleBatchIssueAll} disabled={batchIssuing || participants.length === 0}>
+{batchIssuing ? (
                                 <>
-                                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                                    <RefreshCw className="size-4" />
                                     <span>Issuing ({batchProgress?.current}/{batchProgress?.total})...</span>
                                 </>
                             ) : (
                                 <>
-                                    <Sparkles className="w-3.5 h-3.5" />
+                                    <Sparkles className="size-4" />
                                     <span>Batch Issue ({participants.length})</span>
                                 </>
                             )}
-                        </button>
+</Button>
                     )}
                 </div>
             </div>
@@ -1039,7 +1025,7 @@ Amal Jyothi College of Engineering
                 <div className="lg:col-span-5 space-y-6">
                     {/* Mode Navigation Tabs */}
                     <Tabs value={activeStudioTab} onValueChange={setActiveStudioTab} className="w-full">
-                        <TabsList className="grid grid-cols-3 w-full bg-[#f1f5f9] dark:bg-zinc-800 p-1 rounded-2xl h-11 border border-[#e2e8f0] dark:border-zinc-700">
+                        <TabsList className="grid grid-cols-3 w-full bg-background-secondary-default p-1 rounded-2xl h-11 border border-separator-border">
                             <TabsTrigger value="student" className="rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
                                 <Users className="w-3.5 h-3.5" />
                                 <span>Issue</span>
@@ -1056,15 +1042,15 @@ Amal Jyothi College of Engineering
 
                         {/* TAB 1: Student Selection & Single Issuance */}
                         <TabsContent value="student" className="mt-4 space-y-4">
-                            <div className="bg-white dark:bg-zinc-900 border border-[#e2e8f0] dark:border-zinc-800 rounded-3xl p-6 shadow-xs space-y-4">
+                            <div className="bg-background-primary-default border border-separator-border rounded-3xl p-6 shadow-xs space-y-4">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
                                         <Users className="w-4 h-4 text-[#2563EB]" />
-                                        <label className="text-xs font-bold uppercase tracking-wider text-[#0f172a] dark:text-zinc-200">
+                                        <label className="text-xs font-bold uppercase tracking-wider text-text-primary">
                                             Select Participant
                                         </label>
                                     </div>
-                                    <span className="text-[10px] font-mono text-[#64748b] dark:text-zinc-400">
+                                    <span className="text-[10px] font-mono text-text-secondary">
                                         {participants.length} Registered
                                     </span>
                                 </div>
@@ -1072,24 +1058,13 @@ Amal Jyothi College of Engineering
                                 {/* Search Filter */}
                                 {participants.length > 5 && (
                                     <div className="relative">
-                                        <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-[#64748b]" />
-                                        <input
-                                            type="text"
-                                            value={searchStudent}
-                                            onChange={(e) => setSearchStudent(e.target.value)}
-                                            placeholder="Search by participant name or email..."
-                                            className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#f8fafc] dark:bg-zinc-800 border border-[#e2e8f0] dark:border-zinc-700 text-xs text-[#0f172a] dark:text-zinc-100 focus:outline-none focus:border-[#2563EB]"
-                                        />
+                                        <InputBase leadingIcon={Search} type="text" value={searchStudent} onChange={(e) => setSearchStudent(e.target.value)} placeholder="Search by participant name or email..." />
                                     </div>
                                 )}
 
                                 {/* Dropdown Selector */}
                                 <div className="relative">
-                                    <select
-                                        value={selectedStudentId}
-                                        onChange={(e) => setSelectedStudentId(e.target.value)}
-                                        className="w-full px-4 py-3 rounded-2xl bg-[#f8fafc] dark:bg-zinc-800 border border-[#e2e8f0] dark:border-zinc-700 text-xs font-medium text-[#0f172a] dark:text-zinc-100 focus:outline-none focus:border-[#2563EB] appearance-none cursor-pointer pr-10"
-                                    >
+                                    <NativeSelect value={selectedStudentId} onChange={(e) => setSelectedStudentId(e.target.value)} className="w-full">
                                         {filteredParticipants.length === 0 ? (
                                             <option value="">No participants found</option>
                                         ) : (
@@ -1103,28 +1078,28 @@ Amal Jyothi College of Engineering
                                                 );
                                             })
                                         )}
-                                    </select>
-                                    <ChevronDown className="absolute right-3.5 top-3.5 w-4 h-4 text-[#64748b] pointer-events-none" />
+                                    </NativeSelect>
+                                    <ChevronDown className="absolute right-3.5 top-3.5 w-4 h-4 text-text-secondary pointer-events-none" />
                                 </div>
 
                                 {/* Selected Student Meta Card */}
                                 {currentParticipant && (
-                                    <div className="p-3.5 rounded-2xl bg-[#f8fafc]/80 dark:bg-zinc-800/80 border border-[#e2e8f0] dark:border-zinc-700 text-xs space-y-1">
+                                    <div className="p-3.5 rounded-2xl bg-background-secondary-default/80 border border-separator-border text-xs space-y-1">
                                         <div className="flex items-center justify-between">
-                                            <span className="font-semibold text-[#0f172a] dark:text-white">{currentParticipant.name}</span>
+                                            <span className="font-semibold text-text-primary">{currentParticipant.name}</span>
                                             {isCurrentIssued ? (
                                                 <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
                                                     <CheckCircle2 className="w-3 h-3" /> Issued &amp; Verified
                                                 </span>
                                             ) : (
-                                                <span className="text-[10px] font-mono text-[#64748b] dark:text-zinc-400">
+                                                <span className="text-[10px] font-mono text-text-secondary">
                                                     Pending Issuance
                                                 </span>
                                             )}
                                         </div>
-                                        <p className="text-[11px] text-[#64748b] dark:text-zinc-400 font-mono">{currentParticipant.email}</p>
+                                        <p className="text-[11px] text-text-secondary font-mono">{currentParticipant.email}</p>
                                         {currentParticipant.department && (
-                                            <p className="text-[10px] text-[#64748b] dark:text-zinc-500">
+                                            <p className="text-[10px] text-text-secondary">
                                                 Dept: {currentParticipant.department} • {currentParticipant.college || "Amal Jyothi College of Engineering"}
                                             </p>
                                         )}
@@ -1132,8 +1107,8 @@ Amal Jyothi College of Engineering
                                 )}
 
                                 {/* Issue Date Field */}
-                                <div className="space-y-1 pt-2 border-t border-[#e2e8f0] dark:border-zinc-800">
-                                    <label className="text-[10px] font-mono text-[#64748b] dark:text-zinc-400 uppercase block">
+                                <div className="space-y-1 pt-2 border-t border-separator-border">
+                                    <label className="text-[10px] font-mono text-text-secondary uppercase block">
                                         Issue Date String
                                     </label>
                                     <Input
@@ -1149,72 +1124,55 @@ Amal Jyothi College of Engineering
 
                         {/* TAB 2: Dynamic Elements Inspector & Customizer */}
                         <TabsContent value="elements" className="mt-4 space-y-4">
-                            <div className="bg-white dark:bg-zinc-900 border border-[#e2e8f0] dark:border-zinc-800 rounded-3xl p-6 shadow-xs space-y-5">
+                            <div className="bg-background-primary-default border border-separator-border rounded-3xl p-6 shadow-xs space-y-5">
                                 {/* Top Controls Bar: Select Element & Add/Reset buttons */}
                                 <div className="space-y-3">
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
                                             <Sliders className="w-4 h-4 text-[#2563EB]" />
-                                            <label className="text-xs font-bold uppercase tracking-wider text-[#0f172a] dark:text-zinc-200">
+                                            <label className="text-xs font-bold uppercase tracking-wider text-text-primary">
                                                 Element Inspector
                                             </label>
                                         </div>
                                         <div className="flex items-center gap-1.5">
-                                            <button
-                                                type="button"
-                                                onClick={handleAddCustomElement}
-                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#2563EB]/10 hover:bg-[#2563EB]/20 text-[#2563EB] text-[11px] font-semibold transition"
-                                                title="Add a custom text element"
-                                            >
-                                                <Plus className="w-3 h-3" />
-                                                <span>Add Text</span>
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={handleResetLayout}
-                                                className="p-1 rounded-lg text-[#64748b] hover:text-[#0f172a] dark:hover:text-white hover:bg-[#f1f5f9] dark:hover:bg-zinc-800 transition"
-                                                title="Reset all positions to default"
-                                            >
-                                                <RotateCcw className="w-3.5 h-3.5" />
-                                            </button>
+                                            <Button type="button" variant="primary" size="xs" leadingIcon={Plus} onClick={handleAddCustomElement} title="Add a custom text element">
+Add Text
+</Button>
+                                            <IconButton type="button" icon={RotateCcw} size="medium" aria-label="Reset all positions to default" onClick={handleResetLayout} title="Reset all positions to default" />
                                         </div>
                                     </div>
 
                                     {/* Element Selector Dropdown */}
                                     <div className="relative">
-                                        <select
-                                            value={selectedElementId}
-                                            onChange={(e) => setSelectedElementId(e.target.value)}
-                                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#f8fafc] dark:bg-zinc-800 border border-[#e2e8f0] dark:border-zinc-700 text-xs font-semibold text-[#0f172a] dark:text-zinc-100 focus:outline-none focus:border-[#2563EB] appearance-none cursor-pointer pr-9"
-                                        >
+                                        <NativeSelect value={selectedElementId} onChange={(e) => setSelectedElementId(e.target.value)} className="w-full">
                                             {elements.map((el) => (
                                                 <option key={el.id} value={el.id}>
                                                     {el.visible ? "👁 " : "🚫 "}
                                                     {el.label} {el.isCustom ? "(Custom)" : ""}
                                                 </option>
                                             ))}
-                                        </select>
-                                        <ChevronDown className="absolute right-3 top-3 w-3.5 h-3.5 text-[#64748b] pointer-events-none" />
+                                        </NativeSelect>
+                                        <ChevronDown className="absolute right-3 top-3 w-3.5 h-3.5 text-text-secondary pointer-events-none" />
                                     </div>
                                 </div>
 
                                 {/* Active Element Inspector Controls */}
                                 {selectedElement && (
-                                    <div className="space-y-4 pt-2 border-t border-[#e2e8f0] dark:border-zinc-800">
+                                    <div className="space-y-4 pt-2 border-t border-separator-border">
                                         {/* Element Header & Visibility Toggle */}
-                                        <div className="flex items-center justify-between bg-[#f8fafc] dark:bg-zinc-800/60 p-2.5 rounded-xl border border-[#e2e8f0] dark:border-zinc-700">
+                                        <div className="flex items-center justify-between bg-background-secondary-default p-2.5 rounded-xl border border-separator-border">
                                             <div className="flex items-center gap-2">
-                                                <span className="text-xs font-bold text-[#0f172a] dark:text-zinc-200">
+                                                <span className="text-xs font-bold text-text-primary">
                                                     {selectedElement.label}
                                                 </span>
-                                                <span className="text-[10px] font-mono text-[#64748b] dark:text-zinc-400">
+                                                <span className="text-[10px] font-mono text-text-secondary">
                                                     ({Math.round(selectedElement.x)}, {Math.round(selectedElement.y)})
                                                 </span>
                                             </div>
 
                                             <div className="flex items-center gap-3">
                                                 <div className="flex items-center gap-1.5">
-                                                    <span className="text-[10px] font-medium text-[#64748b]">Visible</span>
+                                                    <span className="text-[10px] font-medium text-text-secondary">Visible</span>
                                                     <Switch
                                                         checked={selectedElement.visible}
                                                         onCheckedChange={(checked) => updateElement("visible", checked)}
@@ -1222,14 +1180,7 @@ Amal Jyothi College of Engineering
                                                 </div>
 
                                                 {selectedElement.isCustom && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleDeleteElement(selectedElement.id)}
-                                                        className="p-1 rounded-md text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
-                                                        title="Delete custom element"
-                                                    >
-                                                        <Trash2 className="w-3.5 h-3.5" />
-                                                    </button>
+                                                    <IconButton type="button" icon={Trash2} size="medium" aria-label="Delete custom element" onClick={() => handleDeleteElement(selectedElement.id)} title="Delete custom element" />
                                                 )}
                                             </div>
                                         </div>
@@ -1238,24 +1189,16 @@ Amal Jyothi College of Engineering
                                         {selectedElement.type === "text" && (
                                             <div className="space-y-1.5">
                                                 <div className="flex items-center justify-between">
-                                                    <label className="text-[10px] font-mono uppercase text-[#64748b]">
+                                                    <label className="text-[10px] font-mono uppercase text-text-secondary">
                                                         Content / Template
                                                     </label>
                                                     <div className="flex gap-1">
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => updateElement("text", (selectedElement.text || "") + "{{NAME}}")}
-                                                            className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900"
-                                                        >
-                                                            +&#123;&#123;NAME&#125;&#125;
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => updateElement("text", (selectedElement.text || "") + "{{EVENT}}")}
-                                                            className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900"
-                                                        >
-                                                            +&#123;&#123;EVENT&#125;&#125;
-                                                        </button>
+                                                        <Button type="button" variant="secondary" size="xs" onClick={() => updateElement("text", (selectedElement.text || "") + "{{NAME}}")}>
++&#123;&#123;NAME&#125;&#125;
+</Button>
+                                                        <Button type="button" variant="secondary" size="xs" onClick={() => updateElement("text", (selectedElement.text || "") + "{{EVENT}}")}>
++&#123;&#123;EVENT&#125;&#125;
+</Button>
                                                     </div>
                                                 </div>
                                                 <Input
@@ -1272,7 +1215,7 @@ Amal Jyothi College of Engineering
                                         {selectedElement.type === "signatory" && (
                                             <div className="space-y-3">
                                                 <div className="space-y-1">
-                                                    <label className="text-[10px] font-mono uppercase text-[#64748b]">
+                                                    <label className="text-[10px] font-mono uppercase text-text-secondary">
                                                         Signatory Name
                                                     </label>
                                                     <Input
@@ -1283,7 +1226,7 @@ Amal Jyothi College of Engineering
                                                     />
                                                 </div>
                                                 <div className="space-y-1">
-                                                    <label className="text-[10px] font-mono uppercase text-[#64748b]">
+                                                    <label className="text-[10px] font-mono uppercase text-text-secondary">
                                                         Signatory Role / Title
                                                     </label>
                                                     <Input
@@ -1301,7 +1244,7 @@ Amal Jyothi College of Engineering
                                             {/* X Position */}
                                             <div className="space-y-1.5">
                                                 <div className="flex items-center justify-between">
-                                                    <label className="text-[10px] font-mono text-[#64748b] uppercase">
+                                                    <label className="text-[10px] font-mono text-text-secondary uppercase">
                                                         X Position
                                                     </label>
                                                     <button
@@ -1321,24 +1264,17 @@ Amal Jyothi College of Engineering
                                                         onChange={(e) => updateElement("x", Number(e.target.value))}
                                                         className="w-full accent-[#2563EB] cursor-pointer"
                                                     />
-                                                    <input
-                                                        type="number"
-                                                        min={0}
-                                                        max={1754}
-                                                        value={selectedElement.x}
-                                                        onChange={(e) => updateElement("x", Number(e.target.value))}
-                                                        className="w-14 px-1.5 py-1 rounded-lg bg-[#f8fafc] dark:bg-zinc-800 border border-[#e2e8f0] dark:border-zinc-700 text-[11px] font-mono text-center"
-                                                    />
+                                                    <InputBase type="number" min={0} max={1754} value={selectedElement.x} onChange={(e) => updateElement("x", Number(e.target.value))} fieldClassName="w-14" />
                                                 </div>
                                             </div>
 
                                             {/* Y Position */}
                                             <div className="space-y-1.5">
                                                 <div className="flex items-center justify-between">
-                                                    <label className="text-[10px] font-mono text-[#64748b] uppercase">
+                                                    <label className="text-[10px] font-mono text-text-secondary uppercase">
                                                         Y Position
                                                     </label>
-                                                    <span className="text-[9px] font-mono text-[#64748b]">{selectedElement.y}px</span>
+                                                    <span className="text-[9px] font-mono text-text-secondary">{selectedElement.y}px</span>
                                                 </div>
                                                 <div className="flex items-center gap-2">
                                                     <input
@@ -1349,14 +1285,7 @@ Amal Jyothi College of Engineering
                                                         onChange={(e) => updateElement("y", Number(e.target.value))}
                                                         className="w-full accent-[#2563EB] cursor-pointer"
                                                     />
-                                                    <input
-                                                        type="number"
-                                                        min={0}
-                                                        max={1240}
-                                                        value={selectedElement.y}
-                                                        onChange={(e) => updateElement("y", Number(e.target.value))}
-                                                        className="w-14 px-1.5 py-1 rounded-lg bg-[#f8fafc] dark:bg-zinc-800 border border-[#e2e8f0] dark:border-zinc-700 text-[11px] font-mono text-center"
-                                                    />
+                                                    <InputBase type="number" min={0} max={1240} value={selectedElement.y} onChange={(e) => updateElement("y", Number(e.target.value))} fieldClassName="w-14" />
                                                 </div>
                                             </div>
                                         </div>
@@ -1365,7 +1294,7 @@ Amal Jyothi College of Engineering
                                         {selectedElement.type === "qr" && (
                                             <div className="space-y-1.5 pt-2">
                                                 <div className="flex items-center justify-between">
-                                                    <label className="text-[10px] font-mono text-[#64748b] uppercase">
+                                                    <label className="text-[10px] font-mono text-text-secondary uppercase">
                                                         QR Code Size
                                                     </label>
                                                     <span className="text-[10px] font-mono text-[#2563EB]">{selectedElement.qrSize || 110}px</span>
@@ -1392,7 +1321,7 @@ Amal Jyothi College of Engineering
                                                 <div className="grid grid-cols-2 gap-3 pt-2">
                                                     <div className="space-y-1.5">
                                                         <div className="flex items-center justify-between">
-                                                            <label className="text-[10px] font-mono text-[#64748b] uppercase">
+                                                            <label className="text-[10px] font-mono text-text-secondary uppercase">
                                                                 Font Size
                                                             </label>
                                                             <span className="text-[10px] font-mono text-[#2563EB]">{selectedElement.fontSize}px</span>
@@ -1408,7 +1337,7 @@ Amal Jyothi College of Engineering
                                                     </div>
 
                                                     <div className="space-y-1.5">
-                                                        <label className="text-[10px] font-mono text-[#64748b] uppercase block">
+                                                        <label className="text-[10px] font-mono text-text-secondary uppercase block">
                                                             Font Weight
                                                         </label>
                                                         <div className="grid grid-cols-4 gap-1">
@@ -1420,7 +1349,7 @@ Amal Jyothi College of Engineering
                                                                     className={`py-1 rounded-lg text-[10px] font-mono transition capitalize ${
                                                                         selectedElement.fontWeight === w
                                                                             ? "bg-[#2563EB] text-white font-bold"
-                                                                            : "bg-[#f8fafc] dark:bg-zinc-800 text-[#64748b] hover:bg-[#e2e8f0]"
+                                                                            : "bg-background-secondary-default text-text-secondary hover:bg-background-tertiary-hover"
                                                                     }`}
                                                                 >
                                                                     {w === "normal" ? "400" : w === "bold" ? "700" : w}
@@ -1432,25 +1361,21 @@ Amal Jyothi College of Engineering
 
                                                 {/* Font Family Dropdown */}
                                                 <div className="space-y-1.5 pt-1">
-                                                    <label className="text-[10px] font-mono text-[#64748b] uppercase block">
+                                                    <label className="text-[10px] font-mono text-text-secondary uppercase block">
                                                         Font Family
                                                     </label>
-                                                    <select
-                                                        value={selectedElement.fontFamily}
-                                                        onChange={(e) => updateElement("fontFamily", e.target.value)}
-                                                        className="w-full px-3 py-2 rounded-xl bg-[#f8fafc] dark:bg-zinc-800 border border-[#e2e8f0] dark:border-zinc-700 text-xs font-medium text-[#0f172a] dark:text-zinc-100 focus:outline-none focus:border-[#2563EB] cursor-pointer"
-                                                    >
+                                                    <NativeSelect value={selectedElement.fontFamily} onChange={(e) => updateElement("fontFamily", e.target.value)} className="w-full">
                                                         {FONT_OPTIONS.map((font) => (
                                                             <option key={font.value} value={font.value}>
                                                                 {font.label}
                                                             </option>
                                                         ))}
-                                                    </select>
+                                                    </NativeSelect>
                                                 </div>
 
                                                 {/* Text Alignment */}
                                                 <div className="space-y-1.5 pt-1">
-                                                    <label className="text-[10px] font-mono text-[#64748b] uppercase block">
+                                                    <label className="text-[10px] font-mono text-text-secondary uppercase block">
                                                         Alignment
                                                     </label>
                                                     <div className="grid grid-cols-3 gap-2">
@@ -1460,7 +1385,7 @@ Amal Jyothi College of Engineering
                                                             className={`flex items-center justify-center gap-1.5 py-1.5 rounded-xl border text-xs font-medium transition ${
                                                                 selectedElement.textAlign === "left"
                                                                     ? "bg-[#2563EB]/10 border-[#2563EB] text-[#2563EB]"
-                                                                    : "bg-[#f8fafc] dark:bg-zinc-800 border-[#e2e8f0] dark:border-zinc-700 text-[#64748b]"
+                                                                    : "bg-background-secondary-default border-separator-border text-text-secondary"
                                                             }`}
                                                         >
                                                             <AlignLeft className="w-3.5 h-3.5" />
@@ -1472,7 +1397,7 @@ Amal Jyothi College of Engineering
                                                             className={`flex items-center justify-center gap-1.5 py-1.5 rounded-xl border text-xs font-medium transition ${
                                                                 selectedElement.textAlign === "center"
                                                                     ? "bg-[#2563EB]/10 border-[#2563EB] text-[#2563EB]"
-                                                                    : "bg-[#f8fafc] dark:bg-zinc-800 border-[#e2e8f0] dark:border-zinc-700 text-[#64748b]"
+                                                                    : "bg-background-secondary-default border-separator-border text-text-secondary"
                                                             }`}
                                                         >
                                                             <AlignCenter className="w-3.5 h-3.5" />
@@ -1484,7 +1409,7 @@ Amal Jyothi College of Engineering
                                                             className={`flex items-center justify-center gap-1.5 py-1.5 rounded-xl border text-xs font-medium transition ${
                                                                 selectedElement.textAlign === "right"
                                                                     ? "bg-[#2563EB]/10 border-[#2563EB] text-[#2563EB]"
-                                                                    : "bg-[#f8fafc] dark:bg-zinc-800 border-[#e2e8f0] dark:border-zinc-700 text-[#64748b]"
+                                                                    : "bg-background-secondary-default border-separator-border text-text-secondary"
                                                             }`}
                                                         >
                                                             <AlignRight className="w-3.5 h-3.5" />
@@ -1496,17 +1421,17 @@ Amal Jyothi College of Engineering
                                                 {/* Color Picker & Quick GDG Pills */}
                                                 <div className="space-y-2 pt-2">
                                                     <div className="flex items-center justify-between">
-                                                        <label className="text-[10px] font-mono text-[#64748b] uppercase">
+                                                        <label className="text-[10px] font-mono text-text-secondary uppercase">
                                                             Element Color
                                                         </label>
-                                                        <span className="text-[10px] font-mono text-[#64748b]">{selectedElement.color}</span>
+                                                        <span className="text-[10px] font-mono text-text-secondary">{selectedElement.color}</span>
                                                     </div>
                                                     <div className="flex items-center gap-2">
                                                         <input
                                                             type="color"
                                                             value={selectedElement.color.startsWith("#") ? selectedElement.color : "#202124"}
                                                             onChange={(e) => updateElement("color", e.target.value)}
-                                                            className="w-9 h-9 rounded-xl border border-[#e2e8f0] dark:border-zinc-700 cursor-pointer p-0.5 bg-white"
+                                                            className="w-9 h-9 rounded-xl border border-separator-border cursor-pointer p-0.5 bg-background-primary-default"
                                                         />
                                                         <div className="flex flex-wrap gap-1.5 flex-1">
                                                             {GDG_COLOR_PALETTE.map((color) => (
@@ -1535,11 +1460,11 @@ Amal Jyothi College of Engineering
 
                         {/* TAB 3: Frame & Template Presets */}
                         <TabsContent value="frame" className="mt-4 space-y-4">
-                            <div className="bg-white dark:bg-zinc-900 border border-[#e2e8f0] dark:border-zinc-800 rounded-3xl p-6 shadow-xs space-y-4">
+                            <div className="bg-background-primary-default border border-separator-border rounded-3xl p-6 shadow-xs space-y-4">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
                                         <Layers className="w-4 h-4 text-[#EF4444]" />
-                                        <label className="text-xs font-bold uppercase tracking-wider text-[#0f172a] dark:text-zinc-200">
+                                        <label className="text-xs font-bold uppercase tracking-wider text-text-primary">
                                             Frame Artwork
                                         </label>
                                     </div>
@@ -1554,15 +1479,9 @@ Amal Jyothi College of Engineering
                                         onChange={handleFrameFileUpload}
                                         className="hidden"
                                     />
-                                    <button
-                                        type="button"
-                                        onClick={() => fileInputRef.current?.click()}
-                                        disabled={uploadingFrame}
-                                        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#f8fafc] hover:bg-[#f1f5f9] dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-dashed border-[#e2e8f0] dark:border-zinc-700 text-xs font-semibold text-[#0f172a] dark:text-zinc-200 transition cursor-pointer"
-                                    >
-                                        <Upload className="w-4 h-4 text-[#2563EB]" />
-                                        <span>{uploadingFrame ? "Processing..." : "Upload Custom Frame (.png / .jpg / .svg)"}</span>
-                                    </button>
+                                    <Button type="button" variant="secondary" size="small" leadingIcon={Upload} className="w-full" onClick={() => fileInputRef.current?.click()} disabled={uploadingFrame}>
+{uploadingFrame ? "Processing..." : "Upload Custom Frame (.png / .jpg / .svg)"}
+</Button>
 
                                     {customFrameFileName && (
                                         <p className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
@@ -1572,8 +1491,8 @@ Amal Jyothi College of Engineering
                                 </div>
 
                                 {/* Frame Presets */}
-                                <div className="pt-2 border-t border-[#e2e8f0] dark:border-zinc-800">
-                                    <label className="text-[11px] font-mono text-[#64748b] dark:text-zinc-400 block mb-2 uppercase">
+                                <div className="pt-2 border-t border-separator-border">
+                                    <label className="text-[11px] font-mono text-text-secondary block mb-2 uppercase">
                                         Frame Presets
                                     </label>
                                     <div className="grid grid-cols-2 gap-2">
@@ -1586,7 +1505,7 @@ Amal Jyothi College of Engineering
                                             className={`p-2.5 rounded-xl border text-xs font-medium text-left transition ${
                                                 frameUrl === DEFAULT_FRAME_SVG
                                                     ? "bg-[#2563EB]/10 border-[#2563EB] text-[#2563EB]"
-                                                    : "bg-[#f8fafc] dark:bg-zinc-800 border-[#e2e8f0] dark:border-zinc-700 text-[#0f172a] dark:text-zinc-200 hover:bg-white"
+                                                    : "bg-background-secondary-default border-separator-border text-text-primary hover:bg-background-primary-default"
                                             }`}
                                         >
                                             Warm Paper Classic
@@ -1600,7 +1519,7 @@ Amal Jyothi College of Engineering
                                             className={`p-2.5 rounded-xl border text-xs font-medium text-left transition ${
                                                 frameUrl.includes("unsplash")
                                                     ? "bg-[#2563EB]/10 border-[#2563EB] text-[#2563EB]"
-                                                    : "bg-[#f8fafc] dark:bg-zinc-800 border-[#e2e8f0] dark:border-zinc-700 text-[#0f172a] dark:text-zinc-200 hover:bg-white"
+                                                    : "bg-background-secondary-default border-separator-border text-text-primary hover:bg-background-primary-default"
                                             }`}
                                         >
                                             Dark Accent Canvas
@@ -1608,8 +1527,8 @@ Amal Jyothi College of Engineering
                                     </div>
                                 </div>
 
-                                <div className="text-[11px] text-[#64748b] dark:text-zinc-400 pt-2 border-t border-[#e2e8f0] dark:border-zinc-800">
-                                    Canvas Resolution: <span className="font-mono font-bold text-[#0f172a] dark:text-zinc-200">1754 x 1240 px</span> (A4 Landscape 150/300 DPI standard).
+                                <div className="text-[11px] text-text-secondary pt-2 border-t border-separator-border">
+                                    Canvas Resolution: <span className="font-mono font-bold text-text-primary">1754 x 1240 px</span> (A4 Landscape 150/300 DPI standard).
                                 </div>
                             </div>
                         </TabsContent>
@@ -1618,13 +1537,13 @@ Amal Jyothi College of Engineering
 
                 {/* Right Interactive Live Certificate Preview (7 cols) */}
                 <div className="lg:col-span-7 space-y-6">
-                    <div className="bg-white dark:bg-zinc-900 border border-[#e2e8f0] dark:border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
+                    <div className="bg-background-primary-default border border-separator-border rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
                         <div className="flex items-center justify-between">
                             <div>
-                                <h3 className="text-sm font-bold uppercase tracking-wider text-[#0f172a] dark:text-zinc-200">
+                                <h3 className="text-sm font-bold uppercase tracking-wider text-text-primary">
                                     Interactive Live Certificate
                                 </h3>
-                                <p className="text-xs text-[#64748b] dark:text-zinc-400">
+                                <p className="text-xs text-text-secondary">
                                     Click or drag any element to position &amp; customize it directly.
                                 </p>
                             </div>
@@ -1638,7 +1557,7 @@ Amal Jyothi College of Engineering
                         {/* Interactive Certificate Canvas Viewport */}
                         <div
                             ref={previewContainerRef}
-                            className="relative rounded-2xl overflow-hidden border border-[#e2e8f0] dark:border-zinc-700 shadow-md bg-white select-none"
+                            className="relative rounded-2xl overflow-hidden border border-separator-border shadow-md bg-background-primary-default select-none"
                             style={{
                                 width: "100%",
                                 aspectRatio: "1754 / 1240",
@@ -1679,7 +1598,7 @@ Amal Jyothi College of Engineering
                                             }}
                                             title="Drag to reposition QR code"
                                         >
-                                            <div className="w-full h-full bg-white p-1 rounded-xl shadow-md border border-[#e2e8f0] flex items-center justify-center">
+                                            <div className="w-full h-full bg-background-primary-default p-1 rounded-xl shadow-md border border-separator-border flex items-center justify-center">
                                                 {qrCodeDataUrl ? (
                                                     <img
                                                         src={qrCodeDataUrl}
@@ -1687,7 +1606,7 @@ Amal Jyothi College of Engineering
                                                         className="w-full h-full object-contain pointer-events-none"
                                                     />
                                                 ) : (
-                                                    <QrCode className="w-full h-full text-zinc-400" />
+                                                    <QrCode className="w-full h-full text-text-tertiary" />
                                                 )}
                                             </div>
                                             {isSelected && (
@@ -1821,40 +1740,21 @@ Amal Jyothi College of Engineering
 
                             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
                                 {/* Download PNG */}
-                                <button
-                                    type="button"
-                                    onClick={handleDownloadCertificate}
-                                    disabled={isExportingPng || !currentParticipant}
-                                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#f8fafc] hover:bg-[#f1f5f9] dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-[#e2e8f0] dark:border-zinc-700 text-xs font-semibold text-[#0f172a] dark:text-zinc-200 transition disabled:opacity-50"
-                                >
-                                    <Download className="w-3.5 h-3.5 text-[#0f172a] dark:text-zinc-200" />
-                                    <span>{isExportingPng ? "Rendering..." : "Download (.png)"}</span>
-                                </button>
+                                <Button type="button" variant="secondary" size="small" leadingIcon={Download} onClick={handleDownloadCertificate} disabled={isExportingPng || !currentParticipant}>
+{isExportingPng ? "Rendering..." : "Download (.png)"}
+</Button>
 
                                 {/* Issue & Send Email */}
                                 {isWriter && (
                                     <>
-                                        <button
-                                            type="button"
-                                            onClick={() => handleIssueCertificate(true)}
-                                            disabled={isSaving || isSendingMail || !currentParticipant}
-                                            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition disabled:opacity-50"
-                                            title="Issues certificate and dispatches email notification to student"
-                                        >
-                                            <Mail className="w-3.5 h-3.5" />
-                                            <span>{isSendingMail ? "Sending..." : "Issue & Email"}</span>
-                                        </button>
+                                        <Button type="button" variant="primary" size="small" leadingIcon={Mail} onClick={() => handleIssueCertificate(true)} disabled={isSaving || isSendingMail || !currentParticipant} title="Issues certificate and dispatches email notification to student">
+{isSendingMail ? "Sending..." : "Issue & Email"}
+</Button>
 
                                         {/* Save & Issue */}
-                                        <button
-                                            type="button"
-                                            onClick={() => handleIssueCertificate(false)}
-                                            disabled={isSaving || !currentParticipant}
-                                            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1d4ed8] text-white text-xs font-semibold shadow-xs transition disabled:opacity-50"
-                                        >
-                                            <CheckCircle2 className="w-3.5 h-3.5" />
-                                            <span>{isSaving ? "Saving..." : isCurrentIssued ? "Update Credential" : "Issue Certificate"}</span>
-                                        </button>
+                                        <Button type="button" variant="primary" size="small" leadingIcon={CheckCircle2} onClick={() => handleIssueCertificate(false)} disabled={isSaving || !currentParticipant}>
+{isSaving ? "Saving..." : isCurrentIssued ? "Update Credential" : "Issue Certificate"}
+</Button>
                                     </>
                                 )}
                             </div>

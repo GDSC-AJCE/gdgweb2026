@@ -1,17 +1,19 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { collection, getDocs, query, orderBy } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
 import ProgramCard from "@/components/programs/ProgramCard";
 import ProgramsNavTabs from "@/components/programs/ProgramsNavTabs";
 import LoadingSpinner from "@/components/LoadingSpinner";
-import { Radio, Sparkles, Clock, AlertCircle, ArrowRight } from "lucide-react";
+import { Radio, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 export default function OngoingProgramsPage() {
   const [ongoingPrograms, setOngoingPrograms] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const fetchOngoingEvents = async () => {
@@ -70,42 +72,84 @@ export default function OngoingProgramsPage() {
     fetchOngoingEvents();
   }, []);
 
+  useEffect(() => {
+    if (prefersReducedMotion() || !sectionRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.from(".ongoing-header-item", {
+        y: 22,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.08,
+        ease: "power3.out",
+        clearProps: "transform",
+      });
+    }, sectionRef);
+    return () => ctx.revert();
+  }, []);
+
+  useEffect(() => {
+    if (loading || prefersReducedMotion() || !sectionRef.current) return;
+    const ctx = gsap.context(() => {
+      const cards = gsap.utils.toArray<HTMLElement>(".ongoing-card-reveal");
+      if (cards.length > 0) {
+        gsap.from(cards, {
+          y: 28,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: cards[0],
+            start: "top 88%",
+            once: true,
+          },
+        });
+      }
+      ScrollTrigger.refresh();
+    }, sectionRef);
+    return () => ctx.revert();
+  }, [loading, ongoingPrograms.length]);
+
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 pb-32">
+    <div className="min-h-screen bg-[#FFFFFF] gdg-grid-bg text-[#010203]">
+    <section ref={sectionRef} className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24 pb-32 select-none">
       {/* Header */}
-      <div className="mb-8 text-center max-w-2xl mx-auto space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EA4335]/10 border border-[#EA4335]/30 text-xs font-mono text-[#EA4335]">
-          <span className="w-2 h-2 rounded-full bg-[#EA4335] animate-ping" />
+      <div className="mb-12 text-center max-w-2xl mx-auto space-y-5">
+        <div className="ongoing-header-item inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#EF2E2D]/10 border border-[#EF2E2D]/25 text-xs font-mono font-medium text-[#EF2E2D]">
+          <span className="w-2 h-2 rounded-full bg-[#EF2E2D] animate-ping" />
           <span>LIVE & ONGOING PROGRAM ENGINE</span>
         </div>
-        <h1 className="text-4xl sm:text-5xl font-extrabold text-[#2c2e2a] tracking-tight">
+        <h1 className="ongoing-header-item text-4xl sm:text-6xl font-bold text-[#010203] tracking-[-0.04em] leading-[1.05]">
           Ongoing & Live Events
         </h1>
-        <p className="text-sm text-[#80827f] leading-relaxed">
+        <p className="ongoing-header-item text-[16px] sm:text-[17px] text-[#52525B] leading-relaxed">
           Programs, workshops, and hackathons active right now. Check in, submit project deliverables, and join live session streams.
         </p>
       </div>
 
       {/* Subnavigation Tabs */}
-      <ProgramsNavTabs />
+      <div className="ongoing-header-item">
+        <ProgramsNavTabs />
+      </div>
 
       {loading ? (
         <div className="flex justify-center py-24">
           <LoadingSpinner />
         </div>
       ) : ongoingPrograms.length === 0 ? (
-        <div className="text-center py-20 bg-[#ffffff] border border-[#d5d5d4] rounded-3xl p-10 max-w-xl mx-auto space-y-4 shadow-xs">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-[#EA4335]/10 border border-[#EA4335]/30 flex items-center justify-center text-[#EA4335]">
+        <div className="text-center py-20 bg-[#FFFFFF] border border-[rgba(1,2,3,0.12)] rounded-[36px] p-12 max-w-xl mx-auto space-y-5 shadow-xs">
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-[#EF2E2D]/10 border border-[#EF2E2D]/25 flex items-center justify-center text-[#EF2E2D]">
             <Radio className="w-8 h-8 animate-pulse" />
           </div>
-          <h3 className="text-xl font-bold text-[#2c2e2a]">No Live Session Right Now</h3>
-          <p className="text-xs text-[#80827f] leading-relaxed">
+          <h3 className="text-2xl font-bold text-[#010203] tracking-tight">No Live Session Right Now</h3>
+          <p className="text-sm text-[#52525B] leading-relaxed">
             There are no ongoing workshops or hackathons active at this exact moment. Upcoming programs will appear here as soon as their session or live window begins.
           </p>
           <div className="pt-2">
             <Link
               href="/programs"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[50px] bg-[#2c2e2a] text-white hover:bg-[#1a1a1a] font-semibold text-xs transition shadow-xs"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#010203] text-white hover:bg-[#0078FE] font-semibold text-xs transition shadow-xs"
             >
               <span>Explore All Upcoming Programs</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -113,18 +157,18 @@ export default function OngoingProgramsPage() {
           </div>
         </div>
       ) : (
-        <div className="space-y-6">
-          <div className="flex items-center justify-between pb-2 border-b border-gray-200 dark:border-white/[0.08]">
-            <span className="text-xs font-mono text-[#34A853] flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#34A853] animate-pulse" />
+        <div className="space-y-8">
+          <div className="flex items-center justify-between pb-3 border-b border-[rgba(1,2,3,0.12)]">
+            <span className="text-xs font-mono font-semibold text-[#1BC96F] flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#1BC96F] animate-pulse" />
               Showing {ongoingPrograms.length} active initiative{ongoingPrograms.length > 1 ? "s" : ""}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-8">
             {ongoingPrograms.map((program, index) => (
-              <div key={program.slug} className="relative group">
-                <div className="absolute top-3 right-3 z-20 px-2.5 py-1 rounded-full bg-[#EA4335] text-white text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-md">
+              <div key={program.slug} className="ongoing-card-reveal relative group">
+                <div className="absolute top-3 right-3 z-20 px-2.5 py-1 rounded-full bg-[#EF2E2D] text-white text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-md">
                   <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
                   Live Now
                 </div>
@@ -143,5 +187,6 @@ export default function OngoingProgramsPage() {
         </div>
       )}
     </section>
+    </div>
   );
 }

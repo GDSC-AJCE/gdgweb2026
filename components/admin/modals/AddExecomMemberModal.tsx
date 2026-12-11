@@ -9,8 +9,9 @@ import { ExecomMember } from "@/lib/data/TeamData";
 import CustomImageUploader from "@/components/ui/CustomImageUploader";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/Button";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
+import { Button } from "@/components/base/buttons/button";
+import { NativeSelect } from "@/components/admin/controls";
 
 interface AddExecomMemberModalProps {
   isOpen: boolean;
@@ -136,26 +137,26 @@ export default function AddExecomMemberModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs select-none">
       <div
         data-lenis-prevent
-        className="relative w-full max-w-4xl bg-white border border-slate-200 rounded-3xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-4xl bg-background-primary-default border border-separator-border rounded-3xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]"
       >
         {/* HEADER */}
-        <div className="p-6 border-b border-slate-200 flex items-center justify-between">
+        <div className="p-6 border-b border-separator-border flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-slate-900">
+              <h3 className="text-lg font-bold text-text-primary">
                 {isPromotingUser ? "Promote Member to Execom" : initialData ? "Edit Execom Member" : "Add Execom Member"}
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-text-secondary">
                 Updates will instantly reflect on the public <span className="font-mono text-blue-600">/about#execom</span> showcase.
               </p>
             </div>
           </div>
-          <button
+          <button type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700 transition cursor-pointer"
+            className="w-8 h-8 rounded-full hover:bg-background-secondary-hover flex items-center justify-center text-text-tertiary hover:text-text-secondary transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -176,16 +177,16 @@ export default function AddExecomMemberModal({
             )}
 
             {isPromotingUser && (
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col space-y-1">
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Promoting Member</span>
-                <span className="text-sm font-bold text-slate-900">{formData.name}</span>
-                <span className="text-xs text-slate-500">{formData.email} • {formData.dept}</span>
+              <div className="p-4 rounded-xl bg-background-secondary-default border border-separator-border flex flex-col space-y-1">
+                <span className="text-[10px] font-bold text-text-secondary uppercase tracking-wider">Promoting Member</span>
+                <span className="text-sm font-bold text-text-primary">{formData.name}</span>
+                <span className="text-xs text-text-secondary">{formData.email} • {formData.dept}</span>
               </div>
             )}
 
             {!isPromotingUser && (
               <div className="space-y-1.5">
-                <Label htmlFor="execom-name" className="text-xs font-semibold text-slate-800">
+                <Label htmlFor="execom-name" className="text-xs font-semibold text-text-primary">
                   Full Name <span className="text-[#EA4335]">*</span>
                 </Label>
                 <Input
@@ -201,7 +202,7 @@ export default function AddExecomMemberModal({
 
             <div className={!isPromotingUser ? "grid grid-cols-2 gap-4" : ""}>
               <div className="space-y-1.5">
-                <Label htmlFor="execom-role" className="text-xs font-semibold text-slate-800">
+                <Label htmlFor="execom-role" className="text-xs font-semibold text-text-primary">
                   Official Role <span className="text-[#EA4335]">*</span>
                 </Label>
                 <Input
@@ -216,23 +217,18 @@ export default function AddExecomMemberModal({
 
               {!isPromotingUser && (
                 <div className="space-y-1.5">
-                  <Label htmlFor="execom-dept" className="text-xs font-semibold text-slate-800">
+                  <Label htmlFor="execom-dept" className="text-xs font-semibold text-text-primary">
                     Department
                   </Label>
                   <div className="relative">
-                    <select
-                      id="execom-dept"
-                      value={formData.dept}
-                      onChange={(e) => setFormData({ ...formData, dept: e.target.value })}
-                      className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs transition-all duration-200 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-500/20 hover:border-slate-300 cursor-pointer appearance-none pr-10"
-                    >
+                    <NativeSelect id="execom-dept" value={formData.dept} onChange={(e) => setFormData({ ...formData, dept: e.target.value })} className="w-full">
                       {DEPARTMENTS.map((d) => (
                         <option key={d} value={d}>
                           {d}
                         </option>
                       ))}
-                    </select>
-                    <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                    </NativeSelect>
+                    <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary pointer-events-none" />
                   </div>
                 </div>
               )}
@@ -240,7 +236,7 @@ export default function AddExecomMemberModal({
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label htmlFor="execom-track" className="text-xs font-semibold text-slate-800">
+                <Label htmlFor="execom-track" className="text-xs font-semibold text-text-primary">
                   Track & Specialty <span className="text-[#EA4335]">*</span>
                 </Label>
                 <Input
@@ -254,23 +250,18 @@ export default function AddExecomMemberModal({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="execom-year" className="text-xs font-semibold text-slate-800">
+                <Label htmlFor="execom-year" className="text-xs font-semibold text-text-primary">
                   Academic Year / Cohort <span className="text-[#EA4335]">*</span>
                 </Label>
                 <div className="relative">
-                  <select
-                    id="execom-year"
-                    value={isCustomYear ? "custom" : formData.year}
-                    onChange={(e) => {
+                  <NativeSelect id="execom-year" value={isCustomYear ? "custom" : formData.year} onChange={(e) => {
                       if (e.target.value === "custom") {
                         setIsCustomYear(true);
                       } else {
                         setIsCustomYear(false);
                         setFormData({ ...formData, year: e.target.value });
                       }
-                    }}
-                    className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs transition-all duration-200 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-500/20 hover:border-slate-300 cursor-pointer appearance-none pr-10"
-                  >
+                    }} className="w-full">
                     <option value="2027">2026-27 Cohort (Upcoming / New)</option>
                     <option value="2028">2027-28 Cohort (Future)</option>
                     <option value="2026">2025-26 Cohort (Active)</option>
@@ -279,8 +270,8 @@ export default function AddExecomMemberModal({
                     <option value="2023">2022-23 Alumni</option>
                     <option value="2022">2021-22 Founding</option>
                     <option value="custom">+ Enter New / Custom Year...</option>
-                  </select>
-                  <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                  </NativeSelect>
+                  <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary pointer-events-none" />
                 </div>
 
                 {isCustomYear && (
@@ -309,7 +300,7 @@ export default function AddExecomMemberModal({
 
             {!isPromotingUser && (
               <div className="space-y-1.5">
-                <Label htmlFor="execom-username" className="text-xs font-semibold text-slate-800">
+                <Label htmlFor="execom-username" className="text-xs font-semibold text-text-primary">
                   Profile Username (for /team/[user])
                 </Label>
                 <Input
@@ -325,7 +316,7 @@ export default function AddExecomMemberModal({
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label htmlFor="execom-linkedin" className="text-xs font-semibold text-slate-800">
+                <Label htmlFor="execom-linkedin" className="text-xs font-semibold text-text-primary">
                   LinkedIn URL
                 </Label>
                 <Input
@@ -338,7 +329,7 @@ export default function AddExecomMemberModal({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="execom-github" className="text-xs font-semibold text-slate-800">
+                <Label htmlFor="execom-github" className="text-xs font-semibold text-text-primary">
                   GitHub URL
                 </Label>
                 <Input
@@ -351,29 +342,19 @@ export default function AddExecomMemberModal({
               </div>
             </div>
 
-            <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-200">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={onClose}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                variant="default"
-                disabled={saving}
-                className="gap-2 bg-blue-600 hover:bg-blue-700 text-white"
-              >
-                <Save className="w-4 h-4" />
-                <span>{saving ? "Saving..." : "Save Member"}</span>
-              </Button>
+            <div className="pt-4 flex items-center justify-end gap-3 border-t border-separator-border">
+              <Button type="button" variant="secondary" size="medium" onClick={onClose}>
+Cancel
+</Button>
+              <Button type="submit" variant="primary" size="medium" leadingIcon={Save} disabled={saving}>
+{saving ? "Saving..." : "Save Member"}
+</Button>
             </div>
           </form>
 
           {/* PREVIEW (5 cols) */}
-          <div className="md:col-span-5 flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-50 border border-slate-200">
-            <div className="flex items-center gap-1.5 text-xs font-mono font-semibold text-slate-500 mb-3">
+          <div className="md:col-span-5 flex flex-col items-center justify-center p-4 rounded-2xl bg-background-secondary-default border border-separator-border">
+            <div className="flex items-center gap-1.5 text-xs font-mono font-semibold text-text-secondary mb-3">
               <Eye className="w-3.5 h-3.5" />
               <span>LIVE CARD PREVIEW</span>
             </div>

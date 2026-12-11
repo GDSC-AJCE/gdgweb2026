@@ -97,7 +97,7 @@ export function TestEmailDialog({ open, onOpenChange, defaultEmail, templateName
               autoFocus
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@amaljyothi.ac.in"
+              placeholder="you@email.com"
              
             />
           </div>
