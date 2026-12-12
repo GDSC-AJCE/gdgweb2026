@@ -133,7 +133,7 @@ export default function AdminHeader({
   };
 
   return (
-    <header className="flex w-full select-none flex-col justify-between gap-4 pb-1 md:flex-row md:items-center">
+    <header className="keep-bg -mx-5 -mt-5 flex select-none flex-col justify-between gap-4 border-b border-site-line px-5 pb-5 pt-5 dark:border-white/10 sm:-mx-7 sm:-mt-7 sm:px-7 sm:pt-6 md:flex-row md:items-end">
       <div className="min-w-0">
         <Breadcrumb aria-label="Admin breadcrumb" className="mb-2">
           <BreadcrumbItem icon={RiShieldCheckLine} onClick={() => onNavigateTab?.("overview")}>
@@ -148,14 +148,14 @@ export default function AdminHeader({
         </Breadcrumb>
 
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-title-1-semibold text-text-primary">{title}</h1>
+          <h1 className="site-title text-[27px] leading-[1.05] sm:text-[34px]">{title}</h1>
           {roleLabel && (
             <Chip color={isAdmin ? "blue" : "lime"} variant="caption">
               {roleLabel}
             </Chip>
           )}
         </div>
-        <p className="mt-0.5 max-w-2xl text-body-regular text-text-secondary">{subtitle}</p>
+        <p className="mt-1.5 max-w-2xl text-body-regular text-text-secondary">{subtitle}</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
@@ -169,19 +169,19 @@ export default function AdminHeader({
           {unreadCount > 0 && (
             <span
               aria-hidden
-              className="pointer-events-none absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-text-destructive text-caption-2-semibold text-text-white ring-2 ring-background-primary-default"
+              className="pointer-events-none absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-g-red text-caption-2-semibold text-white ring-2 ring-background-primary-default"
             >
               {unreadCount}
             </span>
           )}
           {showNotifications && (
-            <div className="absolute right-0 top-11 z-50 w-[380px] max-w-[92vw] rounded-3xl shadow-xl sm:w-[430px]">
+            <div className="absolute right-0 top-11 z-50 w-[380px] max-w-[92vw] shadow-xl sm:w-[430px]">
               <NotificationCenter
                 title="Notifications"
                 notifications={notifications}
                 onAction={handleNotificationAction}
                 emptyMessage="You're all caught up — new applications and activity will show up here."
-                className="w-full"
+                className="w-full rounded-lg"
               />
             </div>
           )}
@@ -192,7 +192,7 @@ export default function AdminHeader({
         </ButtonLink>
 
         {user && (
-          <div className="flex h-9 items-center gap-2 rounded-2lg border border-border-button-default bg-background-primary-default pl-1 pr-1 shadow-xs">
+          <div className="flex h-9 items-center gap-2 rounded-lg border border-site-line bg-background-primary-default pl-1 pr-1 dark:border-white/10">
             <UserAvatar size="sm" src={user.photoURL} name={userName} />
             <span className="hidden max-w-[120px] truncate text-body-medium text-text-primary sm:inline">{userName}</span>
             <IconButton size="small" icon={RiLogoutBoxRLine} aria-label="Sign out" onClick={() => void logOut()} className="border-0 shadow-none" />

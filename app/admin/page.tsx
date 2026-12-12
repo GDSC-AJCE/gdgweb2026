@@ -453,7 +453,7 @@ export default function AdminPage() {
 
   return (
     <main className="admin-canvas min-h-screen select-none p-3 text-text-primary transition-colors duration-200 sm:p-5 lg:p-8">
-      <div className="admin-frame mx-auto max-w-[1560px] p-3 sm:p-4">
+      <div className="admin-frame mx-auto max-w-[1560px]">
         {/* SIDEBAR (LEFT) + CONTENT PANEL (RIGHT) */}
         <div className="flex flex-col items-start gap-4 lg:flex-row">
           <AdminSidebar
@@ -629,7 +629,7 @@ export default function AdminPage() {
         </div>
 
         {/* CONSOLE FOOTER */}
-        <footer className="flex flex-col items-center justify-between gap-4 px-3 pb-1 pt-4 text-caption-1-regular text-text-secondary sm:flex-row">
+        <footer className="mt-4 flex flex-col items-center justify-between gap-4 border-t border-site-line px-1 pb-1 pt-4 text-caption-1-regular text-text-secondary dark:border-white/10 sm:flex-row">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="text-caption-1-semibold text-text-primary">GDG on Campus AJCE Console</span>
             <span aria-hidden className="text-text-tertiary">•</span>

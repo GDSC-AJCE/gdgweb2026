@@ -30,6 +30,13 @@ const buttonVariants = cva(
           "bg-google-blue text-white hover:brightness-95 shadow-xs",
         emerald:
           "bg-fresh-grass text-ink-black hover:brightness-95 shadow-xs",
+        // Chapter colours, shaped like keycaps. For the main actions of a page.
+        blue: "keycap site-nudge bg-play-blue text-white [--keycap-edge:var(--color-play-blue-edge)]",
+        yellow: "keycap site-nudge bg-play-yellow text-site-ink [--keycap-edge:var(--color-play-yellow-edge)]",
+        green: "keycap site-nudge bg-play-green text-white [--keycap-edge:var(--color-play-green-edge)]",
+        red: "keycap site-nudge bg-play-red text-white [--keycap-edge:var(--color-play-red-edge)]",
+        // The quiet one: the same keycap in pale sky.
+        frame: "keycap site-nudge bg-tag-blue text-site-ink [--keycap-edge:var(--color-play-soft-edge)]",
       },
       size: {
         default: "h-10 px-5 py-2",
@@ -37,6 +44,8 @@ const buttonVariants = cva(
         lg: "h-12 rounded-full px-7 text-base",
         pill: "h-10 rounded-full px-6 text-sm",
         icon: "h-10 w-10 rounded-full",
+        square: "h-11 px-6 text-[15px]",
+        "square-lg": "h-13 px-8 text-base",
       },
     },
     defaultVariants: {

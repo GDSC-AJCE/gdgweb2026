@@ -2,89 +2,83 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect, useRef } from "react";
-import { useAuth } from "@/context/AuthContext";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Shield, Award, User, LogOut, ChevronRight } from "lucide-react";
-import GDGLogoMark from "@/components/ui/GDGLogoMark";
-import GoogleLabsLoadingIcon from "@/components/ui/GoogleLabsLoadingIcon";
-import CreativeProfileAvatar from "@/components/ui/CreativeProfileAvatar";
+import { useEffect, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
+import { Award, LogOut, PanelRight, Shield, User } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 import { db } from "@/lib/firebase";
-import { gsap, prefersReducedMotion } from "@/lib/gsap";
+import { cn } from "@/lib/utils";
+import GDGLogoMark from "@/components/ui/GDGLogoMark";
+import CreativeProfileAvatar from "@/components/ui/CreativeProfileAvatar";
+import SoundToggle from "@/components/site/SoundToggle";
+import { Button } from "@/components/ui/Button";
+import {
+  Dialog,
+  DialogContent,
+  DialogClose,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+interface NavLink {
+  href: string;
+  label: string;
+  badge?: string;
+}
+
+const NAV_ACCENTS = [
+  { dot: "bg-g-blue", activeBg: "bg-tag-blue", hoverBg: "hover:bg-tag-blue/50" },
+  { dot: "bg-g-red", activeBg: "bg-tag-red", hoverBg: "hover:bg-tag-red/50" },
+  { dot: "bg-g-yellow", activeBg: "bg-tag-yellow", hoverBg: "hover:bg-tag-yellow/60" },
+  { dot: "bg-g-green", activeBg: "bg-tag-green", hoverBg: "hover:bg-tag-green/50" },
+] as const;
+
+const PRIMARY_LINKS: NavLink[] = [
+  { href: "/", label: "Home" },
+  { href: "/programs", label: "Events" },
+  { href: "/team", label: "Team" },
+  { href: "/gallery", label: "Gallery" },
+  { href: "/leaderboard", label: "Leaderboard" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+];
+
+const SCROLL_THRESHOLD = 12;
+
+function isActive(pathname: string, href: string): boolean {
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export default function Navbar() {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
   const { user, userData, googleSignIn, logOut, loading } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [driveOpen, setDriveOpen] = useState(false);
-  const pillRef = useRef<HTMLDivElement>(null);
-  const drawerLinksRef = useRef<HTMLDivElement>(null);
-  const hasAnimatedEntrance = useRef(false);
-  const isAdminRoute = Boolean(pathname?.startsWith("/admin"));
+  const [scrolled, setScrolled] = useState(false);
+  const isAdminRoute = pathname.startsWith("/admin");
 
   useEffect(() => {
-    const checkDrive = async () => {
-      try {
-        const snap = await getDoc(doc(db, "settings", "execomRecruitment"));
-        if (snap.exists() && snap.data()?.isOpen) {
-          setDriveOpen(true);
-        }
-      } catch (e) {
-        console.error("Error checking recruitment:", e);
-      }
-    };
-    checkDrive();
+    getDoc(doc(db, "settings", "execomRecruitment"))
+      .then((snap) => setDriveOpen(Boolean(snap.exists() && snap.data()?.isOpen)))
+      .catch((e) => console.error("Error checking recruitment:", e));
   }, []);
 
   useEffect(() => {
-    if (isAdminRoute || hasAnimatedEntrance.current || !pillRef.current) return;
-    hasAnimatedEntrance.current = true;
+    const onScroll = () => setScrolled(window.scrollY > SCROLL_THRESHOLD);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-    if (prefersReducedMotion()) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        pillRef.current,
-        { y: -14, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.6,
-          ease: "power3.out",
-          clearProps: "transform",
-        }
-      );
-    }, pillRef);
-
-    return () => ctx.revert();
-  }, [isAdminRoute]);
-
-  useEffect(() => {
-    if (!drawerOpen || !drawerLinksRef.current || prefersReducedMotion()) return;
-
-    const links = Array.from(drawerLinksRef.current.children);
-    if (links.length === 0) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        links,
-        { x: 16, opacity: 0 },
-        {
-          x: 0,
-          opacity: 1,
-          duration: 0.35,
-          stagger: 0.04,
-          delay: 0.08,
-          ease: "power2.out",
-          clearProps: "transform",
-        }
-      );
-    }, drawerLinksRef);
-
-    return () => ctx.revert();
-  }, [drawerOpen]);
+  useEffect(() => setMenuOpen(false), [pathname]);
 
   const handleLogin = async () => {
     try {
@@ -98,289 +92,216 @@ export default function Navbar() {
     try {
       await logOut();
       setMenuOpen(false);
-      setDrawerOpen(false);
     } catch (error) {
       console.error(error);
     }
   };
 
-  const isCoreOrAdmin =
+  const isCoreOrAdmin = Boolean(
     userData?.role === "core" ||
-    userData?.role === "core-manage" ||
-    userData?.role === "ex-core" ||
-    userData?.isAdmin ||
-    userData?.is_admin;
+      userData?.role === "core-manage" ||
+      userData?.role === "ex-core" ||
+      userData?.isAdmin ||
+      userData?.is_admin
+  );
 
-  const NAV_LINKS = [
-    { href: "/", label: "Home" },
-    ...(driveOpen ? [{ href: "/execom", label: "Execom Apply", badge: "Hiring" }] : []),
-    { href: "/programs", label: "Events" },
-    { href: "/team", label: "Team" },
-    { href: "/leaderboard", label: "Leaderboard" },
-    { href: "/about", label: "About" },
-    { href: "/gallery", label: "Gallery" },
+  const menuLinks: NavLink[] = [
+    ...PRIMARY_LINKS,
+    ...(driveOpen ? [{ href: "/execom", label: "Join the Execom", badge: "Hiring" }] : []),
   ];
 
-  const OVERFLOW_LINKS = [
-    { href: "/programs/ongoing", label: "Live & Ongoing" },
-    { href: "/programs/past", label: "Conducted Events" },
-    { href: "/design-system", label: "Design System" },
-    { href: "/contact", label: "Contact Desk" },
-  ];
-
-  if (isAdminRoute) {
-    return null;
-  }
+  if (isAdminRoute) return null;
 
   return (
     <>
-      {/* FLOATING PILL NAVIGATION BAR */}
-      <header className="sticky top-6 sm:top-8 z-50 w-full px-4 sm:px-6 select-none pointer-events-none transition-all">
-        <div className="max-w-[1120px] mx-auto">
-          <div
-            ref={pillRef}
-            className="pointer-events-auto bg-[#ffffff]/95 backdrop-blur-md border border-[#e2e8f0]/90 rounded-[50px] px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between transition-all shadow-md shadow-slate-900/5"
-          >
-            
-            {/* BRAND LOGO CONTAINER */}
-            <Link href="/" className="flex items-center gap-2.5 group py-0.5 shrink-0">
-              <div className="flex items-center justify-center group-hover:scale-105 transition-transform">
-                <GDGLogoMark width={48} height={28} />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[16px] font-bold tracking-tight text-[#0f172a] leading-none">
-                  GDG AJCE
-                </span>
-                <span className="text-[11px] font-medium text-[#64748b] leading-tight">
-                  On Campus
-                </span>
-              </div>
-            </Link>
+      <header
+        className={cn(
+          "sticky top-0 z-40 h-[72px] w-full transition-[background-color,border-color] duration-300",
+          scrolled ? "border-b border-site-line bg-white/85 backdrop-blur-xl" : "border-b border-transparent bg-transparent"
+        )}
+      >
+        <div className="site-gdg-bar absolute inset-x-0 top-0 h-[2.5px] rounded-none" aria-hidden />
+        <div className="mx-auto flex h-full max-w-[1180px] items-center justify-between px-4 sm:px-6">
+          <Link href="/" className="flex items-center gap-2" aria-label="GDG AJCE home">
+            <GDGLogoMark width={38} height={22} className="site-hop" />
+            <span className="text-[15px] tracking-tight text-site-ink">
+              <span className="font-bold">GDG</span>
+              <span className="font-medium">AJCE</span>
+            </span>
+          </Link>
 
-            {/* DESKTOP NAV LINKS */}
-            <nav className="hidden md:flex items-center gap-1 lg:gap-1.5">
-              {NAV_LINKS.map((link) => {
-                const active =
-                  link.href === "/"
-                    ? pathname === "/"
-                    : pathname === link.href || pathname.startsWith(link.href + "/");
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className={`inline-flex items-center gap-1.5 px-2.5 lg:px-3.5 py-2 rounded-[50px] text-[14px] lg:text-[15px] font-medium whitespace-nowrap transition-colors ${
-                      active
-                        ? "bg-[#f8fafc] text-[#0f172a] font-bold border border-[#e2e8f0]"
-                        : "text-[#64748b] hover:text-[#0f172a] hover:bg-[#f8fafc]"
-                    }`}
-                  >
-                    <span>{link.label}</span>
-                    {(link as any).badge && (
-                      <span className="px-2 py-0.5 rounded-full bg-[#10B981] text-white text-[10px] font-bold uppercase tracking-wider animate-pulse shadow-xs">
-                        {(link as any).badge}
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
-            </nav>
-
-            {/* RIGHT GROUP: Menu Toggle Button (#10B981) + Primary CTA */}
-            <div className="flex items-center gap-2 sm:gap-3">
-              
-              {/* MENU TOGGLE BUTTON (Vibrant Emerald Button with icon) */}
-              <button
-                onClick={() => setDrawerOpen(true)}
-                className="w-10 h-10 rounded-[50px] bg-[#10B981] hover:bg-[#059669] flex items-center justify-center text-white transition-all shadow-sm hover:shadow-md hover:scale-105 active:scale-95 cursor-pointer"
-                title="Open menu"
-              >
-                <Menu className="w-5 h-5 stroke-[2.4]" />
-              </button>
-
-              {/* PRIMARY CTA BUTTON */}
-              {loading ? (
-                <div className="w-10 h-10 rounded-[50px] bg-white border border-slate-200 flex items-center justify-center shadow-xs">
-                  <GoogleLabsLoadingIcon size={20} variant="rosette" />
-                </div>
-              ) : !user ? (
-                <button
-                  onClick={handleLogin}
-                  className="group inline-flex items-center gap-2 sm:gap-2.5 px-3 sm:px-5 py-2.5 rounded-[50px] bg-white hover:bg-slate-50 text-[#0f172a] text-[14px] sm:text-[15px] font-semibold border border-slate-200 hover:border-blue-500/50 shadow-sm hover:shadow transition-all duration-300 hover:-translate-y-[1px] active:scale-95 cursor-pointer"
+          <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
+            {PRIMARY_LINKS.slice(1).map((link, i) => {
+              const accent = NAV_ACCENTS[i % NAV_ACCENTS.length];
+              const active = isActive(pathname, link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "group flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[15px] font-medium text-site-ink/70 transition-colors hover:text-site-ink focus-visible:outline-2 focus-visible:outline-g-blue",
+                    accent.hoverBg,
+                    active && `${accent.activeBg} text-site-ink`
+                  )}
                 >
-                  <span className="hidden sm:inline">Get Started</span>
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB] action-dot-expand shadow-xs" />
-                </button>
-              ) : (
-                <div className="relative">
+                  <span
+                    className={cn(
+                      "h-1.5 w-1.5 rounded-full transition-transform duration-200",
+                      accent.dot,
+                      active ? "scale-100 opacity-100" : "scale-0 opacity-0 group-hover:scale-100 group-hover:opacity-100"
+                    )}
+                    aria-hidden
+                  />
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            {driveOpen && (
+              <Link
+                href="/execom"
+                className="hidden rounded-full bg-tag-green px-3 py-1.5 text-[13px] font-medium text-site-ink sm:inline-block"
+              >
+                Execom hiring
+              </Link>
+            )}
+
+            {loading ? (
+              <span className="h-9 w-9 animate-pulse rounded-full bg-site-fill" aria-hidden />
+            ) : !user ? (
+              <Button variant="blue" size="square" className="hidden h-10 px-5 text-[14px] sm:inline-flex" onClick={handleLogin}>
+                Sign in
+              </Button>
+            ) : (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
                   <button
-                    onClick={() => setMenuOpen(!menuOpen)}
-                    className="flex items-center gap-2 p-1 pr-3 rounded-[50px] bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
+                    type="button"
+                    className="flex items-center gap-2 rounded-full p-0.5 pr-0.5 outline-none focus-visible:ring-2 focus-visible:ring-g-blue sm:pr-3 sm:border sm:border-site-line sm:bg-white"
+                    aria-label="Account menu"
                   >
-                    <CreativeProfileAvatar
-                      src={user.photoURL}
-                      name={user.displayName || user.email}
-                      size="custom"
-                      className="w-7 h-7"
-                    />
-                    <span className="text-[13px] font-semibold text-[#0f172a] max-w-[90px] truncate">
+                    <CreativeProfileAvatar src={user.photoURL} name={user.displayName || user.email} size="custom" className="h-8 w-8" />
+                    <span className="hidden max-w-[90px] truncate text-[13px] font-medium text-site-ink sm:inline">
                       {user.displayName?.split(" ")[0]}
                     </span>
-                    <span className="w-2 h-2 rounded-full bg-[#10B981]" />
                   </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-60 rounded-site-media border-site-line p-1.5 shadow-[var(--site-shadow-lift)]">
+                  <DropdownMenuLabel className="font-normal">
+                    <p className="truncate text-[13px] font-semibold text-site-ink">{user.displayName}</p>
+                    <p className="truncate text-[11px] text-site-muted">{user.email}</p>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild className="rounded-lg">
+                    <Link href="/profile"><User className="h-4 w-4" /> Profile</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild className="rounded-lg">
+                    <Link href="/profile/certificates"><Award className="h-4 w-4" /> My certificates</Link>
+                  </DropdownMenuItem>
+                  {isCoreOrAdmin && (
+                    <DropdownMenuItem asChild className="rounded-lg">
+                      <Link href="/admin"><Shield className="h-4 w-4" /> Admin console</Link>
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={handleLogout} className="rounded-lg text-g-red focus:text-g-red">
+                    <LogOut className="h-4 w-4" /> Sign out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
 
-                  <AnimatePresence>
-                    {menuOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                        className="absolute right-0 mt-3 w-56 rounded-[24px] border border-slate-200 bg-white p-2 z-50 text-left shadow-xl"
-                      >
-                        <div className="px-3 py-2 border-b border-slate-100 mb-1 flex items-center gap-2.5">
-                          <CreativeProfileAvatar
-                            src={user.photoURL}
-                            name={user.displayName || user.email}
-                            size="sm"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <p className="text-xs font-bold text-[#0f172a] truncate">{user.displayName}</p>
-                            <p className="text-[10px] text-slate-500 truncate">{user.email}</p>
-                          </div>
-                        </div>
-
-                        <Link
-                          href="/profile"
-                          onClick={() => setMenuOpen(false)}
-                          className="flex items-center gap-2 px-3 py-2 rounded-[50px] text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
-                        >
-                          <User className="w-3.5 h-3.5 text-[#2563EB]" />
-                          Profile & Tracks
-                        </Link>
-
-                        <Link
-                          href="/profile/certificates"
-                          onClick={() => setMenuOpen(false)}
-                          className="flex items-center gap-2 px-3 py-2 rounded-[50px] text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
-                        >
-                          <Award className="w-3.5 h-3.5 text-[#10B981]" />
-                          My Certificates
-                        </Link>
-
-                        {isCoreOrAdmin && (
-                          <Link
-                            href="/admin"
-                            onClick={() => setMenuOpen(false)}
-                            className="flex items-center gap-2 px-3 py-2 rounded-[50px] text-xs font-semibold text-[#2563EB] bg-blue-50 hover:bg-blue-100 my-1 transition"
-                          >
-                            <Shield className="w-3.5 h-3.5 text-[#2563EB]" />
-                            Admin Console
-                          </Link>
-                        )}
-
-                        <button
-                          onClick={handleLogout}
-                          className="w-full flex items-center gap-2 text-left px-3 py-2 rounded-[50px] text-xs font-semibold text-[#EF4444] hover:bg-red-50 transition cursor-pointer"
-                        >
-                          <LogOut className="w-3.5 h-3.5" />
-                          Sign Out
-                        </button>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              )}
-            </div>
-
+            <SoundToggle />
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              className="grid h-10 w-10 place-items-center rounded-full text-site-ink transition-colors hover:bg-site-ink/5 focus-visible:outline-2 focus-visible:outline-g-blue"
+              aria-label="Open menu"
+              aria-expanded={menuOpen}
+            >
+              <PanelRight className="h-5 w-5" strokeWidth={1.75} />
+            </button>
           </div>
         </div>
       </header>
 
-      {/* OVERFLOW DRAWER */}
-      <AnimatePresence>
-        {drawerOpen && (
-          <div className="fixed inset-0 z-50 pointer-events-auto">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setDrawerOpen(false)}
-              className="absolute inset-0 bg-slate-900/40 backdrop-blur-xs"
-            />
+      <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
+        <DialogContent
+          className={cn(
+            "left-0 top-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col items-stretch gap-0 rounded-none border-0 bg-white p-0 shadow-none",
+            "data-[state=closed]:slide-out-to-top-0 data-[state=open]:slide-in-from-top-2 data-[state=closed]:slide-out-to-left-0 data-[state=open]:slide-in-from-left-0 data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100",
+            "[&>button:last-child]:hidden"
+          )}
+        >
+          <DialogTitle className="sr-only">Site menu</DialogTitle>
+          <DialogDescription className="sr-only">Navigate the GDG AJCE website</DialogDescription>
 
-            <motion.div
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", damping: 25, stiffness: 220 }}
-              className="absolute right-0 top-0 bottom-0 w-[88%] max-w-sm bg-white border-l border-slate-200 p-7 flex flex-col h-full overflow-y-auto shadow-2xl"
-            >
-              <div className="flex justify-between items-center pb-6 border-b border-slate-100">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex items-center justify-center">
-                    <GDGLogoMark width={44} height={26} />
-                  </div>
-                  <span className="text-[16px] font-bold text-[#0f172a]">GDG AJCE</span>
-                </div>
-                <button
-                  onClick={() => setDrawerOpen(false)}
-                  className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-[#0f172a] transition cursor-pointer"
+          <div className="flex flex-1 flex-col justify-center overflow-y-auto py-12">
+            <p className="mb-8 text-center text-[15px] tracking-tight text-site-ink">
+              <span className="font-bold">GDG</span>
+              <span className="font-medium">AJCE</span>
+            </p>
+            <nav aria-label="Site menu">
+              <ul className="flex flex-col items-center gap-1">
+                {menuLinks.map((link, i) => {
+                  const accent = NAV_ACCENTS[i % NAV_ACCENTS.length];
+                  const active = isActive(pathname, link.href);
+                  return (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        onClick={() => setMenuOpen(false)}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "group flex items-center justify-center gap-3 rounded-full px-6 py-2.5 transition-colors focus-visible:outline-none",
+                          accent.hoverBg,
+                          active && accent.activeBg
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "h-2.5 w-2.5 rounded-full transition-transform duration-200",
+                            accent.dot,
+                            active ? "scale-100" : "scale-75 opacity-60 group-hover:scale-100 group-hover:opacity-100"
+                          )}
+                          aria-hidden
+                        />
+                        <span className="site-title text-[34px] leading-none sm:text-[44px]">{link.label}</span>
+                        {link.badge && (
+                          <span className="rounded-full bg-tag-green px-2.5 py-1 text-[12px] font-medium text-site-ink">
+                            {link.badge}
+                          </span>
+                        )}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 px-4">
+              {!user && (
+                <Button
+                  variant="blue"
+                  size="square"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    handleLogin();
+                  }}
                 >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div ref={drawerLinksRef} className="flex flex-col gap-2 py-6">
-                {[...NAV_LINKS, ...OVERFLOW_LINKS].map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setDrawerOpen(false)}
-                    className="px-4 py-3 rounded-2xl text-[15px] font-semibold text-[#0f172a] bg-[#f8fafc] hover:bg-slate-100 border border-[#e2e8f0] transition flex items-center justify-between"
-                  >
-                    <span>{item.label}</span>
-                    <ChevronRight className="w-4 h-4 text-[#64748b]" />
-                  </Link>
-                ))}
-              </div>
-
-              <div className="mt-auto pt-6 border-t border-slate-100">
-                {!user ? (
-                  <button
-                    onClick={() => {
-                      handleLogin();
-                      setDrawerOpen(false);
-                    }}
-                    className="w-full py-3.5 bg-[#0f172a] hover:bg-black text-white font-semibold rounded-2xl text-[15px] flex items-center justify-center gap-2 shadow-md transition cursor-pointer"
-                  >
-                    <span>Get Started</span>
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" />
-                  </button>
-                ) : (
-                  <div className="space-y-3">
-                    <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3">
-                      <CreativeProfileAvatar
-                        src={user.photoURL}
-                        name={user.displayName || user.email}
-                        size="md"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[13px] font-bold text-[#0f172a] truncate">{user.displayName}</p>
-                        <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
-                      </div>
-                    </div>
-                    <button
-                      onClick={handleLogout}
-                      className="w-full py-2.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] text-white font-semibold text-xs shadow-xs transition cursor-pointer"
-                    >
-                      Sign Out
-                    </button>
-                  </div>
-                )}
-              </div>
-            </motion.div>
+                  Sign in with Google
+                </Button>
+              )}
+              <DialogClose asChild>
+                <Button variant="frame" size="square">Close</Button>
+              </DialogClose>
+            </div>
           </div>
-        )}
-      </AnimatePresence>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

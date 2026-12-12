@@ -85,14 +85,14 @@ const BRANCH_KEYS = ["branch-overview", "branch-events", "branch-execom"] as con
 function RowBadge({ badge, locked }: { badge?: number; locked?: boolean }) {
   if (badge) {
     return (
-      <span className="rounded-full bg-text-destructive px-1.5 text-caption-2-semibold text-text-white tabular-nums">
+      <span className="bg-g-red px-1.5 text-caption-2-semibold text-white tabular-nums">
         {badge}
       </span>
     );
   }
   if (locked) {
     return (
-      <span className="inline-flex items-center gap-0.5 rounded-md bg-background-tertiary-default px-1.5 py-0.5 text-caption-2-medium text-text-secondary">
+      <span className="inline-flex items-center gap-0.5 rounded-lg border border-site-line bg-background-secondary-default px-1.5 py-0.5 text-caption-2-medium text-text-secondary dark:border-white/10">
         <RiLockLine className="size-3" aria-hidden /> Admin
       </span>
     );
@@ -203,12 +203,12 @@ export default function AdminSidebar({
     else onSelectTab(key as AdminTab);
   };
 
-  // Selected row: solid ink pill (inverts in dark mode) instead of BoardUI's faint wash.
+  // Selected row: solid in the main button colour, instead of BoardUI's faint wash.
   const rowClass = (extra?: string) => (state: { isSelected: boolean }) =>
     cx(
-      "rounded-xl text-body-medium transition-colors",
+      "rounded-full text-body-medium transition-colors",
       state.isSelected &&
-        "!bg-text-primary !text-background-primary-default shadow-xs [&_svg]:!text-background-primary-default [&_bdi]:!text-background-primary-default",
+        "!bg-play-blue !text-white [&_svg]:!text-white [&_bdi]:!text-white",
       extra,
     );
 
@@ -216,21 +216,27 @@ export default function AdminSidebar({
     <aside
       aria-label="Admin navigation"
       className={cx(
-        "flex w-full shrink-0 select-none flex-col gap-3 rounded-3xl border border-separator-border bg-background-primary-default shadow-sidebar",
+        "admin-surface flex w-full shrink-0 select-none flex-col gap-3",
         "lg:sticky lg:top-8 lg:h-[calc(100vh-4rem)] lg:self-start",
         collapsed ? "p-2.5 lg:w-[68px]" : "p-3 lg:w-64",
       )}
     >
       <div className="flex min-h-0 flex-1 flex-col gap-3">
         {/* Brand */}
-        <div className={cx("flex shrink-0 items-center gap-2.5 px-1 pb-1", collapsed && "justify-center")}>
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-status-lime-background to-status-blue-background shadow-xs">
-            <GDGLogoMark size="sm" />
-          </span>
+        <div
+          className={cx(
+            "-mx-3 -mt-3 flex shrink-0 items-center gap-2 border-b border-site-line px-4 py-3.5 dark:border-white/10",
+            collapsed && "-mx-2.5 -mt-2.5 justify-center px-2",
+          )}
+        >
+          <GDGLogoMark width={collapsed ? 32 : 38} height={collapsed ? 19 : 22} />
           {!collapsed && (
             <div className="min-w-0 leading-tight">
-              <p className="truncate text-headline-semibold text-text-primary">GDG AJCE</p>
-              <p className="truncate text-caption-1-regular text-text-secondary">Admin console</p>
+              <p className="truncate text-[15px] tracking-tight text-text-primary">
+                <span className="font-bold">GDG</span>
+                <span className="font-medium">AJCE</span>
+              </p>
+              <p className="site-kicker truncate !text-[10px] !leading-4 text-text-tertiary">Admin console</p>
             </div>
           )}
         </div>
@@ -248,11 +254,11 @@ export default function AdminSidebar({
                 onChange={(e) => setQuery(e.target.value)}
                 trailingAddon={
                   query ? (
-                    <button type="button" onClick={() => setQuery("")} className="rounded px-1 text-caption-2-semibold text-text-secondary hover:text-text-primary">
+                    <button type="button" onClick={() => setQuery("")} className="px-1 text-caption-2-semibold text-text-secondary hover:text-text-primary">
                       Esc
                     </button>
                   ) : (
-                    <span className="inline-flex items-center gap-0.5 rounded bg-kbd-background px-1 text-caption-2-medium text-kbd-foreground">
+                    <span className="inline-flex items-center gap-0.5 bg-kbd-background px-1 text-caption-2-medium text-kbd-foreground">
                       <RiCommandLine className="size-3" aria-hidden />L
                     </span>
                   )
@@ -294,20 +300,20 @@ export default function AdminSidebar({
                   aria-current={active ? "page" : undefined}
                   onClick={() => onSelectTab(item.id)}
                   className={cx(
-                    "relative flex size-10 items-center justify-center rounded-xl transition outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
+                    "relative flex size-10 items-center justify-center rounded-site-control transition outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
                     "disabled:cursor-not-allowed disabled:opacity-40",
-                    active ? "bg-text-primary text-background-primary-default shadow-xs" : "text-foreground-icon-secondary hover:bg-background-secondary-default hover:text-text-primary",
+                    active ? "bg-play-blue text-white" : "text-foreground-icon-secondary hover:bg-background-secondary-default hover:text-text-primary",
                   )}
                 >
                   <Icon className="size-5" aria-hidden />
-                  {item.badge ? <span aria-hidden className="absolute right-1.5 top-1.5 size-2 rounded-full bg-text-destructive" /> : null}
+                  {item.badge ? <span aria-hidden className="absolute right-1.5 top-1.5 size-2 rounded-full bg-g-red" /> : null}
                 </button>
               );
             })}
           </nav>
         ) : (
           <nav aria-label="Sections" className="min-h-0 flex-1 overflow-y-auto pr-0.5 [scrollbar-width:thin]">
-            <p className="mb-1.5 px-2 text-caption-2-semibold uppercase tracking-wider text-text-tertiary">Menu</p>
+            <p className="site-kicker mb-1.5 px-2 !text-[10px] !leading-4 text-text-tertiary">Menu</p>
             <TreeView
               aria-label="Admin navigation"
               size="sm"
@@ -366,7 +372,7 @@ export default function AdminSidebar({
       </div>
 
       {/* Footer: appearance, settings, account */}
-      <div className="shrink-0 space-y-2 border-t border-separator-border pt-3">
+      <div className="shrink-0 space-y-2 border-t border-site-line pt-3 dark:border-white/10">
         <div className={cx("flex items-center gap-2", collapsed ? "flex-col" : "justify-between")}>
           <button
             type="button"
@@ -374,9 +380,9 @@ export default function AdminSidebar({
             aria-current={activeTab === "website" ? "page" : undefined}
             title="Settings"
             className={cx(
-              "flex items-center rounded-xl text-body-medium transition outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
+              "flex items-center rounded-full text-body-medium transition outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
               collapsed ? "size-10 justify-center" : "min-w-0 flex-1 gap-2.5 px-3 py-2 text-left",
-              activeTab === "website" ? "bg-background-secondary-default text-text-primary" : "text-text-secondary hover:bg-background-secondary-default hover:text-text-primary",
+              activeTab === "website" ? "bg-play-blue text-white" : "text-text-secondary hover:bg-background-secondary-default hover:text-text-primary",
             )}
           >
             <RiSettings3Line className="size-5 shrink-0" aria-hidden />
@@ -386,7 +392,7 @@ export default function AdminSidebar({
           {collapsed ? (
             <IconButton size="small" icon={isDark ? RiMoonLine : RiSunLine} aria-label={`Switch to ${isDark ? "light" : "dark"} mode`} onClick={onToggleTheme} />
           ) : (
-            <div role="group" aria-label="Appearance" className="inline-flex shrink-0 gap-0.5 rounded-full bg-theme-toggle-sidebar-background p-0.5">
+            <div role="group" aria-label="Appearance" className="inline-flex shrink-0 gap-0.5 rounded-full border border-site-line bg-theme-toggle-sidebar-background p-0.5 dark:border-white/10">
               {(["light", "dark"] as const).map((mode) => {
                 const selected = (mode === "dark") === isDark;
                 const Icon = mode === "dark" ? RiMoonLine : RiSunLine;
@@ -398,8 +404,8 @@ export default function AdminSidebar({
                     aria-label={`${mode} mode`}
                     onClick={() => !selected && onToggleTheme?.()}
                     className={cx(
-                      "flex size-7 items-center justify-center rounded-full transition outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
-                      selected ? "bg-theme-toggle-sidebar-selected-background text-text-primary shadow-xs" : "text-foreground-icon-tertiary hover:text-text-primary",
+                      "flex size-7 items-center justify-center rounded-[50%] transition outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
+                      selected ? "bg-play-blue text-white" : "text-foreground-icon-tertiary hover:text-text-primary",
                     )}
                   >
                     <Icon className="size-4" aria-hidden />
@@ -410,7 +416,7 @@ export default function AdminSidebar({
           )}
         </div>
 
-        <div className={cx("flex items-center gap-2.5 rounded-2xl bg-background-secondary-default p-2", collapsed && "justify-center")}>
+        <div className={cx("flex items-center gap-2.5 rounded-site-media border border-site-line bg-background-secondary-default p-2 dark:border-white/10", collapsed && "justify-center")}>
           <UserAvatar size="md" src={user?.photoURL} name={name} />
           {!collapsed && (
             <>

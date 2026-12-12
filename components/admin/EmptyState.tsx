@@ -19,12 +19,12 @@ export function EmptyState({ title, description, icon: Icon = RiInboxLine, actio
     <div
       role="status"
       className={cx(
-        "flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-separator-border bg-background-secondary-default/50 px-6 text-center",
+        "flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-site-line bg-background-secondary-default/50 px-6 text-center dark:border-white/15",
         fill ? "h-full min-h-[160px]" : "py-10",
         className,
       )}
     >
-      <span className="flex size-10 items-center justify-center rounded-full bg-background-primary-default text-foreground-icon-secondary shadow-xs">
+      <span className="flex size-10 items-center justify-center rounded-lg border border-site-line bg-background-primary-default text-foreground-icon-secondary dark:border-white/10">
         <Icon className="size-5" aria-hidden />
       </span>
       <p className="text-body-semibold text-text-primary">{title}</p>

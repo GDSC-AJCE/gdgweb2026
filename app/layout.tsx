@@ -1,19 +1,27 @@
 import type { Metadata } from "next";
-import { Urbanist, Roboto_Mono } from "next/font/google";
+import { Roboto_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SmoothScrollProvider from "@/components/providers/SmoothScrollProvider";
-import GoogleLabsPreloader from "@/components/GoogleLabsPreloader";
+import GuideMascot from "@/components/site/guide/GuideMascot";
+import NextStop from "@/components/site/guide/NextStop";
+import SitePreloader from "@/components/site/SitePreloader";
+import SiteTransitions from "@/components/site/SiteTransitions";
 import { AuthProvider } from "@/context/AuthContext";
 import { DialogProvider } from "@/context/DialogContext";
 import { ThemeProvider, ThemeInitScript } from "@/context/ThemeContext";
 import { Toaster } from "@/components/ui/sonner";
 
-const urbanist = Urbanist({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
-  variable: "--font-urbanist",
+// Display and body face: General Sans (Fontshare, free commercial licence — see public/fonts/general-sans/FFL.txt).
+// Exposed as --font-urbanist too so legacy `font-urbanist` utilities keep resolving.
+const generalSans = localFont({
+  src: [
+    { path: "../public/fonts/general-sans/GeneralSans-Variable.woff2", weight: "200 700", style: "normal" },
+    { path: "../public/fonts/general-sans/GeneralSans-VariableItalic.woff2", weight: "200 700", style: "italic" },
+  ],
+  variable: "--font-general-sans",
   display: "swap",
 });
 
@@ -72,21 +80,20 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="light" data-theme="light" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      </head>
-      <body className={`${urbanist.className} ${urbanist.variable} ${robotoMono.variable} bg-background text-foreground antialiased min-h-screen flex flex-col selection:bg-sky-pop/20 selection:text-foreground`}>
+      <body className={`${generalSans.className} ${generalSans.variable} ${robotoMono.variable} bg-background text-foreground antialiased min-h-screen flex flex-col selection:bg-tag-blue selection:text-foreground`}>
         <ThemeInitScript />
         <SmoothScrollProvider>
-          <GoogleLabsPreloader />
           <ThemeProvider>
             <AuthProvider>
               <DialogProvider>
+                <SitePreloader />
+                <SiteTransitions />
                 <Navbar />
                 <main className="flex-1">
                   {children}
+                  <NextStop />
                 </main>
+                <GuideMascot />
                 <Footer />
                 <Toaster position="bottom-right" />
               </DialogProvider>

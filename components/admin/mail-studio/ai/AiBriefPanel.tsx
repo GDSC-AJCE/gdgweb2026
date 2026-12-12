@@ -194,7 +194,7 @@ export function AiBriefPanel({ brief, events, eventsLoaded, onPickEvent, onChang
                   onClick={() => onChange({ tone: t.value })}
                   className={cx(
                     "rounded-full px-3 py-1.5 text-caption-1-medium transition outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
-                    selected ? "bg-text-primary text-background-primary-default" : "bg-background-secondary-default text-text-secondary hover:text-text-primary",
+                    selected ? "bg-play-blue text-white" : "bg-background-secondary-default text-text-secondary hover:text-text-primary",
                   )}
                 >
                   {t.label}

@@ -62,22 +62,19 @@ All autonomous agents operating in this repository must comply with the executio
 
 ## 🎨 3. Design System Constraints & Brand Tokens (`design.md`)
 
-All generated components, pages, and UI modifications must adhere strictly to the **GDG AJCE Modern White Tech** design system:
+All generated components, pages, and UI modifications must adhere to the **GDG AJCE "Campus Sky"** design system (full spec in `design.md`, tokens in `styles/site.css`):
 
 | Token | Value / Spec | Role & Usage |
 | :--- | :--- | :--- |
-| **Foundation Canvas** | `#f8fafc` (`Modern White / Crisp Slate`) | Default clean, luminous canvas across all public routes. |
-| **Elevated Surfaces** | `#ffffff` (`Pure White`) | Bento cards, modal dialogs, and feature panels with clean subtle borders (`#e2e8f0`). |
-| **Hairline Borders** | `#e2e8f0` / `#cbd5e1` | Crisp 1px borders on cards, buttons, and sections. |
-| **Primary Text / Ink** | `#0f172a` (`Razor-Sharp Slate Ink`) | Primary typography and headings. Secondary text: `#64748b`. |
-| **Emerald Green** | `#10B981` | Positive status highlights, community badges, accent pills. |
-| **Electric Google Blue** | `#2563EB` | Primary interactive highlights, action chips, and links. |
-| **Crimson / Coral** | `#EF4444` | High-visibility CTA buttons, urgent alerts, and notifications. |
-| **Gold / Sunshine** | `#F59E0B` | Event highlights, trophies, and awards. |
-| **Typography** | `Urbanist` (Primary font family) | High-clarity geometric sans with modern tracking. |
-| **Radii: Pills / Buttons**| `50px` (`rounded-full`) | Floating navigation pill, primary action buttons, status chips. |
-| **Radii: Bento Cards** | `24px` to `36px` | Feature cards, hero cards, leaderboard containers. |
-| **Radii: Nested Items** | `16px` to `20px` | Inner rows, contributor badges, ticket cards. |
+| **Canvas** | `#ffffff` | All public routes. Structure comes from space, not lines. |
+| **Ink / Body / Muted** | `#141414` / `#57575c` / `#6e6e75` | Titles, body copy, kickers. |
+| **Surfaces** | `#f3f7fe` (`site-wash`), `#e6effd` (`site-fill`), `#dbe6f7` (`site-line`) | Cards, stage panels, hairlines. |
+| **Google accents** | Blue `#4285f4`, Red `#ea4335`, Yellow `#fbbc04`, Green `#34a853` | Artwork, play elements and status only. |
+| **Soft tags** | `#feefc3`, `#d9e7fd`, `#fbdcd9`, `#d5efdc`, `#e9defc` | Category/status pills (`Badge` `tag-*` variants). |
+| **Typography** | General Sans for titles (`.site-title`) and body | Kickers: 14px sentence case (`.site-kicker`). |
+| **Radii** | Pill buttons/tags; 12 / 16 / 24 / 32px (`rounded-site-control/media/card/panel`) | Controls, media, cards, panels. |
+| **Buttons** | `Button` keycaps `blue` / `yellow` / `green` / `red` / `frame` + `square` / `square-lg` sizes | Primary / secondary public actions. |
+| **Artwork** | `Mascot` (rig from `rive/mascot/`), `BlockTile`, `GdgCapsules`, `HillsBackdrop`, `IconTile` in `components/site/` | The only decorative artwork. |
 
 ### 🧩 Component Library Rules & Guidelines (`@/components/ui`)
 

@@ -1,72 +1,49 @@
 "use client";
 
-import { useSearchParams, useRouter } from "next/navigation";
-import { useEffect, Suspense } from "react";
+import { Suspense, useEffect, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import LoadingSpinner from "@/components/LoadingSpinner";
+import SkyHeader from "@/components/site/SkyHeader";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 
-function VerifyCertificateRedirect() {
-  const searchParams = useSearchParams();
+function VerifyCertificate() {
+  const id = useSearchParams().get("id");
   const router = useRouter();
-  const id = searchParams.get("id");
 
   useEffect(() => {
-    if (id) {
-      router.replace(`/verify/${encodeURIComponent(id)}`);
-    }
+    if (id) router.replace(`/verify/${encodeURIComponent(id)}`);
   }, [id, router]);
 
-  if (!id) {
-    return (
-      <div className="min-h-screen bg-[#f5f1e4] flex items-center justify-center p-6 text-[#2c2e2a]">
-        <div className="p-8 rounded-[32px] bg-white border border-[#d5d5d4] max-w-md w-full text-center shadow-xs">
-          <h2 className="text-xl font-bold text-[#2c2e2a] mb-2">Certificate Verification</h2>
-          <p className="text-xs text-[#80827f] mb-6">
-            Please provide a valid certificate credential ID to verify authenticity.
-          </p>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const input = (e.currentTarget.elements.namedItem("certId") as HTMLInputElement)?.value.trim();
-              if (input) router.push(`/verify/${encodeURIComponent(input)}`);
-            }}
-            className="space-y-3"
-          >
-            <input
-              type="text"
-              name="certId"
-              placeholder="e.g. GDG-2026-N8N-4892"
-              required
-              className="w-full px-4 py-2.5 rounded-full bg-[#f5f1e4] border border-[#d5d5d4] text-xs text-[#2c2e2a] font-mono placeholder-[#80827f] focus:outline-hidden focus:border-[#2ba0ff]"
-            />
-            <button
-              type="submit"
-              className="w-full py-2.5 rounded-full bg-[#2c2e2a] hover:bg-black text-white text-xs font-semibold transition"
-            >
-              Verify Certificate
-            </button>
-          </form>
-        </div>
-      </div>
-    );
-  }
+  if (id) return <LoadingSpinner text="Checking the certificate..." />;
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const entered = String(new FormData(event.currentTarget).get("certId") ?? "").trim();
+    if (entered) router.push(`/verify/${encodeURIComponent(entered)}`);
+  };
 
   return (
-    <div className="min-h-screen bg-[#f5f1e4] flex items-center justify-center">
-      <LoadingSpinner />
-    </div>
+    <SkyHeader title="Is it real?" tone="green" description="Type the number printed on a GDG AJCE certificate to see who earned it, and for what.">
+      <form onSubmit={submit} className="flex w-full max-w-[520px] flex-wrap gap-3">
+        <label htmlFor="certId" className="sr-only">
+          Certificate number
+        </label>
+        <Input id="certId" name="certId" placeholder="GDG-2026-N8N-4892" required className="h-11 min-w-[220px] flex-1 border-site-line bg-white text-[15px] focus-visible:border-g-blue" />
+        <Button type="submit" variant="blue" size="square">
+          Check it
+        </Button>
+      </form>
+    </SkyHeader>
   );
 }
 
 export default function VerifyCertificatePage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-[#f5f1e4] flex items-center justify-center">
-          <LoadingSpinner />
-        </div>
-      }
-    >
-      <VerifyCertificateRedirect />
-    </Suspense>
+    <main className="min-h-[70vh] bg-white">
+      <Suspense fallback={<LoadingSpinner />}>
+        <VerifyCertificate />
+      </Suspense>
+    </main>
   );
 }

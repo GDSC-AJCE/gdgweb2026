@@ -165,7 +165,7 @@ function ButtonCard({
                 onClick={() => onChange({ textColor: hex })}
                 className={cx(
                   "rounded-full border border-separator-border px-3 py-1 text-caption-1-medium",
-                  button.textColor.toUpperCase() === hex ? "bg-text-primary text-background-primary-default" : "text-text-secondary",
+                  button.textColor.toUpperCase() === hex ? "bg-play-blue text-white" : "text-text-secondary",
                 )}
               >
                 {hex === "#FFFFFF" ? "White" : "Dark"}

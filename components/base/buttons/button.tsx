@@ -85,8 +85,8 @@ const styles = sortCx({
 
   // Base shape per size (used when label is present OR medium icon-only).
   size: {
-    medium: "h-9 rounded-2lg p-2 text-body-medium",
-    small:  "h-8 rounded-lg px-2 py-1.5 text-body-medium",
+    medium: "h-9 rounded-full p-2 text-body-medium",
+    small:  "h-8 rounded-full px-2 py-1.5 text-body-medium",
     xs:     "h-6 rounded-sm px-2 text-caption-1-semibold",
   },
 
@@ -116,12 +116,12 @@ const styles = sortCx({
 
   variant: {
     primary: [
-      "bg-button-primary text-text-white shadow-xs",
+      "keycap bg-button-primary text-text-white [--keycap-edge:var(--color-accent-700)]",
       "disabled:text-button-primary-disabled-foreground disabled:shadow-none",
       "aria-disabled:text-button-primary-disabled-foreground aria-disabled:shadow-none",
     ].join(" "),
     danger: [
-      "bg-button-danger text-text-white shadow-xs",
+      "keycap bg-button-danger text-text-white [--keycap-edge:var(--color-play-red-edge)]",
       "disabled:text-foreground-disabled-danger disabled:shadow-none",
       "aria-disabled:text-foreground-disabled-danger aria-disabled:shadow-none",
     ].join(" "),

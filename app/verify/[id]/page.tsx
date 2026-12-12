@@ -4,21 +4,14 @@ import { use, useEffect, useState, useRef } from "react";
 import { db } from "@/lib/firebase";
 import { collectionGroup, query, where, getDocs, doc, getDoc } from "firebase/firestore";
 import { motion } from "framer-motion";
-import {
-    CheckCircle2,
-    XCircle,
-    Download,
-    Share2,
-    Calendar,
-    ShieldCheck,
-    Award,
-    Copy,
-    Check
-} from "lucide-react";
+import Link from "next/link";
+import { Check, CheckCircle2, Copy, Download, Share2 } from "lucide-react";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import { useDialog } from "@/context/DialogContext";
 import QRCode from "qrcode";
-import GoogleBadge from "@/components/GoogleBadge";
+import CertificateFacts from "@/components/certificates/CertificateFacts";
+import SkyHeader from "@/components/site/SkyHeader";
+import { Button } from "@/components/ui/Button";
 
 interface CertificateData {
     certificateId: string;
@@ -342,120 +335,79 @@ export default function VerifyPage({
     if (loading) {
         return (
             <main className="min-h-screen flex items-center justify-center">
-                <LoadingSpinner size="lg" text="Validating credential cryptographic signature..." />
+                <LoadingSpinner size="lg" text="Checking the certificate..." />
             </main>
         );
     }
 
     if (!certificate) {
         return (
-            <main className="min-h-screen flex items-center justify-center p-4">
-                <div className="max-w-md w-full bg-[#ffffff] border border-[#d5d5d4] rounded-3xl p-8 text-center shadow-xs">
-                    <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-200">
-                        <XCircle className="w-8 h-8 text-red-500" />
-                    </div>
-                    <GoogleBadge label="Record Not Found" variant="red" />
-                    <h1 className="text-2xl font-bold text-[#2c2e2a] mt-4 mb-2">Invalid Credential</h1>
-                    <p className="text-[#80827f] text-sm mb-6 leading-relaxed">
-                        No official certificate with ID <span className="font-mono text-[#2c2e2a]">#{id}</span> was found on the GDG AJCE registry.
-                    </p>
-                    <a
-                        href="/programs"
-                        className="inline-flex items-center justify-center px-6 py-2.5 bg-[#4285F4] hover:bg-[#3367d6] text-white text-xs font-semibold rounded-full transition shadow-xs"
-                    >
-                        Browse GDG Programs
-                    </a>
-                </div>
+            <main className="min-h-[70vh] bg-white">
+                <SkyHeader
+                    title="We can't find that one."
+                    tone="red"
+                    description={<>There is no GDG AJCE certificate with the number <span className="font-medium text-site-ink">{id}</span>. Check it for typos and try again.</>}
+                >
+                    <Button asChild variant="blue" size="square">
+                        <Link href="/verify/certificate">Try another number</Link>
+                    </Button>
+                </SkyHeader>
             </main>
         );
     }
 
     if (certificate.revoked) {
         return (
-            <main className="min-h-screen flex items-center justify-center p-4">
-                <div className="max-w-md w-full bg-[#ffffff] border border-red-200 rounded-3xl p-8 text-center shadow-xs">
-                    <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-200">
-                        <XCircle className="w-8 h-8 text-red-500" />
-                    </div>
-                    <GoogleBadge label="Credential Revoked" variant="red" />
-                    <h1 className="text-3xl font-extrabold text-[#2c2e2a] mt-4 mb-3">Certificate Deauthorized</h1>
-                    <p className="text-[#80827f] text-sm mb-6">
-                        This credential has been officially revoked and is no longer valid.
-                    </p>
+            <main className="min-h-[70vh] bg-white">
+                <SkyHeader title="No longer valid." tone="red" description="The chapter has withdrawn this certificate." />
+                <section className="mx-auto max-w-[680px] px-5 pb-24 pt-8" aria-label="Certificate details">
                     {certificate.revokedReason && (
-                        <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-left mb-8">
-                            <span className="text-xs font-mono font-bold text-red-600 uppercase tracking-widest block mb-1">Revocation Rationale</span>
-                            <p className="text-[#2c2e2a] text-sm">{certificate.revokedReason}</p>
-                        </div>
+                        <p className="mb-5 rounded-site-card bg-tag-red p-6 text-[16px] text-site-ink">{certificate.revokedReason}</p>
                     )}
-                    <div className="p-6 bg-[#ffffff] rounded-3xl border border-[#d5d5d4] text-left shadow-xs">
-                        <div className="flex justify-between py-2 border-b border-[#f5f1e4]">
-                            <span className="text-xs text-[#80827f] font-mono">Issued To</span>
-                            <span className="text-sm font-medium text-[#2c2e2a]">{certificate.recipientName}</span>
-                        </div>
-                        <div className="flex justify-between py-2 border-b border-[#f5f1e4]">
-                            <span className="text-xs text-[#80827f] font-mono">Event</span>
-                            <span className="text-sm font-medium text-[#2c2e2a]">{certificate.eventTitle}</span>
-                        </div>
-                        <div className="flex justify-between py-2">
-                            <span className="text-xs text-[#80827f] font-mono">Certificate ID</span>
-                            <span className="text-sm font-mono text-[#80827f]">#{id}</span>
-                        </div>
-                    </div>
-                </div>
+                    <CertificateFacts facts={[["Issued to", certificate.recipientName], ["Event", certificate.eventTitle], ["Certificate number", id]]} />
+                </section>
             </main>
         );
     }
 
+    const issuedOn = certificate.issueDate || (certificate.issuedAt?.toDate ? certificate.issuedAt.toDate() : new Date()).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    const copyId = () => {
+        navigator.clipboard.writeText(id);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+    };
+
     return (
-        <main className="min-h-screen text-[#0f172a] relative overflow-hidden pb-32">
-            <div className="google-ambient-bg pointer-events-none" />
+        <main className="bg-white">
+            <SkyHeader
+                title={certificate.recipientName}
+                eyebrow={
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-tag-green px-3 py-1.5 text-site-ink">
+                        <CheckCircle2 className="h-4 w-4 text-play-green" aria-hidden /> Verified GDG certificate
+                    </span>
+                }
+                description={certificate.eventTitle}
+            >
+                <Button type="button" variant="blue" size="square" onClick={handleDownload}>
+                    <Download className="h-4 w-4" /> Download
+                </Button>
+                <Button type="button" variant="yellow" size="square" onClick={handleShare}>
+                    <Share2 className="h-4 w-4" /> Share the link
+                </Button>
+            </SkyHeader>
 
-            <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-20">
-                {/* Verified Header Badge */}
-                <motion.div
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="text-center mb-10"
-                >
-                    <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 mb-4 shadow-lg shadow-emerald-500/5">
-                        <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-                        <span className="text-emerald-700 font-semibold text-xs tracking-wide">
-                            Official Google Developer Groups Credential
-                        </span>
-                    </div>
-
-                    <h1 className="text-3xl md:text-5xl font-black text-[#0f172a] tracking-tight mb-2">
-                        {certificate.recipientName}
-                    </h1>
-                    <div className="flex items-center justify-center gap-2 text-xs font-mono text-[#64748b]">
-                        <span>Credential ID:</span>
-                        <span className="text-[#2563EB] font-bold">#{id}</span>
-                        <button
-                            onClick={() => {
-                                navigator.clipboard.writeText(id);
-                                setCopied(true);
-                                setTimeout(() => setCopied(false), 2000);
-                            }}
-                            className="p-1 rounded-md hover:bg-slate-100 text-slate-500 hover:text-slate-900 transition"
-                            title="Copy ID"
-                        >
-                            {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-                        </button>
-                    </div>
-                </motion.div>
-
+            <div className="mx-auto max-w-[1000px] px-5 pb-24 pt-8">
                 {/* 1:1 Responsive Certificate Preview Card */}
                 <motion.div
                     initial={{ opacity: 0, scale: 0.98 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.15 }}
-                    className="relative max-w-4xl mx-auto mb-12"
+                    className="relative mx-auto mb-6"
                 >
                     <div
                         ref={certificateRef}
                         data-cert-container="true"
-                        className="relative mx-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-lg border border-slate-200 bg-white select-none [container-type:inline-size]"
+                        className="relative mx-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-[var(--site-shadow-lift)] border border-site-line bg-white select-none [container-type:inline-size]"
                         style={{
                             width: "100%",
                             maxWidth: "960px",
@@ -551,90 +503,32 @@ export default function VerifyPage({
                     </div>
                 </motion.div>
 
-                {/* Credential Metadata Breakdown */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 }}
-                    className="max-w-2xl mx-auto space-y-6"
-                >
-                    <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
-                        <div className="flex items-center gap-3 mb-6">
-                            <div className="p-2 rounded-xl bg-blue-50 border border-blue-200 text-[#2563EB]">
-                                <ShieldCheck className="w-5 h-5" />
-                            </div>
-                            <h3 className="text-base font-bold text-[#0f172a] tracking-wide">Registry Details</h3>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
-                            <div>
-                                <span className="text-[11px] font-mono text-slate-400 uppercase tracking-wider block mb-1">Recipient Name</span>
-                                <p className="text-[#0f172a] font-semibold">{certificate.recipientName}</p>
-                            </div>
-                            <div>
-                                <span className="text-[11px] font-mono text-slate-400 uppercase tracking-wider block mb-1">Associated Event</span>
-                                <p className="text-[#0f172a] font-semibold">{certificate.eventTitle}</p>
-                            </div>
-                            <div>
-                                <span className="text-[11px] font-mono text-slate-400 uppercase tracking-wider block mb-1">Recipient Email</span>
-                                <p className="text-[#0f172a] font-semibold">{certificate.recipientEmail || "Protected"}</p>
-                            </div>
-                            <div>
-                                <span className="text-[11px] font-mono text-slate-400 uppercase tracking-wider block mb-1">Issuance Date</span>
-                                <p className="text-[#0f172a] font-semibold">
-                                    {certificate.issueDate || (certificate.issuedAt?.toDate ? certificate.issuedAt.toDate().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }))}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Actions */}
-                    <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                        <button
-                            onClick={handleDownload}
-                            className="flex items-center justify-center gap-2 px-8 py-3.5 bg-[#2563EB] hover:bg-[#1d4ed8] text-white font-semibold text-sm rounded-full transition-all shadow-md hover:scale-[1.02] cursor-pointer"
-                        >
-                            <Download className="w-4 h-4" />
-                            Download High-Res PNG
-                        </button>
-                        <button
-                            onClick={handleShare}
-                            className="flex items-center justify-center gap-2 px-8 py-3.5 bg-white hover:bg-slate-50 text-[#0f172a] font-semibold text-sm rounded-full transition-all border border-slate-200 hover:scale-[1.02] cursor-pointer shadow-sm"
-                        >
-                            <Share2 className="w-4 h-4" />
-                            Share Verification Link
-                        </button>
-                    </div>
-                </motion.div>
+                <CertificateFacts
+                    facts={[
+                        ["Issued to", certificate.recipientName],
+                        ["Event", certificate.eventTitle],
+                        ["Email", certificate.recipientEmail || "Protected"],
+                        ["Issued on", issuedOn],
+                        [
+                            "Certificate number",
+                            <button key="id" type="button" onClick={copyId} title="Copy the number" className="inline-flex cursor-pointer items-center gap-2 rounded-site-control text-left focus-visible:outline-2 focus-visible:outline-g-blue">
+                                {id}
+                                {copied ? <Check className="h-4 w-4 text-play-green" aria-label="Copied" /> : <Copy className="h-4 w-4 text-site-muted" aria-hidden />}
+                            </button>,
+                        ],
+                    ]}
+                />
             </div>
 
-            {/* Progress overlay */}
             {isDownloading && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md">
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="bg-[#1e1f20] border border-zinc-800 rounded-3xl p-8 max-w-sm w-full mx-6 text-center shadow-2xl relative overflow-hidden"
-                    >
-                        <div className="w-16 h-16 bg-[#2563EB]/10 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-[#2563EB]/20">
-                            <Download className="w-8 h-8 text-[#2563EB] animate-bounce" />
+                <div className="fixed inset-0 z-[100] grid place-items-center bg-sky-top/80 px-5 backdrop-blur-md" role="status">
+                    <div className="w-full max-w-sm rounded-site-panel bg-white p-8 text-center shadow-[var(--site-shadow-lift)]">
+                        <p className="site-title text-[24px]">Making your picture</p>
+                        <p className="mt-1 text-[15px] text-site-body">{downloadStatus}</p>
+                        <div className="mt-6 h-3 overflow-hidden rounded-full bg-site-fill">
+                            <div className="h-full origin-left bg-play-blue transition-transform duration-300" style={{ transform: `scaleX(${downloadProgress / 100})` }} />
                         </div>
-                        <h3 className="text-lg font-bold text-white mb-1">Rendering Artifact</h3>
-                        <p className="text-zinc-400 text-xs mb-6">{downloadStatus}</p>
-
-                        <div className="w-full bg-zinc-800 h-2 rounded-full overflow-hidden mb-2">
-                            <motion.div
-                                className="h-full bg-gradient-to-r from-[#2563EB] to-[#10B981]"
-                                initial={{ width: 0 }}
-                                animate={{ width: `${downloadProgress}%` }}
-                                transition={{ duration: 0.3 }}
-                            />
-                        </div>
-                        <div className="flex justify-between items-center text-[10px] font-mono text-zinc-500 uppercase tracking-widest">
-                            <span>Processing</span>
-                            <span className="text-[#2563EB] font-bold">{downloadProgress}%</span>
-                        </div>
-                    </motion.div>
+                    </div>
                 </div>
             )}
         </main>

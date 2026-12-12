@@ -53,51 +53,52 @@ export default function RestrictedAccessCard({
   };
 
   return (
-    <div className="p-8 sm:p-12 rounded-bento bg-card border border-border shadow-xs space-y-6 select-none max-w-2xl mx-auto my-6 text-center text-card-foreground">
+    <div className="admin-surface p-8 sm:p-12 space-y-6 select-none max-w-2xl mx-auto my-6 text-center text-text-primary">
       {/* Icon Badge */}
-      <div className="relative w-16 h-16 rounded-full bg-coral-pop/10 border border-coral-pop/20 flex items-center justify-center mx-auto shadow-xs">
-        <ShieldAlert className="w-8 h-8 text-coral-pop" />
-        <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center border-2 border-card">
-          <Lock className="w-3 h-3 text-sunshine-pop" />
+      <div className="relative w-16 h-16 bg-tag-red border border-g-red/30 flex items-center justify-center mx-auto">
+        <ShieldAlert className="w-8 h-8 text-g-red" />
+        <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-text-primary text-background-primary-default flex items-center justify-center">
+          <Lock className="w-3 h-3 text-g-yellow" />
         </div>
       </div>
 
       {/* Title */}
       <div className="space-y-2">
-        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+        <p className="site-kicker text-g-red">Restricted</p>
+        <h2 className="site-title text-[26px] leading-[1.1] sm:text-[32px]">
           {details.name} Access Restricted
         </h2>
-        <p className="text-sm text-muted-foreground max-w-lg mx-auto leading-relaxed">
+        <p className="text-sm text-text-secondary max-w-lg mx-auto leading-relaxed">
           {details.description}
         </p>
       </div>
 
       {/* Role Comparison Card */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left p-4 rounded-2xl bg-muted border border-border">
-        <div className="space-y-1 p-3 rounded-xl bg-card border border-border">
+      <div className="grid grid-cols-1 sm:grid-cols-2 overflow-hidden rounded-xl text-left border border-site-line dark:border-white/10 sm:divide-x divide-y sm:divide-y-0 divide-site-line dark:divide-white/10">
+        <div className="space-y-1 p-4 bg-background-secondary-default">
           <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-fresh-grass" />
-            <span className="text-xs font-bold text-foreground">Your Role: Core Member</span>
+            <div className="w-2 h-2 rounded-full bg-g-green" />
+            <span className="text-xs font-bold text-text-primary">Your Role: Core Member</span>
           </div>
-          <p className="text-[11px] text-muted-foreground leading-normal">
+          <p className="text-[11px] text-text-secondary leading-normal">
             Access to Events, Execom Directory, and Applications Pipeline.
           </p>
         </div>
 
-        <div className="space-y-1 p-3 rounded-xl bg-card border border-border">
+        <div className="space-y-1 p-4 bg-background-secondary-default">
           <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-coral-pop" />
-            <span className="text-xs font-bold text-foreground">Required: Super Admin</span>
+            <div className="w-2 h-2 rounded-full bg-g-red" />
+            <span className="text-xs font-bold text-text-primary">Required: Super Admin</span>
           </div>
-          <p className="text-[11px] text-muted-foreground leading-normal">
+          <p className="text-[11px] text-text-secondary leading-normal">
             User permission delegation, Treasury ledger, and audit trail.
           </p>
         </div>
       </div>
 
       {/* Alternative suggestion */}
-      <p className="text-xs text-muted-foreground">
-        💡 <span className="font-semibold text-foreground">{details.coreAlternative}</span>
+      <p className="text-xs text-text-secondary">
+        💡 <span className="font-semibold text-text-primary">{details.coreAlternative}</span>
       </p>
 
       {/* Navigation Buttons */}
@@ -112,8 +113,8 @@ Open {details.alternativeTab === "events" ? "Events & Workshops" : details.alter
       </div>
 
       {/* Testing mode prompt */}
-      <div className="pt-4 border-t border-border text-[11px] font-mono text-muted-foreground flex items-center justify-center gap-1.5">
-        <Sparkles className="w-3.5 h-3.5 text-sky-pop" />
+      <div className="pt-4 border-t border-site-line dark:border-white/10 text-[11px] font-mono text-text-secondary flex items-center justify-center gap-1.5">
+        <Sparkles className="w-3.5 h-3.5 text-g-blue" />
         <span>Testing mode: Switch to <b>Chapter Admin</b> via the bottom-left dock to view this tab.</span>
       </div>
     </div>

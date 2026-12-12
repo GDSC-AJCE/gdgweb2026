@@ -4,7 +4,7 @@ See [AGENTS.md](file:///d:/DEV/GDG/newwebsite/AGENTS.md) for complete invariants
 
 ## Invariants & Guardrails
 - **100% Google Ecosystem:** Exclusively Cloud Firestore, Firebase Auth (Google SSO), Firebase Storage, and Google Gemini API (`@google/genai`). Never introduce third-party auth or databases.
-- **Design System:** Warm Cream Paper canvas (`#f5f1e4`), pure white cards (`#ffffff`), rounded geometry (`36px`–`50px`), and brand colors (Grass Green `#8ed462`, Coral Pop `#ff705d`, Sky Pop `#2ba0ff`, Sunshine Yellow `#ffd600`).
+- **Design System:** "Campus Sky" — white canvas, ink `#141414` General Sans titles, pale sky rounded cards, coloured keycap buttons and pill tags, GDG mascot, capsules and hills artwork; Google colours (Blue `#4285f4`, Red `#ea4335`, Yellow `#fbbc04`, Green `#34a853`) only in artwork, buttons, play elements (hero sky and tiles, footer letters, block tiles, skate track, journey cards, next-stop strips) and status. Shared public components live in `components/site/`, tokens in `styles/site.css`; see `design.md`.
 - **CodeRabbit Workflow:** `.coderabbit.yaml` defines assertive PR reviews, SkillSpector security checks, and stack integrity gates.
 - **Runtime Guardrails:** All user prompts and AI generation must validate through `lib/guardrails.ts`.
 
