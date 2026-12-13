@@ -9,6 +9,8 @@ import {
   subscribeCohortStatuses,
   type CohortStatusMap,
 } from "@/lib/execom-cohorts";
+import PageVisibilityGuard from "@/components/PageVisibilityGuard";
+import VisibleSection from "@/components/site/VisibleSection";
 import PageHero, { DEFAULT_HERO_PHOTOS } from "@/components/site/PageHero";
 import { Button } from "@/components/ui/Button";
 import { useTeamRoster } from "@/components/team/useTeamRoster";
@@ -92,55 +94,65 @@ export default function TeamPage() {
   const currentRange = cohortRange(currentCohort);
 
   return (
-    <div className="bg-white">
-      <PageHero
-        kicker="The Execom"
-        title={"The builders behind\nGDG AJCE."}
-        tone="green"
-        description="Student organisers, track leads, designers and community operators running workshops, study jams and open-source projects across Amal Jyothi College of Engineering."
-        photos={DEFAULT_HERO_PHOTOS}
-      >
-        <Button asChild variant="blue" size="square">
-          <Link href="#core-team">
-            Meet the team <ArrowDown className="h-4 w-4" />
-          </Link>
-        </Button>
-        <Button asChild variant="frame" size="square" className="bg-white">
-          <Link href="#roles">How we&apos;re organised</Link>
-        </Button>
-      </PageHero>
+    <PageVisibilityGuard pageId="team">
+      <div className="bg-white">
+        <VisibleSection page="team" id="header">
+          <PageHero
+            kicker="The Execom"
+            title={"The builders behind\nGDG AJCE."}
+            tone="green"
+            description="Student organisers, track leads, designers and community operators running workshops, study jams and open-source projects across Amal Jyothi College of Engineering."
+            photos={DEFAULT_HERO_PHOTOS}
+          >
+            <Button asChild variant="blue" size="square">
+              <Link href="#core-team">
+                Meet the team <ArrowDown className="h-4 w-4" />
+              </Link>
+            </Button>
+            <Button asChild variant="frame" size="square" className="bg-white">
+              <Link href="#roles">How we&apos;re organised</Link>
+            </Button>
+          </PageHero>
+        </VisibleSection>
 
-      <TeamLeadRow
-        leads={chapterLeads}
-        cohortRangeLabel={currentRange}
-        stats={[
-          { label: "Members", value: currentMembers.length },
-          { label: "Leads", value: coordinatorsAndMentors.length },
-          { label: "Teams", value: Math.max(teamFilterOptions.length - 1, 0) },
-        ]}
-      />
+        <VisibleSection page="team" id="members">
+          <TeamLeadRow
+            leads={chapterLeads}
+            cohortRangeLabel={currentRange}
+            stats={[
+              { label: "Members", value: currentMembers.length },
+              { label: "Leads", value: coordinatorsAndMentors.length },
+              { label: "Teams", value: Math.max(teamFilterOptions.length - 1, 0) },
+            ]}
+          />
 
-      <TeamCoreGrid
-        members={filteredCoreMembers}
-        filterOptions={teamFilterOptions}
-        selectedFilter={selectedTeamFilter}
-        onFilterChange={setSelectedTeamFilter}
-        cohortRangeLabel={currentRange}
-      />
+          <TeamCoreGrid
+            members={filteredCoreMembers}
+            filterOptions={teamFilterOptions}
+            selectedFilter={selectedTeamFilter}
+            onFilterChange={setSelectedTeamFilter}
+            cohortRangeLabel={currentRange}
+          />
 
-      <TeamCoordinators members={coordinatorsList} />
+          <TeamCoordinators members={coordinatorsList} />
 
-      <TeamRolesGrid members={currentMembers} />
+          <TeamRolesGrid members={currentMembers} />
+        </VisibleSection>
 
-      <TeamArchive
-        years={previousCohorts}
-        activeYear={activeArchiveYear}
-        onYearChange={setSelectedArchiveYear}
-        members={archiveMembers}
-        cohortStatuses={cohortStatuses}
-      />
+        <VisibleSection page="team" id="archive">
+          <TeamArchive
+            years={previousCohorts}
+            activeYear={activeArchiveYear}
+            onYearChange={setSelectedArchiveYear}
+            members={archiveMembers}
+            cohortStatuses={cohortStatuses}
+          />
+        </VisibleSection>
 
-      <TeamJoinCta />
-    </div>
+        <VisibleSection page="team" id="join">
+          <TeamJoinCta />
+        </VisibleSection>
+      </div>
+    </PageVisibilityGuard>
   );
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import PageVisibilityGuard from "@/components/PageVisibilityGuard";
+import { useSiteVisibility } from "@/context/SiteVisibilityContext";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Input } from "@/components/ui/Input";
@@ -825,11 +827,14 @@ function ColorSwatch({
 
 // ─── Main Page ─────────────────────────────────────────────────────────────────
 export default function DesignSystemPage() {
+  const { isSectionEnabled } = useSiteVisibility();
   const [switchOn, setSwitchOn] = useState(false);
   const [checked, setChecked] = useState(false);
   const [inputVal, setInputVal] = useState("");
 
   return (
+    <PageVisibilityGuard pageId="designSystem">
+    {isSectionEnabled("designSystem", "showcase") && (
     <TooltipProvider>
       <div className="min-h-screen bg-[#f5f1e4]">
         {/* Header */}
@@ -856,7 +861,7 @@ export default function DesignSystemPage() {
           {/* ── COLOR SYSTEM ── */}
           <Section
             title="Color System"
-            description="GDG AJCE Warm Paper design tokens — the single source of truth for all UI."
+            description="GDG AJCE Warm Paper design tokens - the single source of truth for all UI."
           >
             <div className="space-y-6">
               <div>
@@ -891,7 +896,7 @@ export default function DesignSystemPage() {
           {/* ── TYPOGRAPHY ── */}
           <Section
             title="Typography"
-            description="Inter at every scale — from 9px micro-labels to 215px display."
+            description="Inter at every scale - from 9px micro-labels to 215px display."
           >
             <div className="space-y-4">
               <div className="p-6 bg-white rounded-3xl border border-[#e5e1d5] space-y-6 overflow-hidden">
@@ -902,24 +907,24 @@ export default function DesignSystemPage() {
                 </div>
                 <div className="space-y-3">
                   <p className="text-4xl font-bold tracking-tight text-[#2c2e2a]">
-                    Heading Large — Build with Google
+                    Heading Large - Build with Google
                   </p>
                   <p className="text-2xl font-semibold text-[#2c2e2a]">
-                    Heading Medium — Innovate Together
+                    Heading Medium - Innovate Together
                   </p>
                   <p className="text-xl font-medium text-[#2c2e2a]">
-                    Heading Small — Learn. Connect. Grow.
+                    Heading Small - Learn. Connect. Grow.
                   </p>
                   <p className="text-base text-[#2c2e2a]">
-                    Body — The GDG on Campus AJCE community empowers students
+                    Body - The GDG on Campus AJCE community empowers students
                     with Google technologies.
                   </p>
                   <p className="text-sm text-[#80827f]">
-                    Body Small — Join 500+ members exploring AI, Cloud, Android,
+                    Body Small - Join 500+ members exploring AI, Cloud, Android,
                     and Web development.
                   </p>
                   <p className="text-xs text-[#80827f] font-semibold uppercase tracking-widest">
-                    Micro Label — Google Developer Groups
+                    Micro Label - Google Developer Groups
                   </p>
                 </div>
               </div>
@@ -1127,7 +1132,7 @@ export default function DesignSystemPage() {
           {/* ── CARDS ── */}
           <Section
             title="Cards"
-            description="Bento-style cards with 36px radius — the foundation of the layout system."
+            description="Bento-style cards with 36px radius - the foundation of the layout system."
           >
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Card>
@@ -1239,7 +1244,7 @@ export default function DesignSystemPage() {
                 <Card>
                   <CardContent className="pt-6">
                     <p className="text-sm text-[#80827f]">
-                      60+ events hosted — hackathons, workshops, study jams, and
+                      60+ events hosted - hackathons, workshops, study jams, and
                       speaker sessions.
                     </p>
                   </CardContent>
@@ -1430,7 +1435,7 @@ export default function DesignSystemPage() {
           {/* ── BORDER RADII ── */}
           <Section
             title="Border Radii"
-            description="GDG's radius hierarchy — from inner items to full pill buttons."
+            description="GDG's radius hierarchy - from inner items to full pill buttons."
           >
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
               {[
@@ -1638,5 +1643,7 @@ import { Skeleton, SkeletonText } from "@/components/base/skeleton/skeleton"`}
         </div>
       </div>
     </TooltipProvider>
+    )}
+    </PageVisibilityGuard>
   );
 }

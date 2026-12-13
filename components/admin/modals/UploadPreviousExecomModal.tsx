@@ -606,7 +606,7 @@ Add to Queue
                           </td>
                           <td className="px-4 py-2.5 font-mono text-[10px] text-text-tertiary">{cand.dept}</td>
                           <td className="px-4 py-2.5 text-[11px] text-text-tertiary truncate max-w-[180px]">
-                            {cand.email || "—"}
+                            {cand.email || "-"}
                           </td>
                           <td className="px-4 py-2.5 text-right">
                             <IconButton type="button" icon={Trash2} size="medium" aria-label="Remove from queue" onClick={() => handleRemoveRow(cand.id)} title="Remove from queue" />

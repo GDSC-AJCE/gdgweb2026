@@ -77,7 +77,7 @@ const TAB_METADATA: Record<AdminTab, { title: string; subtitle: string }> = {
   },
   website: {
     title: "Website Configuration",
-    subtitle: "Toggle and manage homepage sections and visibility.",
+    subtitle: "Switch public pages and their sections on or off.",
   },
   users: {
     title: "Members & Permissions",

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { Award, LogOut, PanelRight, Shield, User } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useSiteVisibility } from "@/context/SiteVisibilityContext";
 import { db } from "@/lib/firebase";
 import { cn } from "@/lib/utils";
 import GDGLogoMark from "@/components/ui/GDGLogoMark";
@@ -60,6 +61,7 @@ function isActive(pathname: string, href: string): boolean {
 export default function Navbar() {
   const pathname = usePathname() ?? "/";
   const { user, userData, googleSignIn, logOut, loading } = useAuth();
+  const { isLinkEnabled } = useSiteVisibility();
   const [menuOpen, setMenuOpen] = useState(false);
   const [driveOpen, setDriveOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -108,7 +110,7 @@ export default function Navbar() {
   const menuLinks: NavLink[] = [
     ...PRIMARY_LINKS,
     ...(driveOpen ? [{ href: "/execom", label: "Join the Execom", badge: "Hiring" }] : []),
-  ];
+  ].filter(({ href }) => isLinkEnabled(href));
 
   if (isAdminRoute) return null;
 
@@ -132,6 +134,7 @@ export default function Navbar() {
 
           <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
             {PRIMARY_LINKS.slice(1).map((link, i) => {
+              if (!isLinkEnabled(link.href)) return null;
               const accent = NAV_ACCENTS[i % NAV_ACCENTS.length];
               const active = isActive(pathname, link.href);
               return (
@@ -160,7 +163,7 @@ export default function Navbar() {
           </nav>
 
           <div className="flex items-center gap-2">
-            {driveOpen && (
+            {driveOpen && isLinkEnabled("/execom") && (
               <Link
                 href="/execom"
                 className="hidden rounded-full bg-tag-green px-3 py-1.5 text-[13px] font-medium text-site-ink sm:inline-block"

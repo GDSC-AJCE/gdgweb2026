@@ -199,10 +199,10 @@ export default function FundTracker({ funds, loading, onAddClick, onRefresh, isW
                                             {fund.reason}
                                         </td>
                                         <td className="p-4 text-zinc-400">
-                                            {fund.destination || fund.source || "—"}
+                                            {fund.destination || fund.source || "-"}
                                         </td>
                                         <td className="p-4 font-mono text-zinc-400 text-[11px]">
-                                            {fund.date || (fund.createdAt?.toDate ? fund.createdAt.toDate().toLocaleDateString() : "—")}
+                                            {fund.date || (fund.createdAt?.toDate ? fund.createdAt.toDate().toLocaleDateString() : "-")}
                                         </td>
                                         <td className="p-4 text-right pr-6 font-bold font-mono text-sm">
                                             <span className={isIncome ? "text-[#34A853]" : "text-white"}>

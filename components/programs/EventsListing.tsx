@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ArrowUpRight, Award } from "lucide-react";
+import PageVisibilityGuard from "@/components/PageVisibilityGuard";
+import VisibleSection from "@/components/site/VisibleSection";
 import PageHero, { DEFAULT_HERO_PHOTOS } from "@/components/site/PageHero";
 import SiteSection from "@/components/site/SiteSection";
 import { CardGridSkeleton, SiteEmpty, SiteError } from "@/components/site/States";
@@ -41,6 +43,13 @@ const HERO_COPY: Record<ListingMode, HeroCopy> = {
     description:
       "Look back at the workshops, talks and hackathons the chapter has run. Attended one? Your certificate is waiting in your profile.",
   },
+};
+
+/** Page and section ids in lib/site-visibility.ts. */
+const VISIBILITY: Record<ListingMode, { page: string; current: string; past: string }> = {
+  all: { page: "programs", current: "activeEvents", past: "archivedEvents" },
+  current: { page: "programsOngoing", current: "eventsGrid", past: "eventsGrid" },
+  past: { page: "programsPast", current: "eventsGrid", past: "eventsGrid" },
 };
 
 const isCurrent = (e: PublicEvent) => e.phase === "live" || e.phase === "upcoming";
@@ -90,11 +99,13 @@ function OfficialPageAction() {
 function HeroActions({ mode }: { mode: ListingMode }) {
   if (mode === "past") {
     return (
-      <Button asChild variant="blue" size="square">
-        <Link href="/profile/certificates">
-          <Award className="h-4 w-4" aria-hidden /> View my certificates
-        </Link>
-      </Button>
+      <VisibleSection page="programsPast" id="certificateBanner">
+        <Button asChild variant="blue" size="square">
+          <Link href="/profile/certificates">
+            <Award className="h-4 w-4" aria-hidden /> View my certificates
+          </Link>
+        </Button>
+      </VisibleSection>
     );
   }
   return (
@@ -123,6 +134,7 @@ export default function EventsListing({ mode }: { mode: ListingMode }) {
   useEffect(load, [load]);
 
   const copy = HERO_COPY[mode];
+  const ids = VISIBILITY[mode];
   const current = events ? sortCurrent(events.filter(isCurrent)) : [];
   const past = events ? events.filter((e) => e.phase === "past") : [];
 
@@ -144,82 +156,90 @@ export default function EventsListing({ mode }: { mode: ListingMode }) {
   const status = renderBody();
 
   return (
-    <div className="bg-white">
-      <PageHero
-        kicker={copy.kicker}
-        title={copy.title}
-        tone="red"
-        description={copy.description}
-        photos={mode === "all" ? DEFAULT_HERO_PHOTOS : false}
-      >
-        <HeroActions mode={mode} />
-        <Button asChild variant="frame" size="square" className="bg-white">
-          <a href={OFFICIAL_GDG_EVENT_URL} target="_blank" rel="noopener noreferrer">
-            Official GDG page <ArrowUpRight className="h-4 w-4" aria-hidden />
-          </a>
-        </Button>
-      </PageHero>
+    <PageVisibilityGuard pageId={ids.page}>
+      <div className="bg-white">
+        <VisibleSection page={ids.page} id="header">
+          <PageHero
+            kicker={copy.kicker}
+            title={copy.title}
+            tone="red"
+            description={copy.description}
+            photos={mode === "all" ? DEFAULT_HERO_PHOTOS : false}
+          >
+            <HeroActions mode={mode} />
+            <Button asChild variant="frame" size="square" className="bg-white">
+              <a href={OFFICIAL_GDG_EVENT_URL} target="_blank" rel="noopener noreferrer">
+                Official GDG page <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </a>
+            </Button>
+          </PageHero>
 
-      <div className="bg-white px-4 pt-10 sm:pt-12">
-        <ProgramsNavTabs />
+          <div className="bg-white px-4 pt-10 sm:pt-12">
+            <ProgramsNavTabs />
+          </div>
+        </VisibleSection>
+
+        {status ? (
+          <SiteSection id="upcoming" className="pt-10 sm:pt-12">{status}</SiteSection>
+        ) : (
+          <>
+            {mode !== "past" && (
+              <VisibleSection page={ids.page} id={ids.current}>
+                <SiteSection
+                  id="upcoming"
+                  kicker={mode === "all" ? "Upcoming & live" : `${current.length} on the calendar`}
+                  title={mode === "all" ? "Coming up next." : "Live & upcoming events."}
+                  className="pt-10 sm:pt-12"
+                >
+                  {current.length === 0 ? (
+                    <SiteEmpty
+                      title="Nothing scheduled right now"
+                      description="We're cooking up the next session. Browse past events or follow the official GDG page for announcements."
+                      action={
+                        mode === "current" ? (
+                          <Button asChild variant="frame" size="square">
+                            <Link href="/programs/past">Browse past events</Link>
+                          </Button>
+                        ) : (
+                          <OfficialPageAction />
+                        )
+                      }
+                    />
+                  ) : mode === "all" ? (
+                    <EventGrid events={current} />
+                  ) : (
+                    <FilteredEventGrid events={current} noun="events" />
+                  )}
+                </SiteSection>
+              </VisibleSection>
+            )}
+
+            {mode !== "current" && (
+              <VisibleSection page={ids.page} id={ids.past}>
+                <SiteSection
+                  id="past"
+                  kicker={`${past.length} concluded`}
+                  title="Past events."
+                  description="Workshops, talks and hackathons we've already run."
+                  className={mode === "past" ? "pt-10 sm:pt-12" : "bg-white"}
+                >
+                  {past.length === 0 ? (
+                    <SiteEmpty title="No past events yet" description="Concluded events will be archived here." />
+                  ) : (
+                    <FilteredEventGrid events={past} noun="past events" />
+                  )}
+                </SiteSection>
+              </VisibleSection>
+            )}
+          </>
+        )}
+
+        <section className="bg-white pb-20 sm:pb-28" aria-label="Official GDG event page">
+          <div className="mx-auto w-full max-w-[1120px] px-4 sm:px-6">
+            <OfficialPageCard />
+          </div>
+        </section>
       </div>
-
-      {status ? (
-        <SiteSection id="upcoming" className="pt-10 sm:pt-12">{status}</SiteSection>
-      ) : (
-        <>
-          {mode !== "past" && (
-            <SiteSection
-              id="upcoming"
-              kicker={mode === "all" ? "Upcoming & live" : `${current.length} on the calendar`}
-              title={mode === "all" ? "Coming up next." : "Live & upcoming events."}
-              className="pt-10 sm:pt-12"
-            >
-              {current.length === 0 ? (
-                <SiteEmpty
-                  title="Nothing scheduled right now"
-                  description="We're cooking up the next session. Browse past events or follow the official GDG page for announcements."
-                  action={
-                    mode === "current" ? (
-                      <Button asChild variant="frame" size="square">
-                        <Link href="/programs/past">Browse past events</Link>
-                      </Button>
-                    ) : (
-                      <OfficialPageAction />
-                    )
-                  }
-                />
-              ) : mode === "all" ? (
-                <EventGrid events={current} />
-              ) : (
-                <FilteredEventGrid events={current} noun="events" />
-              )}
-            </SiteSection>
-          )}
-
-          {mode !== "current" && (
-            <SiteSection
-              id="past"
-              kicker={`${past.length} concluded`}
-              title="Past events."
-              description="Workshops, talks and hackathons we've already run."
-              className={mode === "past" ? "pt-10 sm:pt-12" : "bg-white"}
-            >
-              {past.length === 0 ? (
-                <SiteEmpty title="No past events yet" description="Concluded events will be archived here." />
-              ) : (
-                <FilteredEventGrid events={past} noun="past events" />
-              )}
-            </SiteSection>
-          )}
-        </>
-      )}
-
-      <section className="bg-white pb-20 sm:pb-28" aria-label="Official GDG event page">
-        <div className="mx-auto w-full max-w-[1120px] px-4 sm:px-6">
-          <OfficialPageCard />
-        </div>
-      </section>
-    </div>
+    </PageVisibilityGuard>
   );
 }

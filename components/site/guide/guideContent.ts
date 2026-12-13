@@ -167,10 +167,11 @@ export function findStop(pathname: string): GuideStop | undefined {
   return EXTRA_STOPS.find(matches) ?? GUIDE_STOPS.find(matches);
 }
 
-/** Where the tour goes after this path. */
-export function findNextStop(pathname: string): GuideStop | undefined {
+/** Where the tour goes after this path, past pages that are switched off. */
+export function findNextStop(pathname: string, isOpen: (href: string) => boolean): GuideStop | undefined {
   const stop = findStop(pathname);
   if (!stop) return undefined;
   const index = GUIDE_STOPS.findIndex(({ label }) => label === stop.label);
-  return GUIDE_STOPS[(index + 1) % GUIDE_STOPS.length];
+  const ahead = [...GUIDE_STOPS.slice(index + 1), ...GUIDE_STOPS.slice(0, index + 1)];
+  return ahead.find(({ href, label }) => label !== stop.label && isOpen(href));
 }

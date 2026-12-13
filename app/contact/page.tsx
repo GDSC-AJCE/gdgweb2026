@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import PageVisibilityGuard from "@/components/PageVisibilityGuard";
+import VisibleSection from "@/components/site/VisibleSection";
 import SiteSection from "@/components/site/SiteSection";
 import PageHero from "@/components/site/PageHero";
 import { Button } from "@/components/ui/Button";
@@ -16,29 +18,39 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="bg-white">
-      <PageHero
-        kicker="Contact"
-        title="Say hello."
-        tone="red"
-        description="Speaker opportunities, workshop partnerships, hackathons or community tracks: reach the GDG AJCE organising team here."
-      >
-        <Button asChild variant="blue" size="square">
-          <a href="#message">Send a message</a>
-        </Button>
-        <Button asChild variant="frame" size="square" className="bg-white">
-          <a href={`mailto:${CHAPTER_EMAIL}`}>{CHAPTER_EMAIL}</a>
-        </Button>
-      </PageHero>
+    <PageVisibilityGuard pageId="contact">
+      <div className="bg-white">
+        <VisibleSection page="contact" id="header">
+          <PageHero
+            kicker="Contact"
+            title="Say hello."
+            tone="red"
+            description="Speaker opportunities, workshop partnerships, hackathons or community tracks: reach the GDG AJCE organising team here."
+          >
+            <Button asChild variant="blue" size="square">
+              <a href="#message">Send a message</a>
+            </Button>
+            <Button asChild variant="frame" size="square" className="bg-white">
+              <a href={`mailto:${CHAPTER_EMAIL}`}>{CHAPTER_EMAIL}</a>
+            </Button>
+          </PageHero>
+        </VisibleSection>
 
-      <ContactChannels />
-      <ContactOrganizers />
+        <VisibleSection page="contact" id="infoColumn">
+          <ContactChannels />
+          <ContactOrganizers />
+        </VisibleSection>
 
-      <SiteSection id="message">
-        <ContactMessage />
-      </SiteSection>
+        <VisibleSection page="contact" id="contactForm">
+          <SiteSection id="message">
+            <ContactMessage />
+          </SiteSection>
+        </VisibleSection>
 
-      <ContactExtras />
-    </div>
+        <VisibleSection page="contact" id="extras">
+          <ContactExtras />
+        </VisibleSection>
+      </div>
+    </PageVisibilityGuard>
   );
 }

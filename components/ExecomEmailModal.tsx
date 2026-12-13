@@ -69,7 +69,7 @@ We were impressed by your passion, technical foundation, and drive to build stud
 
 Welcome aboard! Let's build and inspire together. 🚀
 
-— *The GDG AJCE Executive Committee*`,
+- *The GDG AJCE Executive Committee*`,
     },
     rejected: {
         subject: "Update on your GDG AJCE Execom Application",
@@ -87,7 +87,7 @@ After thoughtful review of all applications, we are unable to offer you a core t
 
 Thank you for being an active part of our tech community.
 
-— *The GDG AJCE Team*`,
+- *The GDG AJCE Team*`,
     },
     pending: {
         subject: "Your GDG Application – Status Update",
@@ -99,7 +99,7 @@ Our team will finalize evaluations shortly and communicate the next steps.
 
 Thank you for your patience!
 
-— *The GDG AJCE Team*`,
+- *The GDG AJCE Team*`,
     },
 };
 

@@ -1073,7 +1073,7 @@ Base SVG
                                                 return (
                                                     <option key={p.id} value={p.id}>
                                                         {issued ? "✓ [ISSUED] " : "○ "}
-                                                        {p.name} — {p.email} {p.department ? `(${p.department})` : ""}
+                                                        {p.name} - {p.email} {p.department ? `(${p.department})` : ""}
                                                     </option>
                                                 );
                                             })
@@ -1147,7 +1147,7 @@ Add Text
                                         <NativeSelect value={selectedElementId} onChange={(e) => setSelectedElementId(e.target.value)} className="w-full">
                                             {elements.map((el) => (
                                                 <option key={el.id} value={el.id}>
-                                                    {el.visible ? "👁 " : "🚫 "}
+                                                    {el.visible ? "" : "[Hidden] "}
                                                     {el.label} {el.isCustom ? "(Custom)" : ""}
                                                 </option>
                                             ))}

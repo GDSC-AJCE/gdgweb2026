@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, X } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useSiteVisibility } from "@/context/SiteVisibilityContext";
 import { cn } from "@/lib/utils";
 import { findNextStop, GUIDE_STOPS } from "./guideContent";
 
@@ -16,7 +17,8 @@ interface GuideMenuProps {
 
 /** Click the mascot in the corner to choose where to go. */
 export default function GuideMenu({ pathname, isOpen, side, onOpenChange, onHide }: GuideMenuProps) {
-  const next = findNextStop(pathname);
+  const { isLinkEnabled } = useSiteVisibility();
+  const next = findNextStop(pathname, isLinkEnabled);
   return (
     <Popover open={isOpen} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
@@ -40,7 +42,7 @@ export default function GuideMenu({ pathname, isOpen, side, onOpenChange, onHide
         </div>
         <nav aria-label="Guide">
           <ul>
-            {GUIDE_STOPS.map(({ href, label, strip }) => {
+            {GUIDE_STOPS.filter(({ href }) => isLinkEnabled(href)).map(({ href, label, strip }) => {
               const isCurrent = pathname === href;
               return (
                 <li key={href}>

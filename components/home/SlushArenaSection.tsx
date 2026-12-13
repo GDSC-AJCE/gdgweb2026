@@ -12,7 +12,7 @@ export default function SlushArenaSection() {
       name: "Naveen Thomas",
       dept: "CSE • 3rd Year",
       points: "2,840 PTS",
-      badge: "Gemini Master 🥇",
+      badge: "Gemini Master",
       color: "bg-[#ffd731]", // Sunburst
     },
     {
@@ -20,7 +20,7 @@ export default function SlushArenaSection() {
       name: "Riya Elizabeth",
       dept: "IT • 4th Year",
       points: "2,610 PTS",
-      badge: "Cloud Architect 🥈",
+      badge: "Cloud Architect",
       color: "bg-[#ffffff]", // Paper White
     },
     {
@@ -28,7 +28,7 @@ export default function SlushArenaSection() {
       name: "Alen Joy",
       dept: "AI & DS • 2nd Year",
       points: "2,380 PTS",
-      badge: "TensorFlow Ace 🥉",
+      badge: "TensorFlow Ace",
       color: "bg-[#e9ccff]", // Lavender
     },
   ];

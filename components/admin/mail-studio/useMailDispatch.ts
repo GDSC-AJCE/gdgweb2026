@@ -38,7 +38,7 @@ export function useEmailPreview(
     }
     if (!record.content.trim()) {
       setHtml("");
-      setError("This template has no HTML yet — open it in the Visual Editor and save.");
+      setError("This template has no HTML yet - open it in the Visual Editor and save.");
       return;
     }
     const current = ++seq.current;
@@ -141,7 +141,7 @@ export function useMailSender(onRecipientResult: (email: string, ok: boolean) =>
   const handleEvent = useCallback(
     (type: string, payload: unknown) => {
       if (type === "start") {
-        setProgress((p) => ({ ...p, statusText: "Connected — sending…" }));
+        setProgress((p) => ({ ...p, statusText: "Connected - sending…" }));
       } else if (type === "progress") {
         const e = payload as ProgressEvent;
         onRecipientResult(e.recipient.email, e.success);
@@ -161,7 +161,7 @@ export function useMailSender(onRecipientResult: (email: string, ok: boolean) =>
           ...p,
           running: false,
           finished: true,
-          statusText: `Done — ${e.successCount} sent, ${e.failCount} failed.`,
+          statusText: `Done - ${e.successCount} sent, ${e.failCount} failed.`,
         }));
       } else if (type === "cancelled") {
         setProgress((p) => ({ ...p, running: false, finished: true, statusText: "Sending stopped." }));

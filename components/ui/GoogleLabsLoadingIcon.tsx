@@ -8,7 +8,7 @@ import { motion } from "framer-motion";
 // =============================================================================
 
 // 1. Blue Sinusoidal Wavy Rosette (14-wave scallop)
-function RosettePath({ r = 40, amp = 6.5, numWaves = 14, cx = 50, cy = 50 }: { r?: number; amp?: number; numWaves?: number; cx?: number; cy?: number }) {
+export function RosettePath({ r = 40, amp = 6.5, numWaves = 14, cx = 50, cy = 50 }: { r?: number; amp?: number; numWaves?: number; cx?: number; cy?: number }) {
   const steps = 140;
   let d = "";
   for (let i = 0; i <= steps; i++) {
@@ -22,7 +22,7 @@ function RosettePath({ r = 40, amp = 6.5, numWaves = 14, cx = 50, cy = 50 }: { r
 }
 
 // 2. Yellow Chamfered Hexagon (Exact SVG path from hero/physics playground)
-function HexagonPath() {
+export function HexagonPath() {
   return (
     <path
       d="M 46 10.3 
@@ -38,7 +38,7 @@ function HexagonPath() {
 }
 
 // 3. Orange 4-Lobed Organic Clover
-function CloverPath() {
+export function CloverPath() {
   return (
     <g fill="currentColor">
       <circle cx="50" cy="27" r="21" />
@@ -51,13 +51,13 @@ function CloverPath() {
 }
 
 // 4. Sunshine 8-Petal Daisy Starburst
-function DaisyPath() {
+export function DaisyPath({ centerColor = "#FCE72D" }: { centerColor?: string }) {
   return (
     <g fill="currentColor" transform="translate(50, 50)">
       {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
         <ellipse key={deg} cx="0" cy="-28" rx="8" ry="15" transform={`rotate(${deg})`} />
       ))}
-      <circle cx="0" cy="0" r="14" fill="#FCE72D" />
+      <circle cx="0" cy="0" r="14" fill={centerColor} />
     </g>
   );
 }

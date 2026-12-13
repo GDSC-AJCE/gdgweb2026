@@ -11,6 +11,7 @@ import SitePreloader from "@/components/site/SitePreloader";
 import SiteTransitions from "@/components/site/SiteTransitions";
 import { AuthProvider } from "@/context/AuthContext";
 import { DialogProvider } from "@/context/DialogContext";
+import { SiteVisibilityProvider } from "@/context/SiteVisibilityContext";
 import { ThemeProvider, ThemeInitScript } from "@/context/ThemeContext";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: "GDG AJCE — Google Developer Groups on Campus",
+    title: "GDG AJCE - Google Developer Groups on Campus",
     description: "Student developer community building with Google AI, Cloud, Android, Web, and Open Source at Amal Jyothi College of Engineering.",
     url: "https://gdgajce.vercel.app",
     siteName: "GDG AJCE",
@@ -62,7 +63,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "GDG AJCE — Google Developer Groups on Campus",
+    title: "GDG AJCE - Google Developer Groups on Campus",
     description: "Student developer community building with Google AI, Cloud, Android, Web, and Open Source at Amal Jyothi College of Engineering.",
   },
 };
@@ -85,18 +86,20 @@ export default function RootLayout({
         <SmoothScrollProvider>
           <ThemeProvider>
             <AuthProvider>
-              <DialogProvider>
-                <SitePreloader />
-                <SiteTransitions />
-                <Navbar />
-                <main className="flex-1">
-                  {children}
-                  <NextStop />
-                </main>
-                <GuideMascot />
-                <Footer />
-                <Toaster position="bottom-right" />
-              </DialogProvider>
+              <SiteVisibilityProvider>
+                <DialogProvider>
+                  <SitePreloader />
+                  <SiteTransitions />
+                  <Navbar />
+                  <main className="flex-1">
+                    {children}
+                    <NextStop />
+                  </main>
+                  <GuideMascot />
+                  <Footer />
+                  <Toaster position="bottom-right" />
+                </DialogProvider>
+              </SiteVisibilityProvider>
             </AuthProvider>
           </ThemeProvider>
         </SmoothScrollProvider>

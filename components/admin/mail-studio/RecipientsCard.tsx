@@ -56,7 +56,7 @@ export function RecipientsCard({ state, disabled }: { state: RecipientsState; di
         id="mail-recipients-heading"
         icon={RiGroupLine}
         title="Recipients"
-        description="Import from a Google Sheet, Excel or CSV — columns Name, Email, Team."
+        description="Import from a Google Sheet, Excel or CSV - columns Name, Email, Team."
         actions={
           recipients.length > 0 ? (
             <Button variant="ghost" size="small" leadingIcon={RiCloseLine} onClick={state.clear} disabled={disabled}>
@@ -246,7 +246,7 @@ export function RecipientsCard({ state, disabled }: { state: RecipientsState; di
                           {initials(r.name, r.email)}
                         </span>
                         <div className="min-w-0">
-                          <p className="truncate text-body-medium text-text-primary">{r.name || "—"}</p>
+                          <p className="truncate text-body-medium text-text-primary">{r.name || "-"}</p>
                           <p className="truncate font-mono text-caption-1-regular text-text-secondary">
                             {r.email}
                             {r.isValid === false && <span className="ml-1 text-text-error-primary">(invalid)</span>}
@@ -254,7 +254,7 @@ export function RecipientsCard({ state, disabled }: { state: RecipientsState; di
                         </div>
                       </div>
                     </td>
-                    <td className="hidden px-2 py-2.5 text-body-regular text-text-secondary md:table-cell">{r.category || r.team || "—"}</td>
+                    <td className="hidden px-2 py-2.5 text-body-regular text-text-secondary md:table-cell">{r.category || r.team || "-"}</td>
                     <td className="px-4 py-2.5 text-right">
                       <StatusPill tone={STATUS_TONE[r.status] ?? "neutral"}>{r.status}</StatusPill>
                     </td>

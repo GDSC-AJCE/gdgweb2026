@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { FaGithub, FaInstagram, FaLinkedinIn, FaWhatsapp } from "react-icons/fa6";
+import { useSiteVisibility } from "@/context/SiteVisibilityContext";
 import FooterLetters from "@/components/site/footer/FooterLetters";
 import FooterPlayground from "@/components/site/footer/FooterPlayground";
 import Reveal from "@/components/site/Reveal";
@@ -62,6 +63,7 @@ const externalProps = (href: string) => (href.startsWith("http") ? { target: "_b
 /** Public footer: a pile of blocks to play with, the links, and the name in letters that are all mascots. */
 export default function Footer() {
   const pathname = usePathname() ?? "/";
+  const { isLinkEnabled } = useSiteVisibility();
   if (pathname.startsWith("/admin")) return null;
 
   return (
@@ -98,7 +100,7 @@ export default function Footer() {
                 <nav key={col.title} aria-label={col.title}>
                   <p className="site-kicker mb-4 text-site-muted">{col.title}</p>
                   <ul className="flex flex-col gap-2.5">
-                    {col.links.map((link) => (
+                    {col.links.filter(({ href }) => isLinkEnabled(href)).map((link) => (
                       <li key={link.href}>
                         <Link
                           href={link.href}

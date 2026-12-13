@@ -121,11 +121,6 @@ export default function ScrollDrawnPath({ containerRef }: ScrollDrawnPathProps) 
           <stop offset="93%" stopColor="#10B981" stopOpacity="1" />
           <stop offset="100%" stopColor="#10B981" stopOpacity="1" />
         </linearGradient>
-
-        {/* Lightweight SVG Shadow filter */}
-        <filter id="pathGlow" x="-10%" y="-10%" width="120%" height="120%">
-          <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#0f172a" floodOpacity="0.08" />
-        </filter>
       </defs>
 
       {/* Background track (faint dashed trail) */}
@@ -147,7 +142,6 @@ export default function ScrollDrawnPath({ containerRef }: ScrollDrawnPathProps) 
         strokeWidth={26}
         strokeLinecap="round"
         strokeLinejoin="round"
-        filter="url(#pathGlow)"
         style={{
           pathLength,
           willChange: "stroke-dashoffset",

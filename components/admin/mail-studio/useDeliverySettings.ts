@@ -91,7 +91,7 @@ export function useDeliverySettings(): DeliverySettingsState {
         online: Boolean(data.success),
         loading: false,
         message: data.success
-          ? `Gateway online · ${data.remainingDailyQuota ?? "—"} emails left today`
+          ? `Gateway online · ${data.remainingDailyQuota ?? "-"} emails left today`
           : data.error || "Gateway connection failed",
       });
     } catch (err) {

@@ -169,7 +169,7 @@ export async function generateEmailWithGemini(
 
   const systemInstruction = `You are the Lead Communications Officer & Creative Developer for Google Developer Groups (GDG) on Campus AJCE (Amal Jyothi College of Engineering).
 You write captivating, highly engaging, community-first emails for developers and students.
-You format content to fit the official GDG AJCE Shortlisted Template layout—a high-converting, battle-tested layout with:
+You format content to fit the official GDG AJCE Shortlisted Template layout, a high-converting, battle-tested layout with:
 1. An official GDG Header banner
 2. A punchy Headline (h1)
 3. Personalized opening greeting ("Dear {{name}},") followed by 2-3 engaging body paragraphs

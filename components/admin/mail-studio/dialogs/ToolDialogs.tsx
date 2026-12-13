@@ -161,7 +161,7 @@ export function SetupGuideDialog({ open, onOpenChange, senderEmail }: BaseProps 
       <DialogContent className={cx(dialogSurface, "flex max-h-[88vh] max-w-2xl flex-col")}>
         <DialogHeader>
           <DialogTitle className="text-title-3-semibold text-text-primary">Apps Script Gateway setup</DialogTitle>
-          <DialogDescription className="text-body-regular text-text-secondary">Sends through our Google Workspace account — no app passwords needed.</DialogDescription>
+          <DialogDescription className="text-body-regular text-text-secondary">Sends through our Google Workspace account - no app passwords needed.</DialogDescription>
         </DialogHeader>
         <ol className="list-decimal space-y-1.5 pl-5 text-xs text-text-primary">
           <li>Open script.google.com while signed in as {senderEmail} and create a project.</li>

@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { useAuth } from "@/context/AuthContext";
+import PageVisibilityGuard from "@/components/PageVisibilityGuard";
+import { useSiteVisibility } from "@/context/SiteVisibilityContext";
 import CustomFormRenderer from "@/components/CustomFormRenderer";
 import { resolveName } from "@/lib/utils";
 import { GDG_EXECOM_2026 } from "@/lib/data/TeamData";
@@ -29,6 +31,7 @@ import {
 
 export default function ExecomPage() {
     const { user, userData, loading: authLoading, googleSignIn } = useAuth();
+    const { isSectionEnabled } = useSiteVisibility();
     
     const [submitting, setSubmitting] = useState(false);
     const [submitted, setSubmitted] = useState(false);
@@ -209,6 +212,10 @@ export default function ExecomPage() {
 
     if (!driveSettings?.isOpen) {
         return <ExecomClosed title={driveSettings?.title} description={driveSettings?.description} />;
+    }
+
+    if (!isSectionEnabled("execom", "applicationPortal")) {
+        return <PageVisibilityGuard pageId="execom" sectionId="applicationPortal">{null}</PageVisibilityGuard>;
     }
 
     if (!user) {

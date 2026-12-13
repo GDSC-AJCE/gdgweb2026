@@ -11,11 +11,11 @@ import GoogleBadge from "../GoogleBadge";
 const DEFAULT_TEMPLATES: Record<string, { subject: string; body: string }> = {
     accepted: {
         subject: "🎉 Welcome to Google Developer Groups (GDG) Core Team!",
-        body: `# Welcome to GDG Core, {{name}}! 🚀\n\nWe are excited to share that your application for the **Google Developer Groups (GDG)** Core Committee has been **accepted**!\n\n## Next Steps:\n1. **Onboarding Meetup**: Watch your inbox for calendar invites.\n2. **Discord / Slack Access**: You'll receive invitations to our internal organizers channel.\n3. **First Sprint**: We are gearing up for upcoming workshops and hackathons!\n\nWelcome to the team!\n\n— *GDG Lead & Core Organizers*`,
+        body: `# Welcome to GDG Core, {{name}}! 🚀\n\nWe are excited to share that your application for the **Google Developer Groups (GDG)** Core Committee has been **accepted**!\n\n## Next Steps:\n1. **Onboarding Meetup**: Watch your inbox for calendar invites.\n2. **Discord / Slack Access**: You'll receive invitations to our internal organizers channel.\n3. **First Sprint**: We are gearing up for upcoming workshops and hackathons!\n\nWelcome to the team!\n\n- *GDG Lead & Core Organizers*`,
     },
     rejected: {
         subject: "Your Google Developer Groups (GDG) Core Application",
-        body: `# Hi {{name}},\n\nThank you for applying to join the **GDG Core Committee**. We appreciate the passion and dedication you brought to your application.\n\nWhile we had an overwhelming number of strong candidates and are unable to offer you a core seat in this cohort, we warmly encourage you to continue attending our sessions and contributing as an active community member.\n\nKeep building and stay connected!\n\n— *GDG Core Team*`,
+        body: `# Hi {{name}},\n\nThank you for applying to join the **GDG Core Committee**. We appreciate the passion and dedication you brought to your application.\n\nWhile we had an overwhelming number of strong candidates and are unable to offer you a core seat in this cohort, we warmly encourage you to continue attending our sessions and contributing as an active community member.\n\nKeep building and stay connected!\n\n- *GDG Core Team*`,
     },
     pending: {
         subject: "GDG Application Status Update",

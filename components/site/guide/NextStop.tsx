@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { ArrowRight } from "lucide-react";
+import { useSiteVisibility } from "@/context/SiteVisibilityContext";
 import { prefersReducedMotion } from "@/lib/reducedMotion";
 import { cn } from "@/lib/utils";
 import { findNextStop, GUIDE_STOPS } from "./guideContent";
@@ -23,7 +24,8 @@ const CLOUDS = [
 export default function NextStop() {
   const pathname = usePathname() ?? "/";
   const router = useRouter();
-  const next = findNextStop(pathname);
+  const { isLinkEnabled } = useSiteVisibility();
+  const next = findNextStop(pathname, isLinkEnabled);
   const [isEager, setIsEager] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

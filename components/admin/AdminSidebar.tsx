@@ -378,7 +378,7 @@ export default function AdminSidebar({
             type="button"
             onClick={() => onSelectTab("website")}
             aria-current={activeTab === "website" ? "page" : undefined}
-            title="Settings"
+            title="Website and pages"
             className={cx(
               "flex items-center rounded-full text-body-medium transition outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
               collapsed ? "size-10 justify-center" : "min-w-0 flex-1 gap-2.5 px-3 py-2 text-left",
@@ -386,7 +386,7 @@ export default function AdminSidebar({
             )}
           >
             <RiSettings3Line className="size-5 shrink-0" aria-hidden />
-            {!collapsed && "Settings"}
+            {!collapsed && "Website & pages"}
           </button>
 
           {collapsed ? (

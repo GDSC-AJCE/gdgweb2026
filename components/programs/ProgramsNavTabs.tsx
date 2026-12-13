@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSiteVisibility } from "@/context/SiteVisibilityContext";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -13,11 +14,12 @@ const TABS = [
 /** Pill segmented navigation between the three public event listings. */
 export default function ProgramsNavTabs({ className }: { className?: string }) {
   const pathname = usePathname();
+  const { isLinkEnabled } = useSiteVisibility();
 
   return (
     <nav aria-label="Event listings" className={cn("flex justify-center", className)}>
       <ul className="inline-flex max-w-full overflow-x-auto gap-1 rounded-full bg-site-fill p-1">
-        {TABS.map((tab) => {
+        {TABS.filter(({ href }) => isLinkEnabled(href)).map((tab) => {
           const isActive = pathname === tab.href;
           return (
             <li key={tab.href} className="shrink-0">
