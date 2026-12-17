@@ -2964,9 +2964,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/coderabbit.yml": {
-    "mtime": 1794426262.0656314,
-    "seen": 1797092361.0705595,
-    "ast_hash": "d90555bcad91a27262657ce9b0a4101a",
+    "mtime": 1797488347.6741219,
+    "seen": 1797488363.8527384,
+    "ast_hash": "7efd9b145d141e67d28c4dae196327f8",
     "semantic_hash": ""
   },
   "lib/gsap.ts": {
@@ -3905,6 +3905,126 @@
     "ast_hash": "19bdbdb21e8750b42789d9fbeb859eb5",
     "semantic_hash": ""
   },
+  "reports/gdg-2026-27-task-report/REPORT.md": {
+    "mtime": 1797488325.8865943,
+    "seen": 1797488363.8534565,
+    "ast_hash": "2999a438875029244cc29b1a6eeca590",
+    "semantic_hash": ""
+  },
+  "reports/gdg-2026-27-task-report/img/about-intro-empty-space.png": {
+    "mtime": 1797487625.454669,
+    "seen": 1797488363.8537173,
+    "ast_hash": "4c0c7a98f71291a4ba71aa24c521fb70",
+    "semantic_hash": ""
+  },
+  "reports/gdg-2026-27-task-report/img/about-pillars.png": {
+    "mtime": 1797487628.2281182,
+    "seen": 1797488363.8537188,
+    "ast_hash": "77d1a852866b55f9b6f9ae201cf506a9",
+    "semantic_hash": ""
+  },
+  "reports/gdg-2026-27-task-report/img/about-why.png": {
+    "mtime": 1797487626.8080323,
+    "seen": 1797488363.85372,
+    "ast_hash": "1f210d5794eeb7fbca376f8e28df9ba2",
+    "semantic_hash": ""
+  },
+  "reports/gdg-2026-27-task-report/img/admin-events-table.png": {
+    "mtime": 1797487672.1374807,
+    "seen": 1797488363.8537214,
+    "ast_hash": "2486d982c68efbc3303e22875fd9e5aa",
+    "semantic_hash": ""
+  },
+  "reports/gdg-2026-27-task-report/img/admin-execom.png": {
+    "mtime": 1797487672.1075208,
+    "seen": 1797488363.8537226,
+    "ast_hash": "eec30707c1a1172efc356cc5df633e19",
+    "semantic_hash": ""
+  },
+  "reports/gdg-2026-27-task-report/img/admin-phone-overview.png": {
+    "mtime": 1797487672.1651921,
+    "seen": 1797488363.853724,
+    "ast_hash": "652d56d6519a38e9e7b57e4ad878568e",
+    "semantic_hash": ""
+  },
+  "reports/gdg-2026-27-task-report/img/admin-website-pages.png": {
+    "mtime": 1797487672.1953466,
+    "seen": 1797488363.8537252,
+    "ast_hash": "f3edf2da0a677ff179e61c77fb37e910",
+    "semantic_hash": ""
+  },
+  "reports/gdg-2026-27-task-report/img/events-all.png": {
+    "mtime": 1797487661.0770047,
+    "seen": 1797488363.8537264,
+    "ast_hash": "fa024e7e1f2e1c6d7d35c0a93ec0bc21",
+    "semantic_hash": ""
+  },
+  "reports/gdg-2026-27-task-report/img/gallery-archive-filter.png": {
+    "mtime": 1797487637.6706314,
+    "seen": 1797488363.8537278,
+    "ast_hash": "3950f6208eac7f1e258926c5486f6e3a",
+    "semantic_hash": ""
+  },
+  "reports/gdg-2026-27-task-report/img/gallery-collection-hackathons.png": {
+    "mtime": 1797487640.320775,
+    "seen": 1797488363.853729,
+    "ast_hash": "809e5805c8e179e4a18d5c136ec4b6f2",
+    "semantic_hash": ""
+  },
+  "reports/gdg-2026-27-task-report/img/gallery-collection-workshops.png": {
+    "mtime": 1797487638.9857776,
+    "seen": 1797488363.85373,
+    "ast_hash": "92b3381b8159f90bc3ded905718695a6",
+    "semantic_hash": ""
+  },
+  "reports/gdg-2026-27-task-report/img/leaderboard-points-cards.png": {
+    "mtime": 1797487650.8792083,
+    "seen": 1797488363.8537314,
+    "ast_hash": "d71514b48d8d67542e759cb9ac0f47bb",
+    "semantic_hash": ""
+  },
+  "reports/gdg-2026-27-task-report/img/leaderboard-rankings.png": {
+    "mtime": 1797487652.1908522,
+    "seen": 1797488363.8537326,
+    "ast_hash": "efc4e3be29f83566c105998ee8dd6c6d",
+    "semantic_hash": ""
+  },
+  "reports/gdg-2026-27-task-report/img/leaderboard-season-stats.png": {
+    "mtime": 1797487649.4901466,
+    "seen": 1797488363.8537335,
+    "ast_hash": "69a00ed871f5ed3ed2aaa5ae15c3cb0f",
+    "semantic_hash": ""
+  },
+  "reports/gdg-2026-27-task-report/img/navbar-menu-open.png": {
+    "mtime": 1797487671.8128583,
+    "seen": 1797488363.853735,
+    "ast_hash": "7fe4ce2e6840f3721208182aba2d62f1",
+    "semantic_hash": ""
+  },
+  "reports/gdg-2026-27-task-report/img/navbar-top.png": {
+    "mtime": 1797487670.3299758,
+    "seen": 1797488363.8537362,
+    "ast_hash": "a078f0aa0da63a1272677e6117475275",
+    "semantic_hash": ""
+  },
+  "reports/gdg-2026-27-task-report/img/team-core-grid.png": {
+    "mtime": 1797487615.6575844,
+    "seen": 1797488363.853737,
+    "ast_hash": "38ad5056b3e97033aa531bfb3136976a",
+    "semantic_hash": ""
+  },
+  "reports/gdg-2026-27-task-report/img/team-lead-row.png": {
+    "mtime": 1797487612.6571908,
+    "seen": 1797488363.8537385,
+    "ast_hash": "0cf2897eeab7b4ebe4f49326e3d360d9",
+    "semantic_hash": ""
+  },
+  "reports/gdg-2026-27-task-report/img/team-previous-initials.png": {
+    "mtime": 1797487614.2693715,
+    "seen": 1797488363.8537397,
+    "ast_hash": "c4b104914ab1c655f1fb7caaccc29094",
+    "semantic_hash": ""
+  },
   "package-lock.json": {
     "mtime": 1796961811.2712145,
     "seen": 1797009601.5766063,
@@ -3912,9 +4032,9 @@
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {
-    "mtime": 1795167299.707646,
-    "seen": 1797009601.5766072,
-    "ast_hash": "7bfd9da55e51a334c57e3d11833b2217",
+    "mtime": 1797133608.610685,
+    "seen": 1797488363.8537471,
+    "ast_hash": "9b21d47904f4ef758703cdb0ec32f0bf",
     "semantic_hash": ""
   }
 }
