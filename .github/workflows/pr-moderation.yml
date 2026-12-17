@@ -1,0 +1,60 @@
+name: PR Moderation & Quality Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Code Quality & Type Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: TypeScript Strict Check
+        run: npx tsc --noEmit
+
+      - name: ESLint Check
+        run: pnpm lint
+
+      - name: Verify Firestore Security Rules
+        run: |
+          if [ -f firestore.rules ] && grep -nE "allow[[:space:]]+write:[[:space:]]*if[[:space:]]+true" firestore.rules; then
+            echo "::error::Security violation: firestore.rules must not contain 'allow write: if true'."
+            exit 1
+          fi
+          echo "Firestore rules check passed."
+
+      - name: Check PR Metadata & Moderation Checklist
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if [ -z "${PR_TITLE// /}" ]; then
+            echo "::error::Pull request title must not be empty."
+            exit 1
+          fi
+          if [ -z "${PR_BODY// /}" ]; then
+            echo "::error::Pull request description must not be empty. Please complete the PR template and moderation checklist."
+            exit 1
+          fi
+          echo "PR metadata check passed. Reminder: verify all moderation & quality checklist items before merging."
