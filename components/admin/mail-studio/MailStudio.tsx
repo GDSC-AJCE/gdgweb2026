@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RiCloseLine, RiFileTextLine, RiGroupLine, RiPriceTag3Line, RiSendPlaneLine } from "@remixicon/react";
 import { toast } from "@/components/ui";
-import GeminiMailStudio from "@/components/admin/tabs/GeminiMailStudio";
 import { useAuth } from "@/context/AuthContext";
-import { humanizeTemplateId, slugifyTemplateId } from "@/lib/mail-templates";
+import { slugifyTemplateId } from "@/lib/mail-templates";
 import { cx } from "@/utils/cx";
+import AiStudio from "./ai/AiStudio";
 import { buildBlankTemplate } from "./blankTemplate";
 import { MessageCard } from "./MessageCard";
 import { PreviewPanel } from "./PreviewPanel";
@@ -149,11 +149,27 @@ export default function MailStudio() {
     [flushEditor, library],
   );
 
-  const saveFromGemini = useCallback(
-    async (id: string, html: string, design: unknown) => {
-      const existing = library.templates.find((t) => t.id === id);
-      const record = await library.saveAs(existing?.name || humanizeTemplateId(id), { content: html, design: design ?? null });
-      if (!record) throw new Error(library.lastError || "Template was not saved.");
+  /* ---------- AI studio bridge ---------- */
+
+  const saveAiDraft = useCallback(
+    async (name: string, html: string, design: unknown, subject: string) => {
+      if (!(await flushEditor())) return false;
+      const record = await library.saveAs(name, { content: html, design: design ?? null, subject });
+      if (!record) return false;
+      toast.success(`Saved “${record.name}”. Add recipients and send when ready.`);
+      setView("compose");
+      return true;
+    },
+    [flushEditor, library],
+  );
+
+  const replaceWithAiDraft = useCallback(
+    async (id: string, html: string, design: unknown, subject: string) => {
+      const record = await library.saveContent({ content: html, design: design ?? null, subject }, id, { external: true });
+      if (!record) return false;
+      toast.success(`“${record.name}” now uses the AI draft.`);
+      setView("compose");
+      return true;
     },
     [library],
   );
@@ -362,23 +378,15 @@ export default function MailStudio() {
 
       {/* ---------------- AI studio ---------------- */}
       <div className={cx(view !== "ai" && "hidden")}>
-        <GeminiMailStudio
-          onSaveAsTemplate={saveFromGemini}
-          onApplyToDispatch={(id, subject) => {
-            if (id && id !== library.activeId) library.select(id);
-            if (subject) setDetails({ subject });
-            setView("compose");
-          }}
-          onOpenInUnlayer={(design, html) => {
+        <AiStudio
+          templateIds={library.templates.map((t) => t.id)}
+          activeTemplate={active ? { id: active.id, name: active.name } : null}
+          onSaveNew={saveAiDraft}
+          onReplace={replaceWithAiDraft}
+          onOpenInEditor={(design, html) => {
             setView("editor");
             editorRef.current?.loadExternal(design, html);
           }}
-          onSendTestEmail={(subject) => {
-            if (subject) setDetails({ subject });
-            setTestOpen(true);
-          }}
-          existingTemplates={library.templates}
-          activeTemplate={library.activeId ?? undefined}
         />
       </div>
 

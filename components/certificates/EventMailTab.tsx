@@ -25,6 +25,9 @@ import { useDialog } from "@/context/DialogContext";
 import GoogleBadge from "../GoogleBadge";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { Button } from "@/components/base/buttons/button";
+import { InputBase } from "@/components/base/input/input";
+import { AdminTextArea } from "@/components/admin/controls";
 
 interface Participant {
     id: string;
@@ -305,21 +308,21 @@ Warm regards,
         .replace(/\{\{date\}\}/g, eventDate || "Scheduled Date");
 
     return (
-        <div className="space-y-8 text-[#2c2e2a]">
+        <div className="space-y-8 text-text-primary">
             {/* Top Header Card */}
-            <div className="bg-[#ffffff] border border-[#d5d5d4] rounded-3xl p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="bg-background-primary-default border border-separator-border rounded-3xl p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-2xl bg-[#EA4335]/10 border border-[#EA4335]/20 flex items-center justify-center text-[#EA4335] shrink-0">
                         <Mail className="w-6 h-6" />
                     </div>
                     <div>
                         <div className="flex items-center gap-2">
-                            <h2 className="text-xl font-bold text-[#2c2e2a] tracking-tight">
+                            <h2 className="text-xl font-bold text-text-primary tracking-tight">
                                 Attendee Broadcast & Mail Studio
                             </h2>
                             <GoogleBadge label="EMAIL GATEWAY" variant="red" size="sm" />
                         </div>
-                        <p className="text-xs text-[#80827f]">
+                        <p className="text-xs text-text-tertiary">
                             Dispatch announcements, schedule updates, and certificate notifications to attendees of {eventTitle}.
                         </p>
                     </div>
@@ -327,26 +330,20 @@ Warm regards,
 
                 <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
                     {/* Connect to Mail Studio Button */}
-                    <button
-                        type="button"
-                        onClick={handleOpenInMailStudio}
-                        className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#2c2e2a] hover:bg-black text-white text-xs font-semibold shadow-xs transition cursor-pointer"
-                        title="Transfers this event's attendees into Mail Studio for advanced Figma layouts and Google Apps Script dispatcher"
-                    >
-                        <ExternalLink className="w-3.5 h-3.5 text-[#34A853]" />
-                        <span>Connect to Mail Studio</span>
-                    </button>
+                    <Button type="button" variant="primary" size="small" leadingIcon={ExternalLink} onClick={handleOpenInMailStudio} title="Transfers this event's attendees into Mail Studio for advanced Figma layouts and Google Apps Script dispatcher">
+Connect to Mail Studio
+</Button>
                 </div>
             </div>
 
             {/* Main Content Layout */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 {/* Left: Recipient Selection (5 cols) */}
-                <div className="lg:col-span-5 bg-[#ffffff] border border-[#d5d5d4] rounded-3xl p-6 shadow-xs space-y-4">
+                <div className="lg:col-span-5 bg-background-primary-default border border-separator-border rounded-3xl p-6 shadow-xs space-y-4">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                             <Users className="w-4 h-4 text-[#4285F4]" />
-                            <h3 className="text-xs font-bold uppercase tracking-wider text-[#2c2e2a]">
+                            <h3 className="text-xs font-bold uppercase tracking-wider text-text-primary">
                                 Target Attendees
                             </h3>
                         </div>
@@ -357,35 +354,20 @@ Warm regards,
 
                     {/* Search Input */}
                     <div className="relative">
-                        <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-[#80827f]" />
-                        <input
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Filter attendees by name, email, department..."
-                            className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#f5f1e4] border border-[#d5d5d4] text-xs text-[#2c2e2a] focus:outline-none focus:border-[#4285F4]"
-                        />
+                        <InputBase leadingIcon={Search} type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Filter attendees by name, email, department..." />
                     </div>
 
                     {/* Quick Selection Buttons */}
-                    <div className="flex items-center justify-between text-xs pt-1 border-t border-[#f5f1e4]">
+                    <div className="flex items-center justify-between text-xs pt-1 border-t border-separator-border">
                         <div className="flex gap-2">
-                            <button
-                                type="button"
-                                onClick={selectAll}
-                                className="px-2.5 py-1 rounded-full bg-[#f5f1e4] hover:bg-[#eae5d8] border border-[#d5d5d4] text-[11px] font-medium text-[#2c2e2a] transition"
-                            >
-                                Select All
-                            </button>
-                            <button
-                                type="button"
-                                onClick={deselectAll}
-                                className="px-2.5 py-1 rounded-full bg-[#f5f1e4] hover:bg-[#eae5d8] border border-[#d5d5d4] text-[11px] font-medium text-[#2c2e2a] transition"
-                            >
-                                Clear
-                            </button>
+                            <Button type="button" variant="secondary" size="xs" onClick={selectAll}>
+Select All
+</Button>
+                            <Button type="button" variant="secondary" size="xs" onClick={deselectAll}>
+Clear
+</Button>
                         </div>
-                        <span className="text-[10px] text-[#80827f] font-mono">
+                        <span className="text-[10px] text-text-tertiary font-mono">
                             Showing {filteredParticipants.length}
                         </span>
                     </div>
@@ -393,7 +375,7 @@ Warm regards,
                     {/* Recipients Scroll List */}
                     <div className="space-y-2 max-h-[460px] overflow-y-auto pr-1">
                         {filteredParticipants.length === 0 ? (
-                            <div className="text-center py-12 text-[#80827f] text-xs">
+                            <div className="text-center py-12 text-text-tertiary text-xs">
                                 No participants match your search query.
                             </div>
                         ) : (
@@ -406,7 +388,7 @@ Warm regards,
                                         className={`p-3 rounded-2xl border transition flex items-center justify-between cursor-pointer ${
                                             isSelected
                                                 ? "bg-[#4285F4]/10 border-[#4285F4]/40"
-                                                : "bg-[#f5f1e4]/50 border-[#d5d5d4] hover:bg-[#f5f1e4]"
+                                                : "bg-background-secondary-default/50 border-separator-border hover:bg-background-primary-hover"
                                         }`}
                                     >
                                         <div className="flex items-center gap-3">
@@ -414,23 +396,23 @@ Warm regards,
                                                 className={`w-4 h-4 rounded-md border flex items-center justify-center transition ${
                                                     isSelected
                                                         ? "bg-[#4285F4] border-[#4285F4] text-white"
-                                                        : "border-[#d5d5d4] bg-white"
+                                                        : "border-separator-border bg-background-primary-default"
                                                 }`}
                                             >
                                                 {isSelected && <Check className="w-3 h-3" />}
                                             </div>
                                             <div>
-                                                <p className="text-xs font-semibold text-[#2c2e2a] leading-tight">
+                                                <p className="text-xs font-semibold text-text-primary leading-tight">
                                                     {p.name}
                                                 </p>
-                                                <p className="text-[11px] text-[#80827f] font-mono">
+                                                <p className="text-[11px] text-text-tertiary font-mono">
                                                     {p.email}
                                                 </p>
                                             </div>
                                         </div>
 
                                         {p.department && (
-                                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-[#d5d5d4] text-[#80827f]">
+                                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-background-primary-default border border-separator-border text-text-tertiary">
                                                 {p.department}
                                             </span>
                                         )}
@@ -442,17 +424,17 @@ Warm regards,
                 </div>
 
                 {/* Right: Mail Composer & Dispatcher (7 cols) */}
-                <div className="lg:col-span-7 bg-[#ffffff] border border-[#d5d5d4] rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
+                <div className="lg:col-span-7 bg-background-primary-default border border-separator-border rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
                     {/* Header with Sub-tabs and Template shortcuts */}
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-[#f5f1e4]">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-separator-border">
                         <div className="flex items-center gap-2">
                             <button
                                 type="button"
                                 onClick={() => setActiveSubTab("compose")}
                                 className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition ${
                                     activeSubTab === "compose"
-                                        ? "bg-[#2c2e2a] text-white"
-                                        : "bg-[#f5f1e4] text-[#80827f] hover:text-[#2c2e2a]"
+                                        ? "bg-text-primary text-background-primary-default"
+                                        : "bg-background-secondary-default text-text-tertiary hover:text-text-primary"
                                 }`}
                             >
                                 <Edit3 className="w-3.5 h-3.5" />
@@ -463,8 +445,8 @@ Warm regards,
                                 onClick={() => setActiveSubTab("preview")}
                                 className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition ${
                                     activeSubTab === "preview"
-                                        ? "bg-[#2c2e2a] text-white"
-                                        : "bg-[#f5f1e4] text-[#80827f] hover:text-[#2c2e2a]"
+                                        ? "bg-text-primary text-background-primary-default"
+                                        : "bg-background-secondary-default text-text-tertiary hover:text-text-primary"
                                 }`}
                             >
                                 <Eye className="w-3.5 h-3.5" />
@@ -474,28 +456,16 @@ Warm regards,
 
                         {/* Preset Buttons */}
                         <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-[10px] font-mono uppercase text-[#80827f]">Templates:</span>
-                            <button
-                                type="button"
-                                onClick={() => applyTemplate("confirmation")}
-                                className="px-2.5 py-1 rounded-full bg-[#f5f1e4] hover:bg-[#eae5d8] border border-[#d5d5d4] text-[10px] font-medium text-[#2c2e2a]"
-                            >
-                                Confirmation
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => applyTemplate("reminder")}
-                                className="px-2.5 py-1 rounded-full bg-[#f5f1e4] hover:bg-[#eae5d8] border border-[#d5d5d4] text-[10px] font-medium text-[#2c2e2a]"
-                            >
-                                Reminder
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => applyTemplate("certificate")}
-                                className="px-2.5 py-1 rounded-full bg-[#f5f1e4] hover:bg-[#eae5d8] border border-[#d5d5d4] text-[10px] font-medium text-[#4285F4]"
-                            >
-                                Certificate
-                            </button>
+                            <span className="text-[10px] font-mono uppercase text-text-tertiary">Templates:</span>
+                            <Button type="button" variant="secondary" size="xs" onClick={() => applyTemplate("confirmation")}>
+Confirmation
+</Button>
+                            <Button type="button" variant="secondary" size="xs" onClick={() => applyTemplate("reminder")}>
+Reminder
+</Button>
+                            <Button type="button" variant="secondary" size="xs" onClick={() => applyTemplate("certificate")}>
+Certificate
+</Button>
                         </div>
                     </div>
 
@@ -503,68 +473,51 @@ Warm regards,
                         <div className="space-y-4">
                             {/* Subject Line */}
                             <div>
-                                <label className="text-[11px] font-mono uppercase text-[#80827f] block mb-1.5 font-semibold">
+                                <label className="text-[11px] font-mono uppercase text-text-tertiary block mb-1.5 font-semibold">
                                     Subject Line
                                 </label>
-                                <input
-                                    type="text"
-                                    value={subject}
-                                    onChange={(e) => setSubject(e.target.value)}
-                                    placeholder="Enter subject..."
-                                    className="w-full px-4 py-2.5 rounded-2xl bg-[#f5f1e4] border border-[#d5d5d4] text-xs font-medium text-[#2c2e2a] focus:outline-none focus:border-[#4285F4]"
-                                />
+                                <InputBase type="text" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Enter subject..." fieldClassName="w-full" />
                             </div>
 
                             {/* Dynamic Variables Pill Bar */}
                             <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-[10px] font-mono text-[#80827f]">Variables:</span>
+                                <span className="text-[10px] font-mono text-text-tertiary">Variables:</span>
                                 {["{{name}}", "{{email}}", "{{eventTitle}}", "{{date}}"].map((tag) => (
-                                    <button
-                                        key={tag}
-                                        type="button"
-                                        onClick={() => setMarkdownBody((prev) => `${prev} ${tag}`)}
-                                        className="px-2 py-0.5 rounded-md bg-[#f5f1e4] border border-[#d5d5d4] font-mono text-[10px] text-[#4285F4] hover:bg-white"
-                                    >
-                                        {tag}
-                                    </button>
+                                    <Button type="button" variant="secondary" size="xs" key={tag} onClick={() => setMarkdownBody((prev) => `${prev} ${tag}`)}>
+{tag}
+</Button>
                                 ))}
                             </div>
 
                             {/* Message Body Editor */}
                             <div>
-                                <label className="text-[11px] font-mono uppercase text-[#80827f] block mb-1.5 font-semibold">
+                                <label className="text-[11px] font-mono uppercase text-text-tertiary block mb-1.5 font-semibold">
                                     Message Content (Markdown / HTML)
                                 </label>
-                                <textarea
-                                    value={markdownBody}
-                                    onChange={(e) => setMarkdownBody(e.target.value)}
-                                    rows={12}
-                                    placeholder="Type your broadcast message..."
-                                    className="w-full p-4 rounded-2xl bg-[#f5f1e4] border border-[#d5d5d4] text-xs font-mono text-[#2c2e2a] focus:outline-none focus:border-[#4285F4] leading-relaxed resize-y"
-                                />
+                                <AdminTextArea value={markdownBody} onChange={(e) => setMarkdownBody(e.target.value)} rows={12} placeholder="Type your broadcast message..." className="w-full" />
                             </div>
                         </div>
                     ) : (
                         /* Live Personalized Preview */
                         <div className="space-y-4">
-                            <div className="p-4 rounded-2xl bg-[#f5f1e4]/70 border border-[#d5d5d4] text-xs">
-                                <p className="font-semibold text-[#2c2e2a]">
+                            <div className="p-4 rounded-2xl bg-background-secondary-default/70 border border-separator-border text-xs">
+                                <p className="font-semibold text-text-primary">
                                     To: <span className="text-[#4285F4] font-mono">{previewRecipient.email}</span> ({previewRecipient.name})
                                 </p>
-                                <p className="font-semibold text-[#2c2e2a] mt-1">
-                                    Subject: <span className="text-[#2c2e2a] font-normal">{renderedPreviewSubject}</span>
+                                <p className="font-semibold text-text-primary mt-1">
+                                    Subject: <span className="text-text-primary font-normal">{renderedPreviewSubject}</span>
                                 </p>
                             </div>
 
-                            <div className="p-6 rounded-2xl bg-white border border-[#d5d5d4] shadow-2xs space-y-3 prose prose-sm max-w-none text-xs text-[#2c2e2a] leading-relaxed whitespace-pre-line font-sans">
+                            <div className="p-6 rounded-2xl bg-background-primary-default border border-separator-border shadow-2xs space-y-3 prose prose-sm max-w-none text-xs text-text-primary leading-relaxed whitespace-pre-line font-sans">
                                 {renderedPreviewBody}
                             </div>
                         </div>
                     )}
 
                     {/* Dispatch Footer */}
-                    <div className="pt-4 border-t border-[#f5f1e4] flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div className="flex items-center gap-2 text-xs text-[#80827f]">
+                    <div className="pt-4 border-t border-separator-border flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className="flex items-center gap-2 text-xs text-text-tertiary">
                             <Sparkles className="w-4 h-4 text-[#FBBC04]" />
                             <span>
                                 Dispatches personalized email with attendee variables.
@@ -572,19 +525,11 @@ Warm regards,
                         </div>
 
                         {isWriter && (
-                            <button
-                                type="button"
-                                onClick={handleSendBroadcast}
-                                disabled={sending || selectedIds.size === 0}
-                                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#EA4335] hover:bg-[#d93025] text-white text-xs font-semibold shadow-xs transition disabled:opacity-50 cursor-pointer"
-                            >
-                                <Send className="w-3.5 h-3.5" />
-                                <span>
-                                    {sending
+                            <Button type="button" variant="danger" size="small" leadingIcon={Send} onClick={handleSendBroadcast} disabled={sending || selectedIds.size === 0}>
+{sending
                                         ? "Broadcasting..."
                                         : `Send Broadcast to ${selectedIds.size} Recipients`}
-                                </span>
-                            </button>
+</Button>
                         )}
                     </div>
                 </div>

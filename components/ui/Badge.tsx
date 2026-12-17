@@ -35,6 +35,13 @@ const badgeVariants = cva(
           "border-fresh-grass/30 bg-fresh-grass/15 text-fresh-grass font-bold",
         neutral:
           "border-border bg-card text-foreground",
+        // Soft tinted pills for the public site.
+        "tag-yellow": "rounded-full border-transparent bg-tag-yellow text-site-ink font-medium px-2.5 py-1",
+        "tag-blue": "rounded-full border-transparent bg-tag-blue text-site-ink font-medium px-2.5 py-1",
+        "tag-red": "rounded-full border-transparent bg-tag-red text-site-ink font-medium px-2.5 py-1",
+        "tag-green": "rounded-full border-transparent bg-tag-green text-site-ink font-medium px-2.5 py-1",
+        "tag-lilac": "rounded-full border-transparent bg-tag-lilac text-site-ink font-medium px-2.5 py-1",
+        "tag-outline": "rounded-full border-site-line bg-white text-site-ink font-medium px-2.5 py-1",
       },
     },
     defaultVariants: {

@@ -793,13 +793,13 @@ export default function CertificateStudio({
   return (
     <div className="space-y-6">
       {/* Top Action Bar */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 rounded-2xl bg-background-primary-default border border-separator-border shadow-sm">
         <div>
           <div className="flex items-center gap-2">
             <Award className="w-5 h-5 text-[#2563EB]" />
-            <h2 className="text-base font-bold text-[#0f172a]">Certificate Studio & Drag-and-Drop Designer</h2>
+            <h2 className="text-base font-bold text-text-primary">Certificate Studio & Drag-and-Drop Designer</h2>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-text-secondary mt-0.5">
             Design certificates with image link frames, drag fields with exact bounding hitboxes, and issue directly.
           </p>
         </div>
@@ -808,7 +808,7 @@ export default function CertificateStudio({
           <button
             type="button"
             onClick={() => setShowUrlModal(!showUrlModal)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0f172a] text-xs font-semibold transition border border-slate-200"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-background-secondary-default hover:bg-background-tertiary-hover text-text-primary text-xs font-semibold transition border border-separator-border"
           >
             <LinkIcon className="w-3.5 h-3.5 text-[#2563EB]" />
             <span>{bgImage ? "Change Image Link" : "Set Certificate Image Link"}</span>
@@ -834,7 +834,7 @@ export default function CertificateStudio({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-sm transition disabled:opacity-50"
             title="Save current layout & frame for this event"
           >
-            <Save className="w-3.5 h-3.5 text-slate-300" />
+            <Save className="w-3.5 h-3.5 text-text-tertiary" />
             <span>{savingTemplate ? "Saving..." : "Save Layout"}</span>
           </button>
 
@@ -857,18 +857,18 @@ export default function CertificateStudio({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <LinkIcon className="w-4 h-4 text-[#2563EB]" />
-              <span className="text-xs font-bold text-[#0f172a]">Certificate Background Image Link</span>
+              <span className="text-xs font-bold text-text-primary">Certificate Background Image Link</span>
             </div>
             <button
               type="button"
               onClick={() => setShowUrlModal(false)}
-              className="text-xs text-slate-400 hover:text-slate-600"
+              className="text-xs text-text-tertiary hover:text-text-secondary"
             >
               Close
             </button>
           </div>
 
-          <p className="text-[11px] text-slate-600">
+          <p className="text-[11px] text-text-secondary">
             Paste any direct image URL (PNG, JPG, or SVG hosted on Google Drive, Imgur, Cloudinary, Firebase, or your CDN).
           </p>
 
@@ -878,7 +878,7 @@ export default function CertificateStudio({
               placeholder="https://example.com/certificate-frame.png"
               value={bgInputUrl}
               onChange={(e) => setBgInputUrl(e.target.value)}
-              className="flex-1 h-9 px-3 rounded-xl bg-white border border-slate-300 text-xs text-[#0f172a] outline-none focus:border-[#2563EB]"
+              className="flex-1 h-9 px-3 rounded-xl bg-background-primary-default border border-separator-border text-xs text-text-primary outline-none focus:border-[#2563EB]"
             />
             <button
               type="button"
@@ -893,7 +893,7 @@ export default function CertificateStudio({
           </div>
 
           <div className="flex items-center gap-2 pt-1 flex-wrap">
-            <span className="text-[10px] font-mono text-slate-500">Quick Presets:</span>
+            <span className="text-[10px] font-mono text-text-secondary">Quick Presets:</span>
             <button
               type="button"
               onClick={() => {
@@ -901,7 +901,7 @@ export default function CertificateStudio({
                 setBgInputUrl(sample);
                 handleApplyImageLink(sample);
               }}
-              className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+              className="px-2.5 py-1 rounded-lg bg-background-primary-default border border-separator-border text-[11px] font-semibold text-text-secondary hover:bg-background-primary-hover"
             >
               GDG Official SVG Frame
             </button>
@@ -911,7 +911,7 @@ export default function CertificateStudio({
                 setBgInputUrl("");
                 handleApplyImageLink("");
               }}
-              className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+              className="px-2.5 py-1 rounded-lg bg-background-primary-default border border-separator-border text-[11px] font-semibold text-text-secondary hover:bg-background-primary-hover"
             >
               Clean Canvas Border
             </button>
@@ -924,17 +924,17 @@ export default function CertificateStudio({
         {/* LEFT COLUMN: Field Selector & Element Customization */}
         <div className="lg:col-span-4 space-y-4">
           {/* 1. Preview Attendee Selector */}
-          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+          <div className="p-4 rounded-2xl bg-background-primary-default border border-separator-border shadow-sm space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-slate-700">Preview Participant</label>
-              <span className="text-[11px] font-mono font-semibold text-slate-400">{participants.length} Available</span>
+              <label className="text-xs font-bold text-text-secondary">Preview Participant</label>
+              <span className="text-[11px] font-mono font-semibold text-text-tertiary">{participants.length} Available</span>
             </div>
 
             {participants.length > 0 ? (
               <select
                 value={selectedStudentId}
                 onChange={(e) => setSelectedStudentId(e.target.value)}
-                className="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-[#0f172a] outline-none"
+                className="w-full h-9 px-3 rounded-xl bg-background-secondary-default border border-separator-border text-xs font-semibold text-text-primary outline-none"
               >
                 {participants.map((p) => {
                   const isIssued = Boolean(issuedMap[p.email?.toLowerCase()]);
@@ -946,15 +946,15 @@ export default function CertificateStudio({
                 })}
               </select>
             ) : (
-              <p className="text-xs text-slate-400 italic">No registered participants. Showing mock data.</p>
+              <p className="text-xs text-text-tertiary italic">No registered participants. Showing mock data.</p>
             )}
           </div>
 
           {/* 2. Drag & Drop Elements List */}
-          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+          <div className="p-4 rounded-2xl bg-background-primary-default border border-separator-border shadow-sm space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-slate-700">Canvas Dynamic Fields</label>
-              <span className="text-[10px] text-slate-400">Click to edit / drag on canvas</span>
+              <label className="text-xs font-bold text-text-secondary">Canvas Dynamic Fields</label>
+              <span className="text-[10px] text-text-tertiary">Click to edit / drag on canvas</span>
             </div>
 
             <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
@@ -967,7 +967,7 @@ export default function CertificateStudio({
                     className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer border ${
                       isSelected
                         ? "bg-blue-50 border-blue-300 text-[#2563EB]"
-                        : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        : "bg-background-secondary-default hover:bg-background-secondary-hover border-separator-border text-text-secondary"
                     }`}
                   >
                     <div className="flex items-center gap-2 truncate">
@@ -999,7 +999,7 @@ export default function CertificateStudio({
                           e.stopPropagation();
                           removeElement(el.id);
                         }}
-                        className="p-1 rounded-md text-slate-400 hover:text-rose-500"
+                        className="p-1 rounded-md text-text-tertiary hover:text-rose-500"
                         title="Remove Element"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -1011,32 +1011,32 @@ export default function CertificateStudio({
             </div>
 
             {/* Add Custom Elements Quick Selector */}
-            <div className="pt-2 border-t border-slate-100 flex items-center gap-1.5 flex-wrap">
+            <div className="pt-2 border-t border-separator-border flex items-center gap-1.5 flex-wrap">
               <button
                 type="button"
                 onClick={() => addCustomField("custom", "Custom Heading", "EXCELLENCE AWARD")}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 transition"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-background-secondary-default hover:bg-background-tertiary-hover text-[11px] font-semibold text-text-secondary transition"
               >
                 <Plus className="w-3 h-3" /> Heading
               </button>
               <button
                 type="button"
                 onClick={() => addCustomField("college", "College / Org")}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 transition"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-background-secondary-default hover:bg-background-tertiary-hover text-[11px] font-semibold text-text-secondary transition"
               >
                 <Plus className="w-3 h-3" /> College
               </button>
               <button
                 type="button"
                 onClick={() => addCustomField("department", "Department / Branch")}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 transition"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-background-secondary-default hover:bg-background-tertiary-hover text-[11px] font-semibold text-text-secondary transition"
               >
                 <Plus className="w-3 h-3" /> Dept
               </button>
               <button
                 type="button"
                 onClick={() => addCustomField("custom", "Signatory 2", "Coordinator Name\nLead Organizer")}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 transition"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-background-secondary-default hover:bg-background-tertiary-hover text-[11px] font-semibold text-text-secondary transition"
               >
                 <Plus className="w-3 h-3" /> Signatory
               </button>
@@ -1045,29 +1045,29 @@ export default function CertificateStudio({
 
           {/* 3. Selected Element Inspector */}
           {selectedElem && (
-            <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+            <div className="p-4 rounded-2xl bg-background-primary-default border border-separator-border shadow-sm space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-700">Inspector: {selectedElem.label}</span>
-                <span className="text-[10px] font-mono text-slate-400">
+                <span className="text-xs font-bold text-text-secondary">Inspector: {selectedElem.label}</span>
+                <span className="text-[10px] font-mono text-text-tertiary">
                   X: {selectedElem.x}% | Y: {selectedElem.y}%
                 </span>
               </div>
 
               {selectedElem.field === "custom" && (
                 <div>
-                  <label className="text-[10px] font-mono text-slate-400 uppercase block mb-1">Text Content</label>
+                  <label className="text-[10px] font-mono text-text-tertiary uppercase block mb-1">Text Content</label>
                   <textarea
                     rows={2}
                     value={selectedElem.customText || ""}
                     onChange={(e) => updateSelectedElem({ customText: e.target.value })}
-                    className="w-full p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-[#0f172a] outline-none"
+                    className="w-full p-2 rounded-xl bg-background-secondary-default border border-separator-border text-xs text-text-primary outline-none"
                   />
                 </div>
               )}
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[10px] font-mono text-slate-400 uppercase block mb-1">
+                  <label className="text-[10px] font-mono text-text-tertiary uppercase block mb-1">
                     {selectedElem.type === "qrcode" ? "QR Size" : "Font Size"}
                   </label>
                   <input
@@ -1080,19 +1080,19 @@ export default function CertificateStudio({
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-mono text-slate-400 uppercase block mb-1">Color</label>
+                  <label className="text-[10px] font-mono text-text-tertiary uppercase block mb-1">Color</label>
                   <div className="flex items-center gap-1.5">
                     <input
                       type="color"
                       value={selectedElem.color}
                       onChange={(e) => updateSelectedElem({ color: e.target.value })}
-                      className="w-7 h-7 rounded border border-slate-200 cursor-pointer p-0"
+                      className="w-7 h-7 rounded border border-separator-border cursor-pointer p-0"
                     />
                     <input
                       type="text"
                       value={selectedElem.color}
                       onChange={(e) => updateSelectedElem({ color: e.target.value })}
-                      className="w-full h-7 px-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono"
+                      className="w-full h-7 px-2 rounded-lg bg-background-secondary-default border border-separator-border text-xs font-mono"
                     />
                   </div>
                 </div>
@@ -1101,11 +1101,11 @@ export default function CertificateStudio({
               {selectedElem.type !== "qrcode" && (
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[10px] font-mono text-slate-400 uppercase block mb-1">Font Style</label>
+                    <label className="text-[10px] font-mono text-text-tertiary uppercase block mb-1">Font Style</label>
                     <select
                       value={selectedElem.fontFamily}
                       onChange={(e) => updateSelectedElem({ fontFamily: e.target.value })}
-                      className="w-full h-7 px-1.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px]"
+                      className="w-full h-7 px-1.5 rounded-lg bg-background-secondary-default border border-separator-border text-[11px]"
                     >
                       {DEFAULT_FONTS.map((f) => (
                         <option key={f.value} value={f.value}>
@@ -1115,15 +1115,15 @@ export default function CertificateStudio({
                     </select>
                   </div>
                   <div>
-                    <label className="text-[10px] font-mono text-slate-400 uppercase block mb-1">Alignment</label>
-                    <div className="flex rounded-lg border border-slate-200 overflow-hidden">
+                    <label className="text-[10px] font-mono text-text-tertiary uppercase block mb-1">Alignment</label>
+                    <div className="flex rounded-lg border border-separator-border overflow-hidden">
                       {(["left", "center", "right"] as const).map((align) => (
                         <button
                           key={align}
                           type="button"
                           onClick={() => updateSelectedElem({ textAlign: align })}
                           className={`flex-1 py-1 text-[10px] font-bold capitalize ${
-                            selectedElem.textAlign === align ? "bg-slate-900 text-white" : "bg-white text-slate-600"
+                            selectedElem.textAlign === align ? "bg-slate-900 text-white" : "bg-background-primary-default text-text-secondary"
                           }`}
                         >
                           {align}
@@ -1139,11 +1139,11 @@ export default function CertificateStudio({
 
         {/* RIGHT COLUMN: Interactive Drag & Drop Canvas & Issuance Actions */}
         <div className="lg:col-span-8 space-y-4">
-          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
+          <div className="p-5 rounded-2xl bg-background-primary-default border border-separator-border shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-[#0f172a]">Live Interactive Canvas</h3>
-                <p className="text-[11px] text-slate-400">Click any element on the preview to drag and position it with Figma-style snapping.</p>
+                <h3 className="text-sm font-bold text-text-primary">Live Interactive Canvas</h3>
+                <p className="text-[11px] text-text-tertiary">Click any element on the preview to drag and position it with Figma-style snapping.</p>
               </div>
 
               {/* Snapping & Guides Controls */}
@@ -1154,7 +1154,7 @@ export default function CertificateStudio({
                   className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
                     showGridLines
                       ? "bg-blue-50 border-blue-300 text-[#2563EB]"
-                      : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600"
+                      : "bg-background-secondary-default hover:bg-background-secondary-hover border-separator-border text-text-secondary"
                   }`}
                   title="Toggle background alignment grid"
                 >
@@ -1167,14 +1167,14 @@ export default function CertificateStudio({
                   className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
                     snapToGrid
                       ? "bg-emerald-50 border-emerald-300 text-emerald-700"
-                      : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600"
+                      : "bg-background-secondary-default hover:bg-background-secondary-hover border-separator-border text-text-secondary"
                   }`}
                   title="Toggle alignment & grid snapping"
                 >
                   {snapToGrid ? "Snapping ON" : "Snapping OFF"}
                 </button>
 
-                <span className="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-1 rounded-md">
+                <span className="text-[11px] font-mono text-text-secondary bg-background-secondary-default px-2 py-1 rounded-md">
                   {previewCertId}
                 </span>
               </div>
@@ -1186,7 +1186,7 @@ export default function CertificateStudio({
               onMouseMove={handleMouseMove}
               onMouseUp={handleMouseUp}
               onMouseLeave={handleMouseUp}
-              className="relative w-full aspect-[1600/1131] rounded-xl overflow-hidden border border-slate-300 shadow-md bg-white select-none cursor-crosshair [container-type:inline-size]"
+              className="relative w-full aspect-[1600/1131] rounded-xl overflow-hidden border border-separator-border shadow-md bg-background-primary-default select-none cursor-crosshair [container-type:inline-size]"
             >
               {/* Optional Subtle Figma Grid Pattern Overlay */}
               {showGridLines && (
@@ -1315,9 +1315,9 @@ export default function CertificateStudio({
               <div className="flex items-center gap-2">
                 <button
                   onClick={handleDownloadPreview}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0f172a] text-xs font-semibold transition"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-background-secondary-default hover:bg-background-tertiary-hover text-text-primary text-xs font-semibold transition"
                 >
-                  <Download className="w-3.5 h-3.5 text-slate-600" />
+                  <Download className="w-3.5 h-3.5 text-text-secondary" />
                   <span>Download PNG</span>
                 </button>
 
@@ -1325,9 +1325,9 @@ export default function CertificateStudio({
                   href={`/verify/${previewCertId}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0f172a] text-xs font-semibold transition"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-background-secondary-default hover:bg-background-tertiary-hover text-text-primary text-xs font-semibold transition"
                 >
-                  <ExternalLink className="w-3.5 h-3.5 text-slate-600" />
+                  <ExternalLink className="w-3.5 h-3.5 text-text-secondary" />
                   <span>Test Verification Route</span>
                 </a>
               </div>

@@ -1,72 +1,42 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
-import { Calendar, Radio, CheckCircle2 } from "lucide-react";
+import { useSiteVisibility } from "@/context/SiteVisibilityContext";
+import { cn } from "@/lib/utils";
 
-export default function ProgramsNavTabs() {
+const TABS = [
+  { label: "All events", href: "/programs" },
+  { label: "Live & upcoming", href: "/programs/ongoing" },
+  { label: "Past events", href: "/programs/past" },
+] as const;
+
+/** Pill segmented navigation between the three public event listings. */
+export default function ProgramsNavTabs({ className }: { className?: string }) {
   const pathname = usePathname();
-
-  const tabs = [
-    {
-      label: "All Events",
-      href: "/programs",
-      icon: Calendar,
-      active: pathname === "/programs",
-    },
-    {
-      label: "Live & Ongoing",
-      href: "/programs/ongoing",
-      icon: Radio,
-      active: pathname === "/programs/ongoing",
-      isLive: true,
-    },
-    {
-      label: "Conducted / Past",
-      href: "/programs/past",
-      icon: CheckCircle2,
-      active: pathname === "/programs/past",
-    },
-  ];
+  const { isLinkEnabled } = useSiteVisibility();
 
   return (
-    <div className="flex items-center justify-center py-2 select-none overflow-x-auto">
-      <div className="inline-flex items-center p-1.5 rounded-full bg-white border border-slate-200 shadow-2xs gap-1">
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
+    <nav aria-label="Event listings" className={cn("flex justify-center", className)}>
+      <ul className="inline-flex max-w-full overflow-x-auto gap-1 rounded-full bg-site-fill p-1">
+        {TABS.filter(({ href }) => isLinkEnabled(href)).map((tab) => {
+          const isActive = pathname === tab.href;
           return (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              className={`relative flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full text-xs font-semibold transition-colors whitespace-nowrap ${
-                tab.active ? "text-white" : "text-[#64748b] hover:text-[#0f172a]"
-              }`}
-            >
-              {tab.active && (
-                <motion.span
-                  layoutId="programs-nav-pill"
-                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 rounded-full bg-[#0f172a]"
-                />
-              )}
-              <Icon
-                className={`relative z-10 w-3.5 h-3.5 ${
-                  tab.active ? "text-white" : "text-[#64748b]"
-                }`}
-              />
-              <span className="relative z-10">{tab.label}</span>
-              {tab.isLive && (
-                <span className="relative z-10 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EA4335] text-white">
-                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                  LIVE
-                </span>
-              )}
-            </Link>
+            <li key={tab.href} className="shrink-0">
+              <Link
+                href={tab.href}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "flex h-10 items-center rounded-full whitespace-nowrap px-4 text-[14px] font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-g-blue sm:px-6",
+                  isActive ? "bg-white text-site-ink shadow-sm" : "text-site-muted hover:text-site-ink"
+                )}
+              >
+                {tab.label}
+              </Link>
+            </li>
           );
         })}
-      </div>
-    </div>
+      </ul>
+    </nav>
   );
 }

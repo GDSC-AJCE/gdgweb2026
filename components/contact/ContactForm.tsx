@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { collection, addDoc, Timestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { useDialog } from "@/context/DialogContext";
 import { Send } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -17,8 +17,26 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-export default function ContactForm() {
-  const dialog = useDialog();
+export type ContactFormOutcome = "missing" | "invalidEmail" | "sent" | "failed";
+
+const OUTCOME_MESSAGES: Record<ContactFormOutcome, string> = {
+  missing: "Please fill in all fields before submitting.",
+  invalidEmail: "Please provide a valid email address.",
+  sent: "Thanks, we have your message. Someone from the team will reply soon.",
+  failed: "Your message didn't send. Please try again or email us directly.",
+};
+
+const FIELDS = ["name", "email", "subject", "message"] as const;
+type FieldName = (typeof FIELDS)[number];
+const RESULT_ID = "contact-result";
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+interface ContactFormProps {
+  /** Called with the result of each submit attempt. */
+  onOutcome?: (outcome: ContactFormOutcome) => void;
+}
+
+export default function ContactForm({ onOutcome }: ContactFormProps) {
   const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
@@ -27,20 +45,39 @@ export default function ContactForm() {
     message: ""
   });
 
+  const [outcome, setOutcome] = useState<ContactFormOutcome | null>(null);
+
+  const [invalidField, setInvalidField] = useState<FieldName | null>(null);
+
+  const updateField = (field: FieldName, value: string) => {
+    setFormData((current) => ({ ...current, [field]: value }));
+    setOutcome(null);
+    setInvalidField(null);
+  };
+
+  const errorProps = (field: FieldName) =>
+    invalidField === field ? { "aria-invalid": true, "aria-describedby": RESULT_ID } : {};
+
+  const finish = (result: ContactFormOutcome, focusField?: FieldName) => {
+    // Focus first: moving to a field triggers its own reaction, and the result should win.
+    if (focusField) document.getElementById(`contact-${focusField}`)?.focus();
+    setOutcome(result);
+    setInvalidField(focusField ?? null);
+    onOutcome?.(result);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.name.trim() || !formData.email.trim() || !formData.subject || !formData.message.trim()) {
-      dialog.alert("Please fill in all fields before submitting.", "Missing Information");
-      return;
-    }
+    const emptyField = FIELDS.find((field) => !formData[field].trim());
+    if (emptyField) return finish("missing", emptyField);
+    if (!EMAIL_PATTERN.test(formData.email.trim())) return finish("invalidEmail", "email");
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
-      dialog.alert("Please provide a valid email address.", "Invalid Email");
-      return;
-    }
+    // Firestore queues offline writes without failing, which would leave the form waiting forever.
+    if (!navigator.onLine) return finish("failed");
 
+    setOutcome(null);
+    setInvalidField(null);
     setSubmitting(true);
     try {
       await addDoc(collection(db, "contactFormResponses"), {
@@ -53,60 +90,62 @@ export default function ContactForm() {
         replied: false,
       });
 
-      dialog.alert("Your inquiry has been received! A member of the GDG team will get in touch shortly.", "Inquiry Sent");
+      finish("sent");
       setFormData({ name: "", email: "", subject: "", message: "" });
     } catch (error) {
       console.error("Error submitting contact form:", error);
-      dialog.alert("Failed to deliver your message. Please try again or email us directly.", "Error");
+      finish("failed");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 select-none">
+    <form onSubmit={handleSubmit} noValidate className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label htmlFor="contact-name" className="text-xs font-semibold text-[#2c2e2a]">
-            Name <span className="text-[#EA4335]">*</span>
+          <Label htmlFor="contact-name" className="site-kicker text-site-ink">
+            Name <span className="text-g-red" aria-hidden>*</span>
           </Label>
           <Input
             id="contact-name"
+            {...errorProps("name")}
             type="text"
             placeholder="Alex Developer"
             value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            className="h-11 bg-white rounded-xl border-[#d5d5d4] text-sm text-[#2c2e2a]"
+            onChange={(e) => updateField("name", e.target.value)}
+            className="h-12 rounded-site-control border-site-line bg-white text-[15px] text-site-ink shadow-none hover:border-site-ink/40 focus-visible:border-site-ink focus-visible:ring-g-blue/25"
           />
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="contact-email" className="text-xs font-semibold text-[#2c2e2a]">
-            Email <span className="text-[#EA4335]">*</span>
+          <Label htmlFor="contact-email" className="site-kicker text-site-ink">
+            Email <span className="text-g-red" aria-hidden>*</span>
           </Label>
           <Input
             id="contact-email"
+            {...errorProps("email")}
             type="email"
             placeholder="alex@gmail.com"
             value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            className="h-11 bg-white rounded-xl border-[#d5d5d4] text-sm text-[#2c2e2a]"
+            onChange={(e) => updateField("email", e.target.value)}
+            className="h-12 rounded-site-control border-site-line bg-white text-[15px] text-site-ink shadow-none hover:border-site-ink/40 focus-visible:border-site-ink focus-visible:ring-g-blue/25"
           />
         </div>
       </div>
 
       <div className="space-y-2">
-        <Label className="text-xs font-semibold text-[#2c2e2a]">
-          Subject <span className="text-[#EA4335]">*</span>
+        <Label htmlFor="contact-subject" className="site-kicker text-site-ink">
+          Subject <span className="text-g-red" aria-hidden>*</span>
         </Label>
         <Select
           value={formData.subject}
-          onValueChange={(val) => setFormData({ ...formData, subject: val })}
+          onValueChange={(val) => updateField("subject", val)}
         >
-          <SelectTrigger className="h-11 bg-white rounded-xl border-[#d5d5d4] text-sm text-[#2c2e2a]">
+          <SelectTrigger id="contact-subject" {...errorProps("subject")} className="h-12 rounded-site-control border-site-line bg-white text-[15px] text-site-ink shadow-none hover:border-site-ink/40 focus-visible:border-site-ink focus-visible:ring-g-blue/25">
             <SelectValue placeholder="Select inquiry reason" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="rounded-site-control">
             <SelectItem value="Partnership & Sponsorship">Partnership & Sponsorship</SelectItem>
             <SelectItem value="Speaker Invitation">Speaker Invitation</SelectItem>
             <SelectItem value="Event Inquiry">Event Inquiry</SelectItem>
@@ -117,28 +156,45 @@ export default function ContactForm() {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="contact-message" className="text-xs font-semibold text-[#2c2e2a]">
-          Message <span className="text-[#EA4335]">*</span>
+        <Label htmlFor="contact-message" className="site-kicker text-site-ink">
+          Message <span className="text-g-red" aria-hidden>*</span>
         </Label>
         <Textarea
           id="contact-message"
+          {...errorProps("message")}
           rows={4}
           placeholder="Tell us what's on your mind..."
           value={formData.message}
-          onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-          className="min-h-[110px] bg-white rounded-xl border-[#d5d5d4] text-sm text-[#2c2e2a]"
+          onChange={(e) => updateField("message", e.target.value)}
+          className="min-h-[140px] rounded-site-control border-site-line bg-white text-[15px] text-site-ink shadow-none hover:border-site-ink/40 focus-visible:border-site-ink focus-visible:ring-g-blue/25"
         />
       </div>
 
       <Button
         type="submit"
-        variant="google"
+        variant="blue"
+        size="square-lg"
         disabled={submitting}
-        className="w-full h-12 bg-[#ff705d] hover:bg-[#ee6350] text-white font-medium text-sm rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+        aria-busy={submitting}
+        className="w-full"
       >
-        <Send className="w-4 h-4" />
-        <span>{submitting ? "Sending..." : "Submit Message"}</span>
+        <Send className="h-4 w-4" aria-hidden />
+        <span>{submitting ? "Sending..." : "Submit message"}</span>
       </Button>
+
+      <div id={RESULT_ID} aria-live="polite">
+        {outcome && (
+          <p
+            key={outcome}
+            className={cn(
+              "site-rise rounded-site-control px-4 py-3 text-[15px] leading-6 text-site-ink",
+              outcome === "sent" ? "bg-tag-green" : "bg-tag-red"
+            )}
+          >
+            {OUTCOME_MESSAGES[outcome]}
+          </p>
+        )}
+      </div>
     </form>
   );
 }

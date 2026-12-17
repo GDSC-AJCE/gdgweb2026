@@ -1,9 +1,9 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import ProgramsClient from "./ProgramsClient";
 
 export const metadata: Metadata = {
-  title: "Programs & Events",
-  description: "Browse GDG hackathons, technical codelabs, cloud study jams, and developer meetups.",
+  title: "Events & Study Jams",
+  description: "Browse GDG AJCE workshops, tech talks, hackathons, cloud study jams and community meetups.",
 };
 
 export default function ProgramsPage() {

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 import {
   collection,
   getDocs,
@@ -13,11 +14,12 @@ import {
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { motion, AnimatePresence } from "framer-motion";
-import { Shield, Lock, ArrowLeft, LogIn, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { StatusDot } from "@/components/base/badges/status-dot";
+import { LinkButton } from "@/components/base/buttons/link-button";
 import GDGLogoMark from "@/components/ui/GDGLogoMark";
 import AdminSidebar, { AdminTab } from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
+import { buildAdminNotifications } from "@/components/admin/adminNotifications";
 import OverviewTab from "@/components/admin/tabs/OverviewTab";
 import ExecomManagementTab from "@/components/admin/tabs/ExecomManagementTab";
 import EventsManagementTab from "@/components/admin/tabs/EventsManagementTab";
@@ -30,10 +32,10 @@ import CertificatesTab from "@/components/admin/tabs/CertificatesTab";
 import WebsiteManagementTab from "@/components/admin/tabs/WebsiteManagementTab";
 import AddExecomMemberModal from "@/components/admin/modals/AddExecomMemberModal";
 import CreateEventModal from "@/components/core/CreateEventModal";
-import LoadingSpinner from "@/components/LoadingSpinner";
+import { AdminLoadingScreen, AdminRestrictedScreen, AdminSignInScreen } from "@/components/admin/AdminAuthScreens";
 import RestrictedAccessCard from "@/components/admin/RestrictedAccessCard";
 import ExecomDriveSettingsModal from "@/components/admin/modals/ExecomDriveSettingsModal";
-import { GDG_EXECOM_2026, ExecomMember } from "@/lib/data/TeamData";
+import type { ExecomMember } from "@/lib/data/TeamData";
 import { resolveName, formatNameFromEmail } from "@/lib/utils";
 
 const TAB_METADATA: Record<AdminTab, { title: string; subtitle: string }> = {
@@ -75,7 +77,7 @@ const TAB_METADATA: Record<AdminTab, { title: string; subtitle: string }> = {
   },
   website: {
     title: "Website Configuration",
-    subtitle: "Toggle and manage homepage sections and visibility.",
+    subtitle: "Switch public pages and their sections on or off.",
   },
   users: {
     title: "Members & Permissions",
@@ -112,7 +114,7 @@ export default function AdminPage() {
   });
 
   // Chapter Data States
-  const [execomMembers, setExecomMembers] = useState<ExecomMember[]>(GDG_EXECOM_2026);
+  const [execomMembers, setExecomMembers] = useState<ExecomMember[]>([]);
   const [events, setEvents] = useState<any[]>([]);
   const [usersList, setUsersList] = useState<any[]>([]);
   const [applications, setApplications] = useState<any[]>([]);
@@ -124,53 +126,14 @@ export default function AdminPage() {
   // Dev preview bypass for local design verification
   const [isDevPreview, setIsDevPreview] = useState(false);
 
-  // Admin-only Theme (Light / Dark)
-  const [adminTheme, setAdminTheme] = useState<"light" | "dark">("light");
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("gdg_admin_theme") || localStorage.getItem("gdg_theme");
-      if (saved === "dark" || saved === "light") {
-        setAdminTheme(saved);
-      } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
-        setAdminTheme("dark");
-      }
-    } catch {}
-  }, []);
-
-  useEffect(() => {
-    if (adminTheme === "dark") {
-      document.documentElement.classList.add("dark");
-      document.documentElement.setAttribute("data-theme", "dark");
-      document.documentElement.setAttribute("data-admin-theme", "dark");
-      document.body.style.backgroundColor = "#0c0c0e";
-    } else {
-      document.documentElement.classList.remove("dark");
-      document.documentElement.setAttribute("data-theme", "light");
-      document.documentElement.setAttribute("data-admin-theme", "light");
-      document.body.style.backgroundColor = "#f8fafc";
-    }
-    return () => {
-      document.body.style.backgroundColor = "";
-      document.documentElement.removeAttribute("data-admin-theme");
-    };
-  }, [adminTheme]);
-
-  const toggleAdminTheme = useCallback(() => {
-    setAdminTheme((prev) => {
-      const next = prev === "light" ? "dark" : "light";
-      try {
-        localStorage.setItem("gdg_admin_theme", next);
-        localStorage.setItem("gdg_theme", next);
-      } catch {}
-      return next;
-    });
-  }, []);
+  // Theme is global (applied to <html> by ThemeProvider so portals inherit it).
+  const { theme: adminTheme, toggleTheme: toggleAdminTheme } = useTheme();
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
-      if (params.get("dev") === "true") {
+      // Local design-verification bypass: never available in production builds.
+      if (process.env.NODE_ENV !== "production" && params.get("dev") === "true") {
         setIsDevPreview(true);
       }
       const tabParam = params.get("tab") as AdminTab;
@@ -198,88 +161,57 @@ export default function AdminPage() {
     Boolean(userData?.is_admin) ||
     ["core", "core-manage", "admin"].includes(userData?.role);
 
-  // Fetch Execom from Firestore (coreProfiles)
+  // Fetch Execom from Firestore (coreProfiles) — real records only, no static roster or invented defaults.
   const fetchExecom = useCallback(async () => {
     try {
       const snap = await getDocs(collection(db, "coreProfiles"));
+      const byKey = new Map<string, ExecomMember>();
 
-      if (!snap.empty) {
-        const fetchedMap = new Map<string, ExecomMember>();
-
-        snap.docs.forEach((d) => {
-          const data = d.data();
-          const email = data.email || null;
-          const known = email
-            ? GDG_EXECOM_2026.find((m) => m.email?.toLowerCase().trim() === email.toLowerCase().trim())
-            : null;
-
-          const member: ExecomMember = {
-            id: d.id,
-            name: resolveName(data.name, data.displayName, data.fullName, email, known?.name || "Member"),
-            role: data.role || known?.role || "Lead",
-            track: data.track || data.team || known?.track || "Technology",
-            team: data.team || known?.team || null,
-            dept: data.dept || known?.dept || "CSE",
-            image: data.photoURL || data.avatarUrl || data.image || null,
-            username: data.username || d.id,
-            linkedin: data.linkedin || null,
-            github: data.github || null,
-            email,
-            year: data.year || known?.year || "2026",
-            sortOrder: typeof data.sortOrder === "number" ? data.sortOrder : undefined,
-          };
-
-          const key = (member.email || member.username || member.name).toLowerCase().replace(/[^a-z0-9]/g, "");
-          if (fetchedMap.has(key)) {
-            const existing = fetchedMap.get(key)!;
-            fetchedMap.set(key, {
-              ...existing,
-              ...member,
-              id: member.id || existing.id,
-              sortOrder: typeof member.sortOrder === "number" ? member.sortOrder : existing.sortOrder,
-            });
-          } else {
-            fetchedMap.set(key, member);
-          }
-        });
-
-        const fetched = Array.from(fetchedMap.values());
-
-        // Merge any GDG_EXECOM_2026 members not yet in Firestore
-        const merged = [...fetched];
-        GDG_EXECOM_2026.forEach((local) => {
-          const key = (local.email || local.username || local.name).toLowerCase().replace(/[^a-z0-9]/g, "");
-          if (!fetchedMap.has(key)) {
-            merged.push(local);
-          }
-        });
-
-        // Ensure super admin accounts are never added into Execom
-        const isSuperAdminEmail = (email?: string) => {
-          const e = (email || "").toLowerCase().trim();
-          return e === "dsc@amaljyothi.ac.in" || e === "karthiksambhu123@gmail.com";
+      snap.docs.forEach((d) => {
+        const data = d.data();
+        const email: string | undefined = data.email || undefined;
+        const member: ExecomMember = {
+          id: d.id,
+          name: resolveName(data.name, data.displayName, data.fullName, email, "Unnamed member"),
+          role: data.role || "",
+          track: data.track || data.team || "",
+          team: data.team || undefined,
+          dept: data.dept || "",
+          image: data.photoURL || data.avatarUrl || data.image || null,
+          username: data.username || d.id,
+          linkedin: data.linkedin || undefined,
+          github: data.github || undefined,
+          email,
+          year: data.year || "",
+          sortOrder: typeof data.sortOrder === "number" ? data.sortOrder : undefined,
         };
 
-        const execomOnly = merged.filter((m) => !isSuperAdminEmail(m.email));
-
-        // Sort by sortOrder if defined
-        execomOnly.sort((a, b) => {
-          const orderA = typeof a.sortOrder === "number" ? a.sortOrder : 9999;
-          const orderB = typeof b.sortOrder === "number" ? b.sortOrder : 9999;
-          if (orderA !== orderB) return orderA - orderB;
-          return a.name.localeCompare(b.name);
-        });
-
-        setExecomMembers(execomOnly);
-      } else {
-        setExecomMembers(
-          GDG_EXECOM_2026.filter((m) => (m.email || "").toLowerCase().trim() !== "dsc@amaljyothi.ac.in" && (m.email || "").toLowerCase().trim() !== "karthiksambhu123@gmail.com")
+        const key = (member.email || member.username || member.name).toLowerCase().replace(/[^a-z0-9]/g, "");
+        const existing = byKey.get(key);
+        byKey.set(
+          key,
+          existing
+            ? { ...existing, ...member, id: member.id || existing.id, sortOrder: typeof member.sortOrder === "number" ? member.sortOrder : existing.sortOrder }
+            : member,
         );
-      }
+      });
+
+      // Super-admin accounts are never listed as Execom.
+      const isSuperAdminEmail = (email?: string) => {
+        const e = (email || "").toLowerCase().trim();
+        return e === "dsc@amaljyothi.ac.in" || e === "karthiksambhu123@gmail.com";
+      };
+
+      const execomOnly = Array.from(byKey.values()).filter((m) => !isSuperAdminEmail(m.email));
+      execomOnly.sort((x, y) => {
+        const orderX = typeof x.sortOrder === "number" ? x.sortOrder : 9999;
+        const orderY = typeof y.sortOrder === "number" ? y.sortOrder : 9999;
+        return orderX !== orderY ? orderX - orderY : x.name.localeCompare(y.name);
+      });
+      setExecomMembers(execomOnly);
     } catch (e) {
-      setExecomMembers(
-        GDG_EXECOM_2026.filter((m) => (m.email || "").toLowerCase().trim() !== "dsc@amaljyothi.ac.in" && (m.email || "").toLowerCase().trim() !== "karthiksambhu123@gmail.com")
-      );
+      console.error("Error fetching execom members:", e);
+      setExecomMembers([]);
     }
   }, []);
 
@@ -353,10 +285,6 @@ export default function AdminPage() {
 
         const answers = app.answers || {};
 
-        const knownMember = email
-          ? GDG_EXECOM_2026.find((m) => m.email?.toLowerCase().trim() === email.toLowerCase())
-          : null;
-
         // Check if answers contain custom questions for name
         let answerName = answers.name || answers.fullName || answers["Full Name"] || answers["Name"] || answers["Candidate Name"];
         if (!answerName) {
@@ -385,7 +313,7 @@ export default function AdminPage() {
           cleanRaw(answerName),
           cleanRaw(userProfile?.name) || cleanRaw(userProfile?.fullName) || cleanRaw(userProfile?.displayName),
           email,
-          knownMember?.name || formatNameFromEmail(email) || "Applicant"
+          formatNameFromEmail(email) || "Applicant"
         );
 
         const phone =
@@ -404,7 +332,7 @@ export default function AdminPage() {
           answers.dept ||
           userProfile?.department ||
           userProfile?.dept ||
-          "CSE";
+          "";
 
         const semester =
           app.semester ||
@@ -412,7 +340,7 @@ export default function AdminPage() {
           answers.semester ||
           answers.sem ||
           userProfile?.semester ||
-          "S1";
+          "";
 
         const interests =
           (Array.isArray(app.interests) && app.interests.length > 0)
@@ -438,7 +366,7 @@ export default function AdminPage() {
           app.image ||
           userProfile?.photoURL ||
           userProfile?.avatarUrl ||
-          (email ? `https://api.dicebear.com/7.x/initials/svg?seed=${email}` : null);
+          null;
 
         return {
           ...app,
@@ -507,123 +435,27 @@ export default function AdminPage() {
   }, [fetchExecom, fetchEvents, fetchUsers, fetchApplications, fetchFunds, fetchAuditLogs]);
 
   useEffect(() => {
-    if (user && hasAccess) {
+    if ((user && hasAccess) || isDevPreview) {
       refreshAll();
     }
-  }, [user, hasAccess, refreshAll]);
+  }, [user, hasAccess, isDevPreview, refreshAll]);
 
-  // AUTH STATE 1: LOADING
-  if (authLoading && !isDevPreview) {
-    return (
-      <main className="min-h-screen bg-slate-50 dark:bg-[#0c0c0e] flex items-center justify-center select-none p-4 font-sans">
-        <div className="p-8 sm:p-10 rounded-2xl bg-white dark:bg-[#141416] border border-slate-200 dark:border-zinc-800 shadow-xl text-center space-y-4 max-w-sm w-full flex flex-col items-center">
-          <LoadingSpinner text="Connecting to Admin Deck..." size="lg" variant="cluster" />
-          <p className="text-[11px] font-mono text-slate-400 dark:text-zinc-500 -mt-2">Verifying organizer session...</p>
-        </div>
-      </main>
-    );
-  }
-
-  // AUTH STATE 2: NOT SIGNED IN
-  if (!user && !isDevPreview) {
-    return (
-      <main className="min-h-screen bg-slate-50 dark:bg-[#0c0c0e] flex items-center justify-center select-none p-4 font-sans">
-        <div className="p-8 sm:p-10 rounded-2xl bg-white dark:bg-[#141416] border border-slate-200 dark:border-zinc-800 shadow-xl text-center space-y-6 max-w-md w-full">
-          <div className="size-14 rounded-2xl bg-blue-50 dark:bg-blue-500/10 border border-blue-200/80 dark:border-blue-500/20 flex items-center justify-center mx-auto text-blue-600 dark:text-blue-400">
-            <Lock className="w-6 h-6" />
-          </div>
-
-          <div className="space-y-2">
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-              GDG Chapter Admin
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-              Sign in with your authorized Google Account to manage events, executive roster, student applications, and chapter telemetry.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={googleSignIn}
-            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-md transition active:scale-95 cursor-pointer"
-          >
-            <Shield className="w-4 h-4 text-white" />
-            <span>Sign in with Google Account</span>
-          </button>
-
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white transition pt-2"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Return to Public Website</span>
-          </Link>
-        </div>
-      </main>
-    );
-  }
-
-  // AUTH STATE 3: SIGNED IN BUT UNAUTHORIZED
-  if (!hasAccess && !isDevPreview) {
-    return (
-      <main className="min-h-screen bg-slate-50 dark:bg-[#0c0c0e] flex items-center justify-center select-none p-4 font-sans">
-        <div className="p-8 sm:p-10 rounded-2xl bg-white dark:bg-[#141416] border border-slate-200 dark:border-zinc-800 shadow-xl text-center space-y-6 max-w-md w-full">
-          <div className="size-14 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
-            <Shield className="w-6 h-6" />
-          </div>
-
-          <div className="space-y-2">
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-              Restricted Area
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-              You are signed in as <span className="font-semibold text-slate-800 dark:text-slate-200">{user?.email}</span>, but your account does not have organizer privileges.
-            </p>
-          </div>
-
-          <div className="p-3 bg-slate-100 dark:bg-zinc-800/60 rounded-xl text-[11px] text-slate-600 dark:text-zinc-400">
-            Request access from the Chapter Lead or faculty advisor to manage events and chapter assets.
-          </div>
-
-          <Link
-            href="/"
-            className="inline-flex items-center justify-center gap-1.5 w-full px-6 py-2.5 rounded-xl bg-slate-900 dark:bg-zinc-800 text-white text-xs font-semibold hover:bg-slate-800 dark:hover:bg-zinc-700 transition"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Return to Homepage</span>
-          </Link>
-        </div>
-      </main>
-    );
-  }
+  // AUTH STATES: loading / signed out / not an organizer
+  if (authLoading && !isDevPreview) return <AdminLoadingScreen />;
+  if (!user && !isDevPreview) return <AdminSignInScreen onSignIn={googleSignIn} />;
+  if (!hasAccess && !isDevPreview) return <AdminRestrictedScreen email={user?.email} />;
 
   // AUTH STATE 4: AUTHORIZED ADMIN CONSOLE
   const isSuperAdmin = Boolean(isAdmin || userData?.is_admin || userData?.role === "admin");
   const pendingCount = applications.filter((a) => (a.status || "pending") === "pending").length;
   const adminName = user?.displayName || user?.email || "Chapter Organizer";
+  const headerNotifications = buildAdminNotifications({ applications, auditLogs });
 
   return (
-    <main
-      data-admin-theme={adminTheme}
-      data-theme={adminTheme}
-      className={`min-h-screen select-none p-4 sm:p-6 lg:p-8 transition-colors duration-200 ${
-        adminTheme === "dark"
-          ? "dark bg-[#0c0c0e] text-slate-100"
-          : "bg-[#f8fafc] text-[#0f172a]"
-      }`}
-    >
-      <div className="max-w-[1536px] mx-auto space-y-6">
-        {/* TOP ADMIN HEADER */}
-        <AdminHeader
-          title={TAB_METADATA[activeTab].title}
-          subtitle={TAB_METADATA[activeTab].subtitle}
-          activeTab={activeTab}
-          theme={adminTheme}
-          onNavigateTab={setActiveTab}
-        />
-
-        {/* 2-COLUMN LAYOUT: SIDEBAR (LEFT) + ACTIVE TAB CONTENT (RIGHT) */}
-        <div className="flex flex-col lg:flex-row gap-6 items-start">
+    <main className="admin-canvas min-h-screen select-none p-3 text-text-primary transition-colors duration-200 sm:p-5 lg:p-8">
+      <div className="admin-frame mx-auto max-w-[1560px]">
+        {/* SIDEBAR (LEFT) + CONTENT PANEL (RIGHT) */}
+        <div className="flex flex-col items-start gap-4 lg:flex-row">
           <AdminSidebar
             activeTab={activeTab}
             onSelectTab={setActiveTab}
@@ -633,8 +465,16 @@ export default function AdminPage() {
             onToggleTheme={toggleAdminTheme}
           />
 
-          {/* MAIN TAB CONTENT CONTAINER */}
-          <div className="flex-1 w-full min-w-0">
+          {/* CONTENT PANEL */}
+          <div className="admin-panel w-full min-w-0 flex-1 space-y-6 p-5 sm:p-7">
+            <AdminHeader
+              notifications={headerNotifications}
+              title={TAB_METADATA[activeTab].title}
+              subtitle={TAB_METADATA[activeTab].subtitle}
+              activeTab={activeTab}
+              theme={adminTheme}
+              onNavigateTab={setActiveTab}
+            />
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}
@@ -668,6 +508,7 @@ export default function AdminPage() {
                     }}
                     recentLogs={auditLogs}
                     isSuperAdmin={isSuperAdmin}
+                    adminName={adminName}
                     theme={adminTheme}
                     loading={loadingOverview}
                   />
@@ -787,33 +628,24 @@ export default function AdminPage() {
           </div>
         </div>
 
-        {/* ADMIN PANEL CONSOLE FOOTER BAR */}
-        <div className="pt-6 border-t border-slate-200/80 dark:border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-zinc-500">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-semibold text-slate-700 dark:text-zinc-300">
-              GDG on Campus AJCE Console
-            </span>
-            <span className="text-slate-300 dark:text-zinc-700">•</span>
-            <span className="font-mono text-[11px]">Academic Year 2026</span>
-            <span className="text-slate-300 dark:text-zinc-700">•</span>
-            <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
-              <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+        {/* CONSOLE FOOTER */}
+        <footer className="mt-4 flex flex-col items-center justify-between gap-4 border-t border-site-line px-1 pb-1 pt-4 text-caption-1-regular text-text-secondary dark:border-white/10 sm:flex-row">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="text-caption-1-semibold text-text-primary">GDG on Campus AJCE Console</span>
+            <span aria-hidden className="text-text-tertiary">•</span>
+            <span>Academic Year 2026</span>
+            <span aria-hidden className="text-text-tertiary">•</span>
+            <span className="inline-flex items-center gap-1.5 text-state-success-text">
+              <StatusDot color="green" />
               Connected to Cloud Firestore
             </span>
           </div>
-
-          <div className="flex items-center gap-4 text-[11px]">
-            <Link href="/" className="hover:text-blue-600 dark:hover:text-blue-400 transition">
-              Live Chapter Portal
-            </Link>
-            <Link href="/about" className="hover:text-blue-600 dark:hover:text-blue-400 transition">
-              About
-            </Link>
-            <Link href="/contact" className="hover:text-blue-600 dark:hover:text-blue-400 transition">
-              Organizer Support
-            </Link>
-          </div>
-        </div>
+          <nav aria-label="Console links" className="flex items-center gap-4">
+            <LinkButton href="/" variant="secondary" size="xs">Live chapter portal</LinkButton>
+            <LinkButton href="/about" variant="secondary" size="xs">About</LinkButton>
+            <LinkButton href="/contact" variant="secondary" size="xs">Organizer support</LinkButton>
+          </nav>
+        </footer>
       </div>
 
       {/* CREATE / EDIT EVENT MODAL */}

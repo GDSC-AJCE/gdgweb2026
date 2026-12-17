@@ -10,9 +10,10 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/Button";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
+import { Button } from "@/components/base/buttons/button";
+import { IconButton } from "@/components/base/buttons/icon-button";
 
 interface ExecomDriveSettingsModalProps {
   isOpen: boolean;
@@ -131,17 +132,15 @@ function cleanFirestoreData(data: any): any {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
-          className="bg-white rounded-[32px] shadow-2xl w-full max-w-4xl overflow-hidden border border-slate-200 max-h-[90vh] flex flex-col"
+          className="bg-background-primary-default rounded-[32px] shadow-2xl w-full max-w-4xl overflow-hidden border border-separator-border max-h-[90vh] flex flex-col"
         >
           {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-slate-100 shrink-0">
+          <div className="flex items-center justify-between p-6 border-b border-separator-border shrink-0">
             <div>
-              <h2 className="text-xl font-bold text-[#0f172a]">Core Team Application Settings</h2>
-              <p className="text-xs text-slate-500">Manage when student applications are open and customize questions on the form.</p>
+              <h2 className="text-xl font-bold text-text-primary">Core Team Application Settings</h2>
+              <p className="text-xs text-text-secondary">Manage when student applications are open and customize questions on the form.</p>
             </div>
-            <button onClick={onClose} className="p-2 rounded-full hover:bg-slate-100 text-slate-500 transition cursor-pointer">
-              <X className="w-5 h-5" />
-            </button>
+            <IconButton type="button" icon={X} size="medium" aria-label="Close" onClick={onClose} />
           </div>
 
           {/* Body */}
@@ -151,7 +150,7 @@ function cleanFirestoreData(data: any): any {
             className="flex-1 p-6 space-y-6 overflow-y-auto overscroll-contain"
           >
             {loading ? (
-              <div className="text-center text-sm text-slate-500 py-8">Loading settings...</div>
+              <div className="text-center text-sm text-text-secondary py-8">Loading settings...</div>
             ) : (
               <>
                 {error && (
@@ -164,10 +163,10 @@ function cleanFirestoreData(data: any): any {
                 <div className="flex flex-col lg:flex-row gap-6">
                   {/* Left Column: Basic Settings */}
                   <div className="space-y-4 w-full lg:w-1/3 shrink-0">
-                    <div className="flex items-center justify-between p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
+                    <div className="flex items-center justify-between p-4 bg-background-primary-default rounded-2xl border border-separator-border shadow-xs">
                       <div>
-                        <h4 className="text-sm font-bold text-[#0f172a]">Accept Applications</h4>
-                        <p className="text-[11px] text-slate-500">Turn on to show the "Join Execom" button on the website.</p>
+                        <h4 className="text-sm font-bold text-text-primary">Accept Applications</h4>
+                        <p className="text-[11px] text-text-secondary">Turn on to show the "Join Execom" button on the website.</p>
                       </div>
                       <Switch
                         checked={formData.isOpen}
@@ -176,31 +175,31 @@ function cleanFirestoreData(data: any): any {
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label htmlFor="drive-title" className="text-xs font-semibold text-[#0f172a]">Recruitment Title</Label>
+                      <Label htmlFor="drive-title" className="text-xs font-semibold text-text-primary">Recruitment Title</Label>
                       <Input
                         id="drive-title"
                         type="text"
                         value={formData.title}
                         onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                        className="w-full bg-white rounded-xl border-slate-200 text-sm text-[#0f172a]"
+                        className="w-full bg-background-primary-default rounded-xl border-separator-border text-sm text-text-primary"
                         placeholder="e.g. Core Team Recruitment 2026"
                       />
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label htmlFor="drive-desc" className="text-xs font-semibold text-[#0f172a]">Short Description / Instructions</Label>
+                      <Label htmlFor="drive-desc" className="text-xs font-semibold text-text-primary">Short Description / Instructions</Label>
                       <Textarea
                         id="drive-desc"
                         rows={3}
                         value={formData.description}
                         onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                        className="w-full bg-white rounded-xl border-slate-200 text-sm text-[#0f172a]"
+                        className="w-full bg-background-primary-default rounded-xl border-separator-border text-sm text-text-primary"
                         placeholder="Instructions or roles available for student applicants..."
                       />
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label htmlFor="drive-deadline" className="text-xs font-semibold text-[#0f172a]">Application Deadline</Label>
+                      <Label htmlFor="drive-deadline" className="text-xs font-semibold text-text-primary">Application Deadline</Label>
                       <DateTimePicker
                         id="drive-deadline"
                         showTime={false}
@@ -212,11 +211,11 @@ function cleanFirestoreData(data: any): any {
                   </div>
 
                   {/* Right Column: Custom Form Builder */}
-                  <div className="flex-1 w-full border-t lg:border-t-0 lg:border-l border-slate-200 pt-6 lg:pt-0 lg:pl-6">
-                    <h3 className="text-sm font-bold text-[#0f172a] mb-2">Custom Application Questions</h3>
-                    <div className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-600 mb-4 leading-relaxed">
+                  <div className="flex-1 w-full border-t lg:border-t-0 lg:border-l border-separator-border pt-6 lg:pt-0 lg:pl-6">
+                    <h3 className="text-sm font-bold text-text-primary mb-2">Custom Application Questions</h3>
+                    <div className="p-3 bg-background-secondary-default border border-separator-border/80 rounded-xl text-xs text-text-secondary mb-4 leading-relaxed">
                       <p className="mb-1">Add any extra questions you want applicants to answer (e.g. portfolio links, domain experience, motivation).</p>
-                      <p className="text-[11px] text-slate-500"><strong>Note:</strong> We automatically collect the applicant&apos;s Name, Email, Phone, Department, and Semester from their profile.</p>
+                      <p className="text-[11px] text-text-secondary"><strong>Note:</strong> We automatically collect the applicant&apos;s Name, Email, Phone, Department, and Semester from their profile.</p>
                     </div>
                     <CustomFormBuilder 
                       fields={formFields} 
@@ -230,23 +229,13 @@ function cleanFirestoreData(data: any): any {
           </div>
 
           {/* Footer */}
-          <div className="p-6 border-t border-[#f5f1e4] flex justify-end gap-3 bg-[#faf9f6] shrink-0">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onClose}
-              className="h-10 px-5 rounded-xl border-[#d5d5d4] text-xs font-semibold"
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleSave}
-              disabled={loading || saving}
-              className="h-10 px-6 rounded-xl bg-[#2c2e2a] hover:bg-[#1a1a1a] text-white text-xs font-semibold shadow-xs transition disabled:opacity-50 cursor-pointer"
-            >
-              <Save className="w-4 h-4 mr-2" />
-              <span>{saving ? "Saving..." : "Save Settings"}</span>
-            </Button>
+          <div className="p-6 border-t border-separator-border flex justify-end gap-3 bg-background-secondary-default shrink-0">
+            <Button type="button" variant="secondary" size="small" onClick={onClose}>
+Cancel
+</Button>
+            <Button type="button" variant="primary" size="small" leadingIcon={Save} onClick={handleSave} disabled={loading || saving}>
+{saving ? "Saving..." : "Save Settings"}
+</Button>
           </div>
         </motion.div>
       </div>

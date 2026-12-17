@@ -1,212 +1,108 @@
-# GDG AJCE — Unified Design System & Editorial Brand Standard
-> Warm storybook on cream paper — a friendly editorial canvas where oversized Inter headlines, Google Labs organic shapes, and paper-cut storybook elements share a sunlit, sticker-soft surface.
+# GDG AJCE — Approved Design System & Architectural Standard
 
-**Theme:** Light (Warm Editorial)  
-**Canvas:** Cream Paper (`#f5f1e4`)  
-**Design Paradigm:** Warm Storybook + Google Labs Organic Geometry  
-**Target Platform:** Web (Next.js, Tailwind CSS, Framer Motion)
+> **Authoritative Design System for Google Developer Groups on Campus — Amal Jyothi College of Engineering (AJCE).**
+> **"Campus Sky"**: ink on white, soft grey surfaces, pill controls, tight General Sans titles, and one family of
+> artwork (the four capsules of the GDG mark over hills in Google colours).
 
----
+**Canvas:** White `#FFFFFF`  **Ink:** `#141414`  **Target:** Next.js 16 App Router, React 19, Tailwind CSS v4
+**Source of truth for tokens:** `styles/site.css` (public layer) + `app/globals.css` (shadcn/admin tokens)
 
-## 1. Design Philosophy & Visual Tenets
-
-The GDG AJCE design system is an illustrated editorial experience built on a warm cream-paper canvas (`#f5f1e4`) rather than harsh digital white or dark grey. It merges Google’s developer spirit with a human, tactile, storybook feel:
-
-1. **Warm Cream Canvas over Stark Digital White:**  
-   The entire page rests on `#f5f1e4` (Cream Paper). Content cards lift off the page as `#ffffff` (Pure White) surfaces, creating depth purely through warm-to-cool contrast without heavy artificial drop shadows.
-
-2. **Extreme Inter Display Typography:**  
-   Inter is our single-family workhorse. Instead of introducing disjointed serif or display fonts, we push Inter to its expressive limits with extreme scales (96px up to 215px on headlines), compressed line heights (0.82–0.95), and tight letter tracking (`-0.065em` to `-0.04em`).
-
-3. **Sticker-Soft Generous Rounding:**  
-   Corners are soft and friendly. Interactive pills and floating headers use `50px` (`rounded-full`), major content and bento cards use `36px` to `50px` radii, and nested list items use `28px`. Hard square corners (0–4px) are strictly forbidden.
-
-4. **Signature Expanding Action Dots:**  
-   Every primary CTA button is a `50px` pill equipped with a small embedded circular dot (`w-2.5 h-2.5 rounded-full`) at its trailing edge. When hovered, the action dot expands smoothly, signaling tactile interactivity without jarring background flashes.
-
-5. **Google Labs Organic Shapes & Physics:**  
-   Vibrant, mathematically precise organic geometries (Yellow Chamfered Hexagon, Blue Sinusoidal Wavy Rosette, Periwinkle Dome, Orange 4-Lobed Clover, Lime Clover, Coral Torus, Sunshine Daisy, Pink Scallop Cloud) float effortlessly across sections and rest on the interactive physics playground in the footer.
-
-6. **Storybook Atmosphere & 2D Mascot Integration:**  
-   Multi-layered pure white paper-cut clouds drift gently across the background, framing our official crystal-clear 2D animated mascot equipped with interactive speech bubbles and greeting cycles.
+**Patterns adapted (no brand assets copied):** Mobbin (headline with swapping icon tiles, framed product browser),
+Duna (landscape dissolving into white, large plain numbers), Aave (borderless soft cards, block artwork).
 
 ---
 
-## 2. Color System & Tokens
+## 1. Design Tenets
 
-### Core Color Palette
+1. **White space is the structure.** Sections sit on plain white, separated by air. Hairlines only inside grouped cells and rows.
+2. **Soft geometry.** Pills for buttons and tags, then 12 / 16 / 24 / 32px radii for controls, media, cards and panels.
+3. **One voice.** General Sans throughout. Titles are tight and medium weight; a muted second line may complete the thought.
+4. **Colour lives in artwork, play, buttons and status.** Text stays ink and grey. Buttons are coloured keys (`keycap`): blue for the main action, yellow, green or red beside it, pale sky for quiet ones. Full Google colour also belongs to the sky headers and tiles, title full stops, footer letters, block tiles, the skate track, the journey cards, the numbers band and the next-stop strips. Status always has a text label.
+5. **One artwork family.** The mascot (`Mascot`, `MascotHead`), block tiles (`components/site/blocks/`), `GdgCapsules` and `HillsBackdrop`. Do not add unrelated gradients, blobs or illustrations.
 
-| Color Name | Hex Value | CSS Variable | Role & Application |
-|------------|-----------|--------------|-------------------|
-| **Cream Paper** | `#f5f1e4` | `--color-cream-paper` | Base page canvas background; structural foundation for all public pages |
-| **Pure White** | `#ffffff` | `--color-pure-white` | Elevated card surfaces, floating nav background, storybook clouds |
-| **Sandstone** | `#e0dbce` | `--color-sandstone` | Secondary recessed card tone, inset filters, hover states |
-| **Ink Black** | `#2c2e2a` | `--color-ink-black` | Primary headlines, body text, nav labels, hairline strokes |
-| **Stone Gray** | `#80827f` | `--color-stone-gray` | Secondary subtitles, metadata, breadcrumbs, inactive tab labels |
-| **Hairline Mist** | `#d5d5d4` | `--color-hairline-mist` | Subtle borders, nav dividers, card hairpins (`border-[#d5d5d4]`) |
-| **Warm Sand Border** | `#e5e1d5` | `--color-border-warm` | High-polish card borders on pure white cards |
+## 2. Colour Tokens (Tailwind names)
 
-### Chromatic Accents & Google Labs Palette
+| Token | Value | Usage |
+| :--- | :--- | :--- |
+| `site-ink` | `#141414` | Titles, primary text |
+| `site-body` | `#57575C` | Body copy |
+| `site-muted` | `#6E6E75` | Kickers, captions, metadata, muted title line |
+| `site-line` | `#DBE6F7` | Hairlines |
+| `site-fill` | `#E6EFFD` | Stage panels, chips, skeletons |
+| `site-wash` | `#F3F7FE` | Card surface |
+| `play-blue` / `play-red` / `play-yellow` / `play-green`, each with `-edge` | see `styles/site.css` | Keycap buttons: face and lower edge |
+| `sky-top` / `sky-middle` / `sky-glow` | see `styles/site.css` | The sky: home hero, `SkyHeader`, admin |
+| `g-blue` / `g-red` / `g-yellow` / `g-green` | `#4285F4` / `#EA4335` / `#FBBC04` / `#34A853` | Artwork, status dots |
+| `tag-yellow` / `tag-blue` / `tag-red` / `tag-green` / `tag-lilac` | `#FEEFC3` / `#D9E7FD` / `#FBDCD9` / `#D5EFDC` / `#E9DEFC` | Category and status tags, icon and portrait backgrounds |
 
-| Accent Name | Hex Value | CSS Variable | Role & Application |
-|-------------|-----------|--------------|-------------------|
-| **Fresh Grass** | `#8ed462` | `--color-fresh-grass` | Chapter brand structural accent, status indicators, green card highlights |
-| **Coral Pop** | `#ff705d` | `--color-coral-pop` | Primary event CTA button fill (`bg-[#ff705d]`), quote marks, flame accents |
-| **Sky Pop** | `#2ba0ff` | `--color-sky-pop` | Action indicator dot fill, link accents, cloud technology highlights |
-| **Sunshine Pop** | `#ffd600` / `#f5e211` | `--color-sunshine-pop` | Yellow feature cards, daisy petals, chapter badge highlights |
-| **Google Blue** | `#4285F4` | `--color-google-blue` | GDG Code token stroke, tech track badge |
-| **Google Green** | `#34A853` | `--color-google-green` | Active live pulse dot, verified checkmarks |
-| **Google Red** | `#EA4335` | `--color-google-red` | Urgent announcements, deadline badges |
-| **Google Yellow** | `#FBBC04` | `--color-google-yellow` | Trophy icons, podium badges, stars |
-| **Periwinkle** | `#95a8fe` | `--color-periwinkle` | Organic floating dome shape |
-| **Pink Scallop** | `#ffaff6` | `--color-pink-scallop` | Organic floating cloud shape |
-| **Lime Clover** | `#c6eb3d` | `--color-lime-clover` | Organic 4-leaf clover shape |
+## 3. Typography
 
----
+| Role | Family | Spec |
+| :--- | :--- | :--- |
+| Display & titles | General Sans — `.site-title` | 500 weight (home hero 600), -0.035em; home hero 10vw → 92px |
+| Body & UI | General Sans variable (Fontshare FFL, self-hosted in `public/fonts/general-sans`) — `font-sans` | 15–17px body, 13–15px UI |
+| Kicker / metadata | General Sans 500, 14px, sentence case — `.site-kicker` | Section labels, dates, statuses |
+| Technical | Roboto Mono — `font-mono` | Code, points, IDs only |
 
-## 3. Typography Scale & Specifications
+## 4. Shape, Surfaces & Components
 
-**Primary Family:** `Inter`, ui-sans-serif, system-ui, -apple-system, sans-serif  
-**Monospace Family:** `Roboto Mono`, monospace (used strictly for code snippets, counters, and technical timestamps)
+- **Radii:** `rounded-site-control` 12, `rounded-site-media` 16, `rounded-site-card` 24, `rounded-site-panel` 32.
+- **Surfaces:** `.site-card` (soft wash, lifts on hover when interactive), `.site-panel` (stage), `.site-cells` (grouped cells),
+  `.site-rows` (hairline rows), `.site-rail` (horizontal snap rail).
+- **Container:** `max-w-[1120px] px-4 sm:px-6` via `components/site/SiteSection.tsx`.
+- **Layout (`components/site/`):** `PageHero` (tour pages: hills, clouds, mascot, centred title), `SkyHeader` (pages people work in, such as profile, certificates and verify: compact sky, copy left, mascot in the clouds right), `PageTitle` (title with a coloured full stop, set by `tone`), `SiteSection`, `CtaPanel`, `Reveal`, `ScrollStatement`.
+- **Content:** `EventCard`, `EventArt`, `MemberCard`, `Portrait` (initials fallback for missing or dead photos), `AvatarStack`,
+  `CountUp`, `TechMarquee`, `States` (`SiteEmpty`, `CardGridSkeleton`, `SiteError`).
+- **Mascot (`components/site/mascot/`):** `Mascot` with `mood` (every mood is listed and playable at `/mascot`), `entrance`, `greeting`, `say`, `lines`. Reactions mean something: `oops` for errors, `sleep` for empty states, `search` for a lost page, `cheer` and `graduate` for success, `code`/`juggle`/`float` to act out a topic. `MascotHead` is the CSS-only face used by the opening and loading screens.
+  - Build everything with `python rive/mascot/tools/build.py` (Rive CLI on PATH). It rigs `mascot-art.svg`, writes `scene.rml`, and generates `mascotArt.ts`, `mascotHeadArt.ts` and `mascotMotion.ts`; never edit those by hand. Motion is in `tools/poses_*.py`, props in `tools/props.py`. Preview: `rive rive/mascot`.
+  - `rive/mascot/mascot-art.svg` is the named, layered drawing. Left and right are as seen on screen. Keep layer names: the rig finds parts by them. Every part must run under its neighbour (`FacePlate` under the bars, limbs under body, gloves and shoes) so movement never opens a gap.
+- **One travelling mascot (`components/site/guide/`):** there is a single `GuideMascot` in the root layout. `guideContent.ts` lists the tour stops (mood, replies, invitation, strip colour, per-section remarks); a new page joins the tour there.
+  - Sections place a `Perch` (mood, greeting, say, lines, `arriveBy`) instead of a mascot. `journeys.ts` picks how the guide gets there: it crouches, jumps along an arc and squashes as it lands (leap, or a somersault for long jumps), or comes in from off screen by balloon or rocket pencil. Between pages it waits alone on the stage and leaps onto the new page. It rests in a bottom corner where there is no perch (click it for the page list, or dismiss it) and steps off screen where the mascot already appears. The skate track has its own rider. The other exception is Your journey on the home page: each of its four cards keeps its own animated mascot.
+- **Page changes:** `SiteTransitions` lets the old page duck away on an internal link; `PageStage` (home hero and every `PageHero`) then pops the new one up: hills `[data-hill]`, rules `[data-line]`, copy `[data-rise]`. Skipped for reduced motion and `#` links, which also move the guide without flights.
+  - `NextStop` closes every tour page: the mascot stands in the clouds under a coloured sky. When clicked it leaves for the next page by rocket, balloon, somersault or in leaps; the way follows the order of the tour. No road.
+  - The companion in the corner is 224px wide, 170px on tablets and 116px on phones.
+- **Home hero (`HomeHero`, `SkyClouds`, `CloudBank`, `CloudGrip`):** a sky with clouds that drift, move away from the pointer and rain coloured blocks when tapped. The centred headline has one `IconTile` per line. A giant mascot peeks over the clouds below it, only down to its eyes, holding on to the edge; its eyes follow the pointer. On scroll it ducks, shoots up out of the clouds at normal size and somersaults to the next section; scrolling back, it dives in again (`cloudJump.ts`). No grid, and no icons floating outside the headline.
+- **Statement (`HomeManifesto`, `StatementSticker`):** small ink-outlined drawings between the words of the scroll statement.
+- **Sound (`lib/sound.ts`, `SoundToggle`):** small Web Audio sounds, no files. Silent until the first click or key press; the navbar button mutes them and the choice is remembered. To use recorded sounds instead, change the recipes in `SOUNDS`.
+- **Opening screen (`SitePreloader`, `styles/play.css`):** four bars assemble into the mascot's face on a tile board, then the tiles flip away. CSS only, once per visit, skipped for reduced motion, the admin console and `?nopreload`. Route loading uses `MascotHead` with turning bars.
+- **Block tiles (`components/site/blocks/`):** `BlockTile` plus `tiles.ts` (shapes, colour pairs, pictures). Used by the home playground and the numbers band. Boards are decorative (`aria-hidden`); anything they can do for keyboard users has a button.
+- **Footer (`components/site/footer/`):** `FooterPlayground`, matter-js blocks made of real DOM. Stir, drag or tap. Link pills repeat links from the columns. `FooterLetters` spells GDG AJCE in letters drawn like the mascot's bars, each with a face: eyes follow the pointer, hover hops, tap flips. Shapes live in `letterShapes.ts`.
+- **Micro-interactions:** `.site-nudge` (button arrows, built into the keycap variants), `.site-hop`, `.site-hop-group`. Short, hover only, off under reduced motion.
+- **Artwork:** `GdgCapsules` (`lit` 0–4), `HillsBackdrop`, `IconTile`.
+- **Home only (`components/home/site/`):** `HomeHero` (always first on the page) and the section components.
+- **Data helpers (`lib/site/`):** `events.ts`, `team.ts`.
+- **Primitives:** `Button` keycap variants `blue` / `yellow` / `green` / `red` / `frame` (pale sky) with sizes `square` / `square-lg` (pill-shaped; the size names are legacy);
+  `Badge` variants `tag-yellow|blue|red|green|lilac|outline`.
 
-### Type Hierarchy
+## 5. Motion
 
-| Level | Desktop Size | Mobile Size | Weight | Tracking | Leading | Usage |
-|-------|--------------|-------------|--------|----------|---------|-------|
-| **Display Hero** | `185px–215px` | `96px–145px` | `900` (Black) | `-0.065em` | `0.82` | Home page hero acronym ("GDG AJCE") |
-| **Headline Display** | `60px–72px` | `38px–48px` | `500` / `600` | `-0.04em` | `1.05` | Section titles ("Innovation Pathways", "Real Builders") |
-| **Section Title** | `32px–40px` | `24px–28px` | `500` | `-0.035em` | `1.15` | Subsection headings, page hero taglines |
-| **Card Heading** | `22px–28px` | `18px–20px` | `500` / `600` | `-0.03em` | `1.25` | Bento card titles, modal headings |
-| **Subheading** | `18px–20px` | `16px–17px` | `400` / `500` | `-0.02em` | `1.4` | Introductions, lead paragraphs |
-| **Body Standard** | `15px–16px` | `14px–15px` | `400` | `normal` | `1.5` | Main body copy, explanations, form text |
-| **Body Small** | `13px–14px` | `12px–13px` | `400` / `500` | `normal` | `1.5` | Metadata, card footnotes, author info |
-| **Micro / Chip** | `11px–12px` | `10px–11px` | `500` / `600` | `0.02em` | `1.2` | Pill badges, status chips, rank numbers |
-
----
-
-## 4. Spacing, Shapes & Corner Radii
-
-### Corner Radii Hierarchy
-
-| Token Name | Radius | Applied Elements |
-|------------|--------|------------------|
-| `radius-full` | `50px` / `9999px` | Floating navigation bar, CTA buttons, status badges, filter chips |
-| `radius-bento` | `36px`–`50px` | Bento grid cards, story cards, hero panels, modal containers |
-| `radius-card` | `28px`–`32px` | Nested leaderboard items, media items, input containers |
-| `radius-md` | `16px`–`20px` | Small preview thumbnails, icon containers |
-| `radius-sm` | `10px`–`12px` | Micro code tags, tooltip bubbles |
-
-### Elevation & Surfaces Stack
-
-```
-Level 2: Sandstone (#e0dbce) / Inset Sub-Surfaces
-   ↑
-Level 1: Pure White (#ffffff) / Bento & Feature Cards (36px–50px radii, border: #d5d5d4 / #e5e1d5)
-   ↑
-Level 0: Cream Paper Canvas (#f5f1e4) (Global Page Background)
-```
-
-No heavy fuzzy drop shadows are used (`shadow-[0_2px_12px_rgba(0,0,0,0.02)]` or `shadow-xs` only). Depth is established through the crisp transition from `#f5f1e4` canvas to `#ffffff` elevated surfaces.
+- **Eases:** `ease-site-out` for entrances, `ease-site-swap` for tile swaps. **Durations:** `--site-duration-fast|base|slow` (160 / 320 / 800ms).
+- **Entry:** `.site-rise` above the fold, `Reveal` below it. Animate `transform`, `opacity` and small `filter` blurs only.
+- **Signature:** headline icon tiles swap through a blur; hover pauses them and a click advances one.
+- **Self-running motion pauses** on pointer or focus. Everything is disabled under `prefers-reduced-motion`, with content fully visible.
 
 ---
 
-## 5. Standard Component Patterns
+## 6. Public Pages, Component Library & Architecture Separation
 
-### 1. Floating Pill Navigation Bar
-- **Container:** `bg-[#ffffff] border border-[#d5d5d4] rounded-[50px] px-4 sm:px-5 py-2.5`
-- **Position:** `sticky top-6 sm:top-8 z-50 max-w-[980px] mx-auto`
-- **Nav Links:** `px-4 py-2 rounded-[50px] text-[15px] font-medium text-[#2c2e2a]`
-- **Active Link:** `bg-[#f5f1e4] font-semibold text-[#2c2e2a]`
+### Public Route Map (7 Core Public Surfaces)
+1. `/` — Home (cloudy sky with an icon-tile headline and the peeking mascot, block playground, statement, skate track, featured event + event grid, Learn/Build/Share/Lead cards, stats, Execom preview, gallery contact sheet, join CTA, next stop)
+2. `/about` — Chapter Mission, History & Campus Impact
+3. `/programs` & `/programs/[slug]` — Master Event Directory, Active/Past Programs & Interactive Registration Workflow
+4. `/team` & `/team/[username]` — Core Team, Execom & Individual Builder Profiles
+5. `/gallery` — Event Photography & Campus Moments
+6. `/leaderboard` — Seasonal & Monthly Competition Standings
+7. `/contact` — Community Inquiries, Partnerships & Campus Location
 
-### 2. Action Buttons with Expanding Action Dots
-- **Primary CTA (Coral):**
-  ```tsx
-  <Link
-    href="/programs"
-    className="group inline-flex items-center gap-2.5 px-6 sm:px-7 py-3 rounded-[50px] bg-[#ff705d] hover:bg-[#ee6350] text-[#ffffff] text-[15px] font-medium transition-all duration-300 hover:-translate-y-[1px] active:scale-95 shadow-xs"
-  >
-    <span>Explore Events</span>
-    <span className="w-2.5 h-2.5 rounded-full bg-[#ffffff] transition-all duration-300 group-hover:scale-125" />
-  </Link>
-  ```
-- **Secondary CTA (White on Cream):**
-  ```tsx
-  <Link
-    href="/about"
-    className="group inline-flex items-center gap-2.5 px-6 sm:px-7 py-3 rounded-[50px] bg-[#ffffff] hover:bg-[#eae5d7] text-[#2c2e2a] text-[15px] font-medium border border-[#d5d5d4] hover:border-[#2c2e2a]/30 transition-all duration-300 hover:-translate-y-[1px] active:scale-95 shadow-xs"
-  >
-    <span>About Us</span>
-    <span className="w-2.5 h-2.5 rounded-full bg-[#2ba0ff] transition-all duration-300 group-hover:scale-125" />
-  </Link>
-  ```
-- **Dark Neutral CTA:**
-  ```tsx
-  <button className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-[50px] bg-[#2c2e2a] hover:bg-[#1f201d] text-[#ffffff] text-[15px] font-medium transition-all shadow-xs">
-    <span>View Standings</span>
-    <span className="w-2.5 h-2.5 rounded-full bg-[#8ed462] transition-all duration-300 group-hover:scale-125" />
-  </button>
-  ```
+### `@/components/ui` Component Library Rules
+- **Admin look:** the sky behind white rounded panels (`.admin-canvas`, `.admin-panel`, `.admin-surface`), a greeting card with clouds and the mascot (`.admin-sky`), keycap primary buttons, blue selected rows. Dark mode is the same sky at night.
+- **Admin & Core Dashboards (`/admin`, `/core`, `/execom`, `components/admin/`):** MUST use `@/components/ui` primitives (`Button`, `Input`, `Textarea`, `Table`, `Dialog`, `AlertDialog`, `DropdownMenu`, `Select`, `Switch`, `Checkbox`, `Badge`, `Tabs`, `Sheet`, `date-time-picker`) for **all** UI elements. Admin dark/light theme styles (`.admin-*`, `[data-admin-theme="dark"]`, `.bui-*`) remain strictly isolated from public pages.
+- **Public Pages:** Editorial grid layouts built from `components/site/*` are encouraged, while standard interactive primitives (**buttons, dialogs/pop-ups, tables, and text inputs**) MUST still come from `@/components/ui`.
+- **Missing Components:** Never create a new component in `@/components/ui` unilaterally—always ask the user first before adding a new primitive.
 
-### 3. Chapter Pill Badges & Chips
-- **Standard Header Chip:**
-  ```tsx
-  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[50px] bg-[#ffffff] border border-[#d5d5d4] text-[13px] font-medium text-[#2c2e2a] shadow-xs">
-    <span className="w-2 h-2 rounded-full bg-[#8ed462]" />
-    <span>Google Developer Groups on Campus</span>
-  </div>
-  ```
-
-### 4. Bento & Story Cards
-- **Pure White Bento Card:** `rounded-[36px] bg-[#ffffff] border border-[#e5e1d5] p-7 sm:p-9 shadow-xs`
-- **Fresh Grass Card:** `rounded-[36px] bg-[#8ed462] p-7 sm:p-8 text-[#2c2e2a]`
-- **Sunshine Yellow Card:** `rounded-[36px] bg-[#ffd600] p-7 sm:p-8 text-[#2c2e2a]`
-- **Leaderboard Row:** `p-4 rounded-[28px] bg-[#f5f1e4] hover:bg-[#eae5d7] border border-transparent hover:border-[#d5d5d4] transition-all`
-
-### 5. Form Elements
-- **Input / Select:** `w-full bg-[#ffffff] border border-[#d5d5d4] hover:border-[#2c2e2a]/40 focus:border-[#2c2e2a] rounded-2xl px-4 py-3 text-sm text-[#2c2e2a] outline-none transition-all placeholder-[#80827f]`
-- **Textarea:** `w-full bg-[#ffffff] border border-[#d5d5d4] hover:border-[#2c2e2a]/40 focus:border-[#2c2e2a] rounded-2xl p-4 text-sm text-[#2c2e2a] outline-none transition-all resize-none`
-
----
-
-## 6. Do's and Don'ts
-
-### Do:
-- **Do** maintain `#f5f1e4` cream paper as the canvas across every page.
-- **Do** use `rounded-[50px]` for buttons, floating headers, and category chips.
-- **Do** use `rounded-[36px]` to `rounded-[50px]` for cards and content containers.
-- **Do** include the trailing action indicator dot on primary action buttons.
-- **Do** use Inter with tight tracking (`-0.04em` to `-0.065em`) for prominent headlines.
-- **Do** contrast white cards against the cream canvas cleanly with subtle hairline borders (`#d5d5d4` / `#e5e1d5`).
-- **Do** use the Google Labs organic shapes suite (Hexagon, Rosette, Clover, Dome, Donut) as playful visual accents.
-
-### Don't:
-- **Don't** introduce dark gray/black backgrounds (`#18191b`, `#0c0c0e`) on public platform pages.
-- **Don't** use sharp rectangular corners (`0px`–`4px`) on buttons or cards.
-- **Don't** use heavy dark box-shadows (`shadow-2xl`, `shadow-black`); let tonal contrast do the work.
-- **Don't** add arbitrary third-party fonts (like geometric serifs) for display headers; Inter carries the full brand.
-- **Don't** place white cards directly on white backgrounds; always preserve the cream paper canvas base.
-
----
-
-## 7. Quick Code Reference
-
-### Tailwind CSS Tokens (`@theme` / Config)
-
-```css
-:root {
-  --color-cream-paper: #f5f1e4;
-  --color-pure-white: #ffffff;
-  --color-sandstone: #e0dbce;
-  --color-ink-black: #2c2e2a;
-  --color-stone-gray: #80827f;
-  --color-hairline-mist: #d5d5d4;
-  --color-fresh-grass: #8ed462;
-  --color-coral-pop: #ff705d;
-  --color-sky-pop: #2ba0ff;
-  --color-sunshine-pop: #ffd600;
-  --font-inter: 'Inter', sans-serif;
-  --radius-full: 50px;
-  --radius-bento: 36px;
-  --radius-card: 28px;
-}
-```
+### 100% Google Stack Invariant
+All persistent data, authentication, storage, and AI capabilities are strictly Google-native:
+- **Authentication:** Google Identity / Firebase Authentication (`lib/firebase.ts`) with `@amaljyothi.ac.in` domain verification.
+- **Database:** Google Cloud Firestore (Web SDK v12 on client, Firebase Admin SDK on server).
+- **Storage:** Firebase Cloud Storage for event banners, avatars, certificates, and gallery media.
+- **AI / LLMs:** Google Gemini API exclusively via `@google/genai` (`lib/gemini.ts`), protected by `lib/guardrails.ts`.

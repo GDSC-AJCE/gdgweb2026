@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { X, ShieldAlert, Check } from "lucide-react";
 import { doc, updateDoc, addDoc, collection, Timestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { Button } from "@/components/base/buttons/button";
 
 interface ChangeUserRoleModalProps {
   isOpen: boolean;
@@ -73,23 +74,23 @@ export default function ChangeUserRoleModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs select-none">
-      <div className="relative w-full max-w-lg bg-white border border-[#d5d5d4] rounded-[36px] shadow-2xl p-6 sm:p-8 space-y-6">
+      <div className="relative w-full max-w-lg bg-background-primary-default border border-separator-border rounded-[36px] shadow-2xl p-6 sm:p-8 space-y-6">
         {/* HEADER */}
-        <div className="flex items-center justify-between border-b border-[#d5d5d4] pb-4">
+        <div className="flex items-center justify-between border-b border-separator-border pb-4">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-full bg-[#4285F4]/15 text-[#4285F4] flex items-center justify-center">
               <ShieldAlert className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[#2c2e2a]">Change User Role</h3>
-              <p className="text-xs text-[#80827f] truncate max-w-[260px]">
+              <h3 className="text-base font-bold text-text-primary">Change User Role</h3>
+              <p className="text-xs text-text-tertiary truncate max-w-[260px]">
                 {user.displayName || user.email}
               </p>
             </div>
           </div>
-          <button
+          <button type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full hover:bg-[#f5f1e4] flex items-center justify-center text-[#80827f] hover:text-[#2c2e2a] transition"
+            className="w-8 h-8 rounded-full hover:bg-background-primary-hover flex items-center justify-center text-text-tertiary hover:text-text-primary transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -103,7 +104,7 @@ export default function ChangeUserRoleModal({
 
         {/* ROLE OPTIONS */}
         <div className="space-y-2.5">
-          <label className="block text-xs font-bold text-[#2c2e2a]">Select Chapter Role</label>
+          <label className="block text-xs font-bold text-text-primary">Select Chapter Role</label>
           {ROLES.map((r) => {
             const isSelected = selectedRole === r.id;
             return (
@@ -112,19 +113,19 @@ export default function ChangeUserRoleModal({
                 onClick={() => setSelectedRole(r.id)}
                 className={`p-3.5 rounded-[24px] border cursor-pointer transition-all flex items-start justify-between ${
                   isSelected
-                    ? "bg-[#f5f1e4] border-[#2c2e2a] shadow-xs"
-                    : "bg-white border-[#d5d5d4] hover:border-[#2c2e2a]/30"
+                    ? "bg-background-secondary-default border-[#2c2e2a] shadow-xs"
+                    : "bg-background-primary-default border-separator-border hover:border-[#2c2e2a]/30"
                 }`}
               >
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full" style={{ backgroundColor: r.color }} />
-                    <span className="text-xs font-bold text-[#2c2e2a]">{r.label}</span>
+                    <span className="text-xs font-bold text-text-primary">{r.label}</span>
                   </div>
-                  <p className="text-[11px] text-[#80827f]">{r.description}</p>
+                  <p className="text-[11px] text-text-tertiary">{r.description}</p>
                 </div>
                 {isSelected && (
-                  <div className="w-5 h-5 rounded-full bg-[#2c2e2a] text-white flex items-center justify-center">
+                  <div className="w-5 h-5 rounded-full bg-text-primary text-background-primary-default flex items-center justify-center">
                     <Check className="w-3 h-3" />
                   </div>
                 )}
@@ -134,10 +135,10 @@ export default function ChangeUserRoleModal({
         </div>
 
         {/* SUPER ADMIN TOGGLE */}
-        <div className="p-4 rounded-[24px] bg-[#f5f1e4] border border-[#d5d5d4] flex items-center justify-between">
+        <div className="p-4 rounded-[24px] bg-background-secondary-default border border-separator-border flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold text-[#2c2e2a]">Grant Super Admin Privileges</p>
-            <p className="text-[11px] text-[#80827f]">Gives full write access across all chapter collections</p>
+            <p className="text-xs font-bold text-text-primary">Grant Super Admin Privileges</p>
+            <p className="text-[11px] text-text-tertiary">Gives full write access across all chapter collections</p>
           </div>
           <input
             type="checkbox"
@@ -149,21 +150,12 @@ export default function ChangeUserRoleModal({
 
         {/* ACTIONS */}
         <div className="pt-2 flex items-center justify-end gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-5 py-2.5 rounded-[50px] bg-white border border-[#d5d5d4] text-xs font-medium text-[#2c2e2a] hover:bg-[#f5f1e4] transition"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={handleUpdate}
-            disabled={saving}
-            className="px-6 py-2.5 rounded-[50px] bg-[#2c2e2a] hover:bg-[#1a1a1a] text-white text-xs font-semibold shadow-md transition active:scale-95 disabled:opacity-50"
-          >
-            {saving ? "Updating..." : "Save Role"}
-          </button>
+          <Button type="button" variant="secondary" size="small" onClick={onClose}>
+Cancel
+</Button>
+          <Button type="button" variant="primary" size="small" onClick={handleUpdate} disabled={saving}>
+{saving ? "Updating..." : "Save Role"}
+</Button>
         </div>
       </div>
     </div>

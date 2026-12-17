@@ -1,318 +1,248 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
-import { collection, getDocs, query, orderBy } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowRight, Camera, Maximize2 } from "lucide-react";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
+import PageHero, { type HeroPhoto } from "@/components/site/PageHero";
 import PageVisibilityGuard from "@/components/PageVisibilityGuard";
-import { useSiteVisibility } from "@/context/SiteVisibilityContext";
-import {
-  PREVIOUS_GDSC_GALLERY,
-  GALLERY_CATEGORIES,
-  GalleryCategory,
-  GalleryItem,
-} from "@/lib/data/GalleryData";
+import VisibleSection from "@/components/site/VisibleSection";
+import SiteSection from "@/components/site/SiteSection";
+import { SiteEmpty } from "@/components/site/States";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { Badge } from "@/components/ui/Badge";
+import GalleryGrid from "@/components/gallery/GalleryGrid";
+import GalleryLightbox from "@/components/gallery/GalleryLightbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
-import {
-  Download,
-  Search,
-  ChevronLeft,
-  ChevronRight,
-  Images,
-  ArrowUpRight,
-} from "lucide-react";
+  ALL_CATEGORY,
+  FALLBACK_MEMORIES,
+  deriveCategories,
+  matchCollection,
+  toGalleryMemory,
+  type GalleryMemory,
+} from "@/components/gallery/galleryData";
+
+const COLLECTION_PREVIEW = 4;
+const COLLECTIONS = [
+  { key: "workshop", kicker: "Collection", title: "Workshops & study jams", tag: "tag-green" as const },
+  { key: "hackathon", kicker: "Collection", title: "Hackathons & sprints", tag: "tag-red" as const },
+];
+
+interface LightboxState {
+  items: GalleryMemory[];
+  index: number | null;
+}
 
 export default function GalleryPage() {
-  const { isSectionEnabled } = useSiteVisibility();
-  const [galleryImages, setGalleryImages] = useState<GalleryItem[]>(PREVIOUS_GDSC_GALLERY);
-  const [activeCategory, setActiveCategory] = useState<GalleryCategory>("All");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [galleryImages, setGalleryImages] = useState<GalleryMemory[]>(FALLBACK_MEMORIES);
+  const [selectedCategory, setSelectedCategory] = useState<string>(ALL_CATEGORY);
+  const [lightbox, setLightbox] = useState<LightboxState>({ items: [], index: null });
+  // Pause smooth scrolling (Lenis) while the lightbox is open.
+  useBodyScrollLock(lightbox.index !== null);
 
   useEffect(() => {
-    const fetchGallery = async () => {
-      try {
-        const snap = await getDocs(
-          query(collection(db, "gallery"), orderBy("createdAt", "desc"))
-        );
-        if (!snap.empty) {
-          const remoteItems: GalleryItem[] = snap.docs
-            .map((d) => {
-              const data = d.data();
-              const rawCat = data.category as GalleryItem["category"] | undefined;
-              const category: GalleryItem["category"] =
-                rawCat && ["Workshops", "Hackathons", "Keynotes", "Community"].includes(rawCat)
-                  ? rawCat
-                  : "Community";
-              return {
-                id: d.id,
-                src: data.url || data.src || "",
-                caption: data.caption || "GDG AJCE Event Memory",
-                category,
-              };
-            })
-            .filter((item) => Boolean(item.src));
-
-          if (remoteItems.length > 0) {
-            const seen = new Set(remoteItems.map((r) => r.src));
-            const merged = [
-              ...remoteItems,
-              ...PREVIOUS_GDSC_GALLERY.filter((item) => !seen.has(item.src)),
-            ];
-            setGalleryImages(merged);
-          }
-        }
-      } catch {
-        // Keep curated chapter archive fallback
-      }
-    };
-
-    fetchGallery();
+    // Query Firestore gallery collection; keep local memories when empty or offline.
+    import("@/lib/firebase").then(({ db }) => {
+      import("firebase/firestore").then(({ collection, getDocs, query, orderBy }) => {
+        getDocs(query(collection(db, "gallery"), orderBy("createdAt", "desc")))
+          .then((snap) => {
+            if (snap.empty) return;
+            const items = snap.docs
+              .map((d) => toGalleryMemory(d.id, d.data()))
+              .filter((item): item is GalleryMemory => item !== null);
+            if (items.length > 0) setGalleryImages(items);
+          })
+          .catch((err) => console.warn("Using local gallery memories:", err));
+      });
+    });
   }, []);
 
-  const filteredImages = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return galleryImages.filter((item) => {
-      const matchesCat = activeCategory === "All" || item.category === activeCategory;
-      const matchesSearch =
-        !q ||
-        item.caption.toLowerCase().includes(q) ||
-        item.category.toLowerCase().includes(q);
-      return matchesCat && matchesSearch;
-    });
-  }, [galleryImages, activeCategory, searchQuery]);
+  const categories = useMemo(() => deriveCategories(galleryImages), [galleryImages]);
+  const filteredImages = useMemo(
+    () =>
+      selectedCategory === ALL_CATEGORY
+        ? galleryImages
+        : galleryImages.filter((item) => item.category === selectedCategory),
+    [galleryImages, selectedCategory]
+  );
+  const collections = useMemo(
+    () =>
+      COLLECTIONS.map((c) => ({ ...c, items: matchCollection(galleryImages, c.key) })).filter(
+        (c) => c.items.length > 0
+      ),
+    [galleryImages]
+  );
 
-  const selectedImage =
-    selectedIndex !== null && filteredImages[selectedIndex]
-      ? filteredImages[selectedIndex]
-      : null;
+  const featuredImage = galleryImages[0] ?? null;
+  const heroPhotos: HeroPhoto[] = galleryImages.slice(0, 5).map((m) => ({ src: m.src, alt: m.caption }));
 
-  const handlePrev = () => {
-    if (selectedIndex === null || filteredImages.length === 0) return;
-    setSelectedIndex((selectedIndex - 1 + filteredImages.length) % filteredImages.length);
-  };
-
-  const handleNext = () => {
-    if (selectedIndex === null || filteredImages.length === 0) return;
-    setSelectedIndex((selectedIndex + 1) % filteredImages.length);
-  };
-
-  const handleDownload = (src: string, filename = "gdg-ajce-memory.jpg") => {
-    const link = document.createElement("a");
-    link.href = src;
-    link.download = filename;
-    link.target = "_blank";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+  const openLightbox = (items: GalleryMemory[], index: number) => setLightbox({ items, index });
 
   return (
     <PageVisibilityGuard pageId="gallery">
-      <main className="min-h-screen bg-[#f8fafc] text-[#0f172a] relative overflow-hidden pb-28 select-none">
-        <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
-          {/* Editorial Header & Filter Bar */}
-          {isSectionEnabled("gallery", "header") && (
-            <div className="mb-12 space-y-8">
-              <div className="flex items-center justify-between border-t border-slate-200 pt-5 text-[11px] font-mono uppercase tracking-widest text-[#64748b]">
-                <span>Archive / Visuals</span>
-                <span>{String(filteredImages.length).padStart(2, "0")} Moments</span>
-              </div>
-
-              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-                <h1 className="text-4xl sm:text-6xl md:text-[68px] font-bold text-[#0f172a] tracking-[-0.045em] leading-[0.98]">
-                  Chapter Memories
-                </h1>
-                <p className="text-sm sm:text-base text-[#64748b] leading-relaxed max-w-md">
-                  Campus conferences, hands-on workshops, hackathon sprints, and Google developer community sessions.
-                </p>
-              </div>
-
-              {/* Minimal Hairline Filter Row */}
-              <div className="border-y border-slate-200 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {GALLERY_CATEGORIES.map((category) => {
-                    const isActive = activeCategory === category;
-                    return (
-                      <Button
-                        key={category}
-                        type="button"
-                        variant={isActive ? "default" : "ghost"}
-                        size="sm"
-                        onClick={() => {
-                          setActiveCategory(category);
-                          setSelectedIndex(null);
-                        }}
-                        className={`rounded-full px-4 h-8 text-xs font-semibold cursor-pointer ${
-                          isActive
-                            ? "bg-[#0f172a] hover:bg-slate-800 text-white"
-                            : "text-[#64748b] hover:text-[#0f172a] hover:bg-slate-200/50"
-                        }`}
-                      >
-                        {category}
-                      </Button>
-                    );
-                  })}
-                </div>
-
-                <div className="relative w-full md:w-64">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <Input
-                    value={searchQuery}
-                    onChange={(e) => {
-                      setSearchQuery(e.target.value);
-                      setSelectedIndex(null);
-                    }}
-                    placeholder="Filter by caption or tag..."
-                    className="pl-9 h-9 rounded-full border-slate-200 bg-white text-xs"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Editorial Masonry Grid */}
-          {isSectionEnabled("gallery", "masonryGrid") && (
-            <>
-              {filteredImages.length === 0 ? (
-                <div className="bg-white border border-slate-200 rounded-[24px] p-12 text-center max-w-md mx-auto space-y-3">
-                  <div className="w-11 h-11 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
-                    <Images className="w-5 h-5" />
-                  </div>
-                  <h2 className="text-base font-bold text-[#0f172a]">No matching photos</h2>
-                  <p className="text-xs text-[#64748b]">
-                    Try switching categories or clearing your search filter.
-                  </p>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setActiveCategory("All");
-                      setSearchQuery("");
-                    }}
-                    className="rounded-full mt-2"
-                  >
-                    Reset Filters
-                  </Button>
-                </div>
-              ) : (
-                <div className="columns-1 sm:columns-2 lg:columns-3 gap-7 space-y-8">
-                  {filteredImages.map((image, i) => (
-                    <figure
-                      key={image.id || `${image.src}-${i}`}
-                      onClick={() => setSelectedIndex(i)}
-                      className="break-inside-avoid group cursor-pointer space-y-2.5"
-                    >
-                      <div className="relative overflow-hidden rounded-[20px] border border-slate-200/90 bg-slate-100">
-                        <img
-                          src={image.src}
-                          alt={image.caption}
-                          className="w-full h-auto object-cover group-hover:scale-[1.02] transition-transform duration-300 ease-out"
-                          decoding="async"
-                        />
-                        <div className="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/10 transition-colors" />
-                        <span className="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-white text-[#0f172a] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
-                          <ArrowUpRight className="w-4 h-4" />
-                        </span>
-                      </div>
-                      <figcaption className="flex items-baseline justify-between gap-3 px-0.5">
-                        <span className="text-xs sm:text-sm font-medium text-[#0f172a] line-clamp-1">
-                          <span className="font-mono text-[11px] text-[#64748b] mr-2">
-                            {String(i + 1).padStart(2, "0")}
-                          </span>
-                          {image.caption}
-                        </span>
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-[#64748b] shrink-0">
-                          {image.category}
-                        </span>
-                      </figcaption>
-                    </figure>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-
-          {/* @/components/ui Dialog Lightbox */}
-          <Dialog
-            open={selectedIndex !== null}
-            onOpenChange={(open) => {
-              if (!open) setSelectedIndex(null);
-            }}
+      <div className="bg-white">
+        <VisibleSection page="gallery" id="header">
+          <PageHero
+            kicker="Gallery"
+            title="Moments from the chapter."
+            tone="blue"
+            description="Highlights from our study jams, late-night code sprints, hackathons and Google codelabs, captured by the campus media crew."
+            photos={heroPhotos.length >= 3 ? heroPhotos : undefined}
           >
-            <DialogContent className="max-w-4xl w-[95vw] p-0 overflow-hidden bg-white border border-slate-200 rounded-[24px]">
-              {selectedImage && (
-                <div>
-                  <div className="relative bg-[#0f172a] flex items-center justify-center max-h-[72vh] overflow-hidden">
-                    <img
-                      src={selectedImage.src}
-                      alt={selectedImage.caption}
-                      className="w-full max-h-[72vh] object-contain"
-                    />
+            <Button asChild variant="blue" size="square">
+              <a href="#archive">
+                Browse the archive <ArrowRight className="h-4 w-4" />
+              </a>
+            </Button>
+            <Button asChild variant="frame" size="square" className="bg-white">
+              <Link href="/contact">Submit media</Link>
+            </Button>
+          </PageHero>
+        </VisibleSection>
 
-                    {filteredImages.length > 1 && (
-                      <>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="icon"
-                          onClick={handlePrev}
-                          aria-label="Previous photo"
-                          className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 hover:bg-white border-slate-200 text-[#0f172a] shadow-md cursor-pointer"
-                        >
-                          <ChevronLeft className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="icon"
-                          onClick={handleNext}
-                          aria-label="Next photo"
-                          className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 hover:bg-white border-slate-200 text-[#0f172a] shadow-md cursor-pointer"
-                        >
-                          <ChevronRight className="w-4 h-4" />
-                        </Button>
-                      </>
-                    )}
+        <VisibleSection page="gallery" id="featured">
+          {featuredImage && (
+            <SiteSection id="featured" kicker="Featured moment" title="From the latest event.">
+              <div className="grid gap-3 sm:gap-4 lg:grid-cols-[1.6fr_1fr]">
+                <button
+                  type="button"
+                  onClick={() => openLightbox(galleryImages, 0)}
+                  aria-label={`Open featured photo: ${featuredImage.caption}`}
+                  className="site-card group relative aspect-[16/10] overflow-hidden"
+                  data-interactive="true"
+                >
+                  <Image
+                    src={featuredImage.src}
+                    alt={featuredImage.caption}
+                    fill
+                    sizes="(min-width: 1024px) 680px, 100vw"
+                    className="object-cover"
+                    priority
+                  />
+                </button>
+                <article className="site-card flex flex-col justify-between gap-8 p-7 sm:p-9">
+                  <div>
+                    <Badge variant="tag-yellow">{featuredImage.category}</Badge>
+                    <h3 className="site-title mt-5 text-[27px] leading-[1.05] sm:text-[32px]">{featuredImage.caption}</h3>
+                    <p className="mt-4 text-[15px] leading-7 text-site-body">
+                      Every sprint, study jam and demo day, captured by our campus media crew. Open the photo for the full
+                      view, or browse the archive by album below.
+                    </p>
                   </div>
-
-                  <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white">
-                    <DialogHeader className="space-y-1 text-left">
-                      <span className="text-[11px] font-mono uppercase tracking-wider text-[#64748b]">
-                        {selectedImage.category}
-                        {selectedIndex !== null ? ` • ${selectedIndex + 1} / ${filteredImages.length}` : ""}
-                      </span>
-                      <DialogTitle className="text-base sm:text-lg font-bold text-[#0f172a]">
-                        {selectedImage.caption}
-                      </DialogTitle>
-                      <DialogDescription className="text-xs text-[#64748b]">
-                        GDG on Campus • Amal Jyothi College of Engineering
-                      </DialogDescription>
-                    </DialogHeader>
-
-                    <Button
-                      type="button"
-                      onClick={() => handleDownload(selectedImage.src, `${selectedImage.id}.jpg`)}
-                      className="rounded-full bg-[#0f172a] hover:bg-[#2563EB] text-white px-5 h-10 text-xs font-semibold shrink-0 transition-colors cursor-pointer"
-                    >
-                      <Download className="w-4 h-4 mr-1.5" />
-                      <span>Download</span>
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="blue" size="square" onClick={() => openLightbox(galleryImages, 0)}>
+                      <Maximize2 /> View photo
+                    </Button>
+                    <Button asChild variant="frame" size="square">
+                      <Link href="/contact">
+                        <Camera /> Submit media
+                      </Link>
                     </Button>
                   </div>
+                </article>
+              </div>
+            </SiteSection>
+          )}
+        </VisibleSection>
+
+        <VisibleSection page="gallery" id="masonryGrid">
+          <SiteSection
+            id="archive"
+            kicker="Archive"
+            title="Every album, one grid."
+            description="Filter by album. Select any photo to open it full size."
+          >
+            <div role="group" aria-label="Filter photos by album" className="mb-8 flex flex-wrap gap-2">
+              {categories.map((category) => {
+                const isSelected = selectedCategory === category;
+                return (
+                  <Button
+                    key={category}
+                    type="button"
+                    variant={isSelected ? "blue" : "frame"}
+                    size="square"
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedCategory(category)}
+                    className="h-10 px-4 text-[14px]"
+                  >
+                    {category}
+                  </Button>
+                );
+              })}
+            </div>
+
+            {filteredImages.length === 0 ? (
+              <SiteEmpty
+                title={`No ${selectedCategory === ALL_CATEGORY ? "" : `${selectedCategory.toLowerCase()} `}photos yet`}
+                description="Captured a great moment at a GDG AJCE workshop or hackathon? Send it to our media desk to be featured in the archive."
+                action={
+                  selectedCategory !== ALL_CATEGORY && (
+                    <Button variant="frame" size="square" onClick={() => setSelectedCategory(ALL_CATEGORY)}>
+                      View all albums
+                    </Button>
+                  )
+                }
+              />
+            ) : (
+              <GalleryGrid
+                label={`${selectedCategory} photos`}
+                items={filteredImages}
+                onOpen={(i) => openLightbox(filteredImages, i)}
+              />
+            )}
+          </SiteSection>
+
+          {collections.map((c) => (
+            <SiteSection
+              key={c.key}
+              id={`collection-${c.key}`}
+              kicker={c.kicker}
+              title={c.title}
+              action={<Badge variant={c.tag}>{c.items.length} photos</Badge>}
+            >
+              <GalleryGrid
+                uniform
+                label={c.title}
+                items={c.items.slice(0, COLLECTION_PREVIEW)}
+                onOpen={(i) => openLightbox(c.items, i)}
+              />
+            </SiteSection>
+          ))}
+        </VisibleSection>
+
+        <VisibleSection page="gallery" id="submit">
+          <SiteSection id="submit-media">
+            <div className="site-card flex flex-col gap-6 p-8 sm:flex-row sm:items-center sm:justify-between sm:p-10">
+              <div className="flex items-start gap-5">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-site-control bg-tag-green" aria-hidden>
+                  <Camera className="h-5 w-5 text-site-ink" />
+                </span>
+                <div>
+                  <p className="site-kicker text-site-muted">Community contributions</p>
+                  <h2 className="site-title mt-2 text-[26px] leading-tight sm:text-[32px]">
+                    Have photos from a GDG AJCE event?
+                  </h2>
+                  <p className="mt-2 max-w-[520px] text-[15px] leading-6 text-site-body">
+                    Share your Google Drive album or event snapshots with the chapter media team.
+                  </p>
                 </div>
-              )}
-            </DialogContent>
-          </Dialog>
-        </div>
-      </main>
+              </div>
+              <Button asChild variant="blue" size="square-lg" className="shrink-0">
+                <Link href="/contact">
+                  Submit media <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
+          </SiteSection>
+        </VisibleSection>
+
+        <GalleryLightbox
+          items={lightbox.items}
+          index={lightbox.index}
+          onIndexChange={(index) => setLightbox((prev) => ({ ...prev, index }))}
+        />
+      </div>
     </PageVisibilityGuard>
   );
 }

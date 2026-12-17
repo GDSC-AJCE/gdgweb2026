@@ -24,14 +24,17 @@ export const SITE_PAGES_SCHEMA: SitePageSchema[] = [
     id: "home",
     label: "Home Page",
     route: "/",
-    description: "Main landing page with hero, live events, tracks, community, and contact.",
+    description: "Main landing page.",
     sections: [
-      { id: "scrollPath", label: "Scroll-Drawn Color Path", description: "Animated scroll-driven line behind homepage sections." },
-      { id: "hero", label: "Hero Section", description: "Main hero banner, mascot, and primary CTAs." },
-      { id: "events", label: "Ongoing Events Section", description: "Showcase for active and upcoming events." },
-      { id: "tracks", label: "Innovation Pathways (Tracks)", description: "Bento grid of technology tracks and chapter highlights." },
-      { id: "community", label: "Community & Leaderboard", description: "Chapter arena leaderboard preview and credential verification." },
-      { id: "contact", label: "Contact Section", description: "Wavy marquee, contact form, and dispatch desk." },
+      { id: "hero", label: "Hero", description: "Sky, headline and the mascot behind the clouds." },
+      { id: "playground", label: "Block Playground", description: "Colour tiles to sweep across, shuffle and draw with." },
+      { id: "manifesto", label: "Statement", description: "The big sentence that fills in on scroll." },
+      { id: "scrollPath", label: "Skate Track", description: "The mascot skating along the four colours." },
+      { id: "events", label: "Events", description: "Featured event and the next ones." },
+      { id: "tracks", label: "Your Journey", description: "Learn, Build, Share and Lead cards." },
+      { id: "community", label: "Numbers & Execom", description: "Chapter numbers and the team preview." },
+      { id: "gallery", label: "Gallery Preview", description: "Latest chapter photos." },
+      { id: "contact", label: "Join", description: "The invitation at the end of the page." },
     ],
   },
   {
@@ -40,9 +43,9 @@ export const SITE_PAGES_SCHEMA: SitePageSchema[] = [
     route: "/programs",
     description: "Master directory of active and archived chapter events.",
     sections: [
-      { id: "header", label: "Page Header & Subnavigation", description: "Title, intro copy, and All / Ongoing / Past tabs." },
-      { id: "activeEvents", label: "Active & Open Registrations", description: "Grid of currently open or ongoing events." },
-      { id: "archivedEvents", label: "Archived & Concluded Events", description: "Grid of past events below the divider." },
+      { id: "header", label: "Page Header & Tabs", description: "Title, intro copy, and the All / Live / Past tabs." },
+      { id: "activeEvents", label: "Live & Upcoming Events", description: "Events that are open or coming up." },
+      { id: "archivedEvents", label: "Past Events", description: "Concluded events." },
     ],
   },
   {
@@ -61,20 +64,35 @@ export const SITE_PAGES_SCHEMA: SitePageSchema[] = [
     route: "/programs/past",
     description: "Concluded event archives and certificate claim reminders.",
     sections: [
-      { id: "header", label: "Page Header & Tabs", description: "Archive header and subnavigation tabs." },
-      { id: "certificateBanner", label: "Certificate Claim Banner", description: "Reminder banner for claiming past event certificates." },
-      { id: "eventsGrid", label: "Conducted Events Grid", description: "Grid of past events and recap cards." },
+      { id: "header", label: "Page Header & Tabs", description: "Archive title and tabs." },
+      { id: "certificateBanner", label: "Certificate Link", description: "Button in the header that leads to past certificates." },
+      { id: "eventsGrid", label: "Past Events Grid", description: "Grid of concluded events." },
+    ],
+  },
+  {
+    id: "team",
+    label: "Team",
+    route: "/team",
+    description: "Core team, coordinators and past cohorts.",
+    sections: [
+      { id: "header", label: "Page Header", description: "Title and quick links." },
+      { id: "members", label: "Current Team", description: "Leads, core team, coordinators and roles." },
+      { id: "archive", label: "Past Cohorts", description: "Teams of earlier years." },
+      { id: "join", label: "Join", description: "The invitation at the end of the page." },
     ],
   },
   {
     id: "about",
     label: "About Chapter",
     route: "/about",
-    description: "Chapter mission, core pillars, executive committee, and FAQ.",
+    description: "What the chapter is, how it works, and FAQ.",
     sections: [
-      { id: "hero", label: "Hero & Chapter Showcase", description: "Chapter introduction, fanned photo cards, and CTAs." },
-      { id: "execom", label: "Executive Committee & Leads", description: "Year selector and team member showcase grid." },
-      { id: "faq", label: "Frequently Asked Questions", description: "Expandable FAQ accordion." },
+      { id: "hero", label: "Page Header", description: "Title and chapter introduction." },
+      { id: "intro", label: "The Chapter", description: "What the chapter is, why it exists, and official channels." },
+      { id: "values", label: "Values", description: "What the chapter stands for." },
+      { id: "howItWorks", label: "How It Works", description: "How the chapter is run, step by step." },
+      { id: "faq", label: "Frequently Asked Questions", description: "Questions and answers for new members." },
+      { id: "join", label: "Join", description: "The invitation at the end of the page." },
     ],
   },
   {
@@ -84,7 +102,9 @@ export const SITE_PAGES_SCHEMA: SitePageSchema[] = [
     description: "Visual archive of chapter photos and memories.",
     sections: [
       { id: "header", label: "Page Header", description: "Gallery title and subtitle." },
-      { id: "masonryGrid", label: "Photo Masonry Grid", description: "Chapter photos grid and lightbox viewer." },
+      { id: "featured", label: "Featured Moment", description: "One large photo from the latest event." },
+      { id: "masonryGrid", label: "Photo Archive", description: "All photos with album filters, and the collections." },
+      { id: "submit", label: "Submit Media", description: "Call for photos from members." },
     ],
   },
   {
@@ -93,9 +113,11 @@ export const SITE_PAGES_SCHEMA: SitePageSchema[] = [
     route: "/leaderboard",
     description: "Developer arena standings, season stats, and interactive simulator.",
     sections: [
-      { id: "header", label: "Page Header & Mascot", description: "Leaderboard title, floating shapes, and mascot." },
-      { id: "statsOverview", label: "Season Overview Stats", description: "Four summary stat cards for the current season." },
-      { id: "standingsTable", label: "Interactive Leaderboard Table", description: "Searchable standings table and score simulator." },
+      { id: "header", label: "Page Header & Mascot", description: "Leaderboard title and mascot." },
+      { id: "statsOverview", label: "Season & Numbers", description: "Season picker and four summary numbers." },
+      { id: "podium", label: "Podium", description: "The top three of the season." },
+      { id: "pointsGuide", label: "Contribution Categories", description: "What earns points." },
+      { id: "standingsTable", label: "Rankings", description: "Searchable standings." },
     ],
   },
   {
@@ -104,8 +126,10 @@ export const SITE_PAGES_SCHEMA: SitePageSchema[] = [
     route: "/contact",
     description: "Direct inquiry form and chapter social channels.",
     sections: [
-      { id: "infoColumn", label: "Chapter Info & Social Links", description: "Direct email, location, and community channel links." },
-      { id: "contactForm", label: "Direct Message Form", description: "Interactive inquiry submission form." },
+      { id: "header", label: "Page Header", description: "Title and quick actions." },
+      { id: "infoColumn", label: "Channels & Organisers", description: "Email, social links, location and organisers." },
+      { id: "contactForm", label: "Message Form", description: "The form that sends a message to the chapter." },
+      { id: "extras", label: "More Ways In", description: "Extra links at the end of the page." },
     ],
   },
   {
@@ -155,6 +179,7 @@ export function mergeSiteVisibility(
     if (typeof legacyHomepage.showEvents === "boolean") home.sections.events = legacyHomepage.showEvents;
     if (typeof legacyHomepage.showTracks === "boolean") home.sections.tracks = legacyHomepage.showTracks;
     if (typeof legacyHomepage.showCommunity === "boolean") home.sections.community = legacyHomepage.showCommunity;
+    if (typeof legacyHomepage.showGallery === "boolean") home.sections.gallery = legacyHomepage.showGallery;
     if (typeof legacyHomepage.showContact === "boolean") home.sections.contact = legacyHomepage.showContact;
   }
 
@@ -177,4 +202,10 @@ export function mergeSiteVisibility(
   }
 
   return merged;
+}
+
+/** The page that a public path belongs to: the most specific match, so /programs/past is not /programs. */
+export function findPageId(path: string): string | undefined {
+  const matches = SITE_PAGES_SCHEMA.filter(({ route }) => path === route || (route !== "/" && path.startsWith(`${route}/`)));
+  return matches.sort((a, b) => b.route.length - a.route.length)[0]?.id;
 }

@@ -18,7 +18,9 @@ import { db } from "@/lib/firebase";
 import { ExecomMember } from "@/lib/data/TeamData";
 import CreativeProfileAvatar from "@/components/ui/CreativeProfileAvatar";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
+import { Button } from "@/components/base/buttons/button";
 
+import { InputBase } from "@/components/base/input/input";
 interface ReorderExecomModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -237,57 +239,45 @@ export default function ReorderExecomModal({
           {/* Modal Card */}
           <motion.div
             data-lenis-prevent
-            className="relative z-10 w-full max-w-xl bg-white rounded-[32px] border border-[#d5d5d4] shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
+            className="relative z-10 w-full max-w-xl bg-background-primary-default rounded-[32px] border border-separator-border shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
             initial={{ scale: 0.95, opacity: 0, y: 16 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.95, opacity: 0, y: 16 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#f5f1e4] bg-[#f5f1e4]/40 shrink-0">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-separator-border bg-background-secondary-default/40 shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-2xl bg-[#2ba0ff]/10 text-[#2ba0ff] flex items-center justify-center">
                   <ArrowUpDown className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#2c2e2a]">
+                  <h3 className="text-sm font-bold text-text-primary">
                     Rearrange Execom Members {cohortTitle ? `· ${cohortTitle}` : ""}
                   </h3>
-                  <p className="text-[11px] text-[#80827f]">
+                  <p className="text-[11px] text-text-tertiary">
                     Drag items or use arrow controls to reorder. Live updates on public directory.
                   </p>
                 </div>
               </div>
-              <button
+              <button type="button"
                 onClick={onClose}
-                className="w-8 h-8 rounded-full hover:bg-white flex items-center justify-center transition text-[#80827f] hover:text-[#2c2e2a] cursor-pointer"
+                className="w-8 h-8 rounded-full hover:bg-background-primary-default flex items-center justify-center transition text-text-tertiary hover:text-text-primary cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Sub-toolbar: Quick search and reset */}
-            <div className="px-6 py-3 border-b border-[#f5f1e4] flex items-center justify-between gap-3 shrink-0">
+            <div className="px-6 py-3 border-b border-separator-border flex items-center justify-between gap-3 shrink-0">
               <div className="relative flex-1">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#80827f]" />
-                <input
-                  type="text"
-                  placeholder="Filter by name, role or track..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-8 pr-3 py-1.5 rounded-full bg-[#f5f1e4] border border-transparent focus:border-[#2ba0ff] text-xs text-[#2c2e2a] outline-hidden placeholder:text-[#80827f]"
-                />
+                <InputBase leadingIcon={Search} type="text" placeholder="Filter by name, role or track..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
               </div>
 
               {isOrderChanged && (
-                <button
-                  onClick={handleReset}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-[#80827f] hover:text-[#2c2e2a] hover:bg-[#f5f1e4] transition cursor-pointer"
-                  title="Reset to original order"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>Reset</span>
-                </button>
+                <Button type="button" variant="ghost" size="small" leadingIcon={RotateCcw} onClick={handleReset} title="Reset to original order">
+Reset
+</Button>
               )}
             </div>
 
@@ -312,16 +302,16 @@ export default function ReorderExecomModal({
                     className={`flex items-center gap-3 px-3.5 py-2.5 rounded-[20px] bg-[#f5f1e4]/70 border transition-all select-none ${
                       isDragOver
                         ? "border-[#2ba0ff] bg-[#2ba0ff]/5 scale-[1.01] shadow-sm"
-                        : "border-[#d5d5d4] hover:border-[#2ba0ff]/40 hover:bg-[#f5f1e4]"
+                        : "border-separator-border hover:border-[#2ba0ff]/40 hover:bg-background-primary-hover"
                     } cursor-grab active:cursor-grabbing group`}
                   >
                     {/* Drag Handle */}
-                    <div className="text-[#c5c3be] group-hover:text-[#80827f] transition shrink-0">
+                    <div className="text-[#c5c3be] group-hover:text-text-tertiary transition shrink-0">
                       <GripVertical className="w-4 h-4" />
                     </div>
 
                     {/* Order Index Pill */}
-                    <div className="w-6 h-6 rounded-full bg-white border border-[#d5d5d4] text-[10px] font-bold font-mono text-[#2c2e2a] flex items-center justify-center shrink-0 shadow-2xs">
+                    <div className="w-6 h-6 rounded-full bg-background-primary-default border border-separator-border text-[10px] font-bold font-mono text-text-primary flex items-center justify-center shrink-0 shadow-2xs">
                       {actualIndex + 1}
                     </div>
 
@@ -331,51 +321,46 @@ export default function ReorderExecomModal({
                       name={member.name}
                       variant={actualIndex}
                       size="sm"
-                      className="w-8 h-8 rounded-full border border-[#d5d5d4] shrink-0"
+                      className="w-8 h-8 rounded-full border border-separator-border shrink-0"
                     />
 
                     {/* Member Details */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="text-xs font-bold text-[#2c2e2a] truncate">
+                        <p className="text-xs font-bold text-text-primary truncate">
                           {member.name}
                         </p>
                         {member.year && (
-                          <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-white border border-[#d5d5d4] text-[#80827f]">
+                          <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-background-primary-default border border-separator-border text-text-tertiary">
                             {member.year}
                           </span>
                         )}
                       </div>
-                      <p className="text-[10px] text-[#80827f] truncate">
-                        <span className="font-semibold text-[#2c2e2a]">{member.role}</span>
+                      <p className="text-[10px] text-text-tertiary truncate">
+                        <span className="font-semibold text-text-primary">{member.role}</span>
                         {member.track ? ` · ${member.track}` : ""}
                       </p>
                     </div>
 
                     {/* Control Buttons */}
                     <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        onClick={() => moveToTop(actualIndex)}
-                        disabled={actualIndex === 0}
-                        className="px-1.5 py-1 rounded-md text-[10px] font-mono text-[#80827f] hover:text-[#2c2e2a] hover:bg-white transition disabled:opacity-20 disabled:cursor-not-allowed hidden sm:inline-block"
-                        title="Move to top"
-                      >
-                        Top
-                      </button>
+                      <Button type="button" variant="secondary" size="xs" className="hidden" onClick={() => moveToTop(actualIndex)} disabled={actualIndex === 0} title="Move to top">
+Top
+</Button>
 
-                      <button
+                      <button type="button"
                         onClick={() => moveUp(actualIndex)}
                         disabled={actualIndex === 0}
-                        className="w-6 h-6 rounded-md flex items-center justify-center text-[#80827f] hover:text-[#2c2e2a] hover:bg-white transition disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer"
+                        className="w-6 h-6 rounded-md flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-background-primary-default transition disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer"
                         title="Move up"
                       >
                         <ChevronUp className="w-4 h-4" />
                       </button>
 
-                      <button
+                      <button type="button"
                         onClick={() => moveDown(actualIndex)}
                         disabled={actualIndex === ordered.length - 1}
-                        className="w-6 h-6 rounded-md flex items-center justify-center text-[#80827f] hover:text-[#2c2e2a] hover:bg-white transition disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer"
+                        className="w-6 h-6 rounded-md flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-background-primary-default transition disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer"
                         title="Move down"
                       >
                         <ChevronDown className="w-4 h-4" />
@@ -387,26 +372,23 @@ export default function ReorderExecomModal({
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-4 border-t border-[#f5f1e4] bg-[#f5f1e4]/40 flex items-center justify-between shrink-0">
-              <p className="text-[11px] text-[#80827f] font-mono">
+            <div className="px-6 py-4 border-t border-separator-border bg-background-secondary-default/40 flex items-center justify-between shrink-0">
+              <p className="text-[11px] text-text-tertiary font-mono">
                 {ordered.length} members ordered
               </p>
 
               <div className="flex items-center gap-2.5">
-                <button
-                  onClick={onClose}
-                  className="px-4 py-2 rounded-full text-xs font-semibold text-[#80827f] hover:bg-white transition cursor-pointer"
-                >
-                  Cancel
-                </button>
+                <Button type="button" variant="secondary" size="small" onClick={onClose}>
+Cancel
+</Button>
 
-                <button
+                <button type="button"
                   onClick={handleSave}
                   disabled={saving || saved}
                   className={`inline-flex items-center gap-1.5 px-6 py-2 rounded-full text-xs font-bold shadow-md transition active:scale-95 cursor-pointer ${
                     saved
                       ? "bg-[#34A853] text-white"
-                      : "bg-[#2c2e2a] hover:bg-[#141414] text-white disabled:opacity-60"
+                      : "bg-text-primary hover:bg-[#141414] text-background-primary-default disabled:opacity-60"
                   }`}
                 >
                   {saved ? (

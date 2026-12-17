@@ -13,6 +13,16 @@ import { Button } from "@/components/base/buttons/button";
 import { Select, SelectItem } from "@/components/base/select/select";
 import type { TemplateRecord, TemplateSummary } from "@/lib/mail-templates";
 import { cx } from "@/utils/cx";
+import { toast } from "@/components/ui";
+import { groupToUnlayerRow, type ButtonGroupConfig } from "./buttonGroup";
+import { ButtonGroupDialog } from "./dialogs/ButtonGroupDialog";
+import { AddButtonsButton, EditorBlockBanner } from "./EditorBlockTools";
+import {
+  countHtmlBlocks,
+  htmlToDesign,
+  upgradeDesign,
+  type UnlayerDesign,
+} from "./htmlBlocks";
 import { ActionMenu } from "./TemplateStrip";
 import { MERGE_TAGS } from "./types";
 import { Spinner } from "./ui";
@@ -26,6 +36,7 @@ interface UnlayerApi {
   init: (opts: Record<string, unknown>) => void;
   loadDesign: (design: unknown) => void;
   exportHtml: (cb: (data: UnlayerExport) => void) => void;
+  saveDesign: (cb: (design: unknown) => void) => void;
   addEventListener: (event: string, cb: () => void) => void;
 }
 declare global {
@@ -60,16 +71,6 @@ interface VisualEditorProps {
   onOpenAiAssist: () => void;
   onExportHtml: (html: string) => void;
   onImportFigma: () => void;
-}
-
-function htmlToDesign(html: string) {
-  return {
-    counters: { u_row: 1, u_column: 1, u_content_html: 1 },
-    body: {
-      rows: [{ cells: [1], columns: [{ contents: [{ type: "html", values: { html } }] }] }],
-      values: { backgroundColor: "#f8fafc", contentWidth: "600px" },
-    },
-  };
 }
 
 function isUnlayerDesign(design: unknown): boolean {
@@ -118,6 +119,10 @@ export function VisualEditor({
   const pendingExternal = useRef<{ design: unknown; html: string } | null>(null);
   const autoSaveAfterLoad = useRef(false);
   const saveRef = useRef<() => Promise<boolean>>(async () => false);
+  const [htmlBlocks, setHtmlBlocks] = useState(0);
+  /** Set once conversion ran on this template: what remains can't be converted. */
+  const [convertTried, setConvertTried] = useState(false);
+  const recountTimer = useRef<number | undefined>(undefined);
 
   const setDirty = useCallback(
     (value: boolean) => {
@@ -132,8 +137,54 @@ export function VisualEditor({
     const api = window.unlayer;
     if (!api) return;
     suppressDirty.current = true;
-    api.loadDesign(isUnlayerDesign(design) ? design : htmlToDesign(html || "<p></p>"));
+    // Raw HTML becomes native, draggable blocks where possible.
+    const next = isUnlayerDesign(design) ? design : htmlToDesign(html || "<p></p>");
+    setHtmlBlocks(countHtmlBlocks(next));
+    api.loadDesign(next);
   }, []);
+
+  /** Current design straight from Unlayer (includes unsaved edits). */
+  const currentDesign = useCallback(
+    () =>
+      new Promise<UnlayerDesign | null>((resolve) => {
+        if (!window.unlayer) return resolve(null);
+        window.unlayer.saveDesign((d) => resolve(isUnlayerDesign(d) ? (d as UnlayerDesign) : null));
+      }),
+    [],
+  );
+
+  const convertHtmlBlocks = useCallback(async () => {
+    const design = await currentDesign();
+    if (!design) return;
+    const { design: upgraded, converted, kept } = upgradeDesign(design);
+    setConvertTried(true);
+    if (converted === 0) {
+      toast.info("These HTML blocks use complex layouts, so they were kept as HTML to avoid breaking the email.");
+      return;
+    }
+    apply(upgraded, "");
+    setDirty(true);
+    toast.success(
+      `Converted ${converted} HTML block${converted === 1 ? "" : "s"} into editable buttons and text.` +
+        (kept ? ` ${kept} complex layout${kept === 1 ? " was" : "s were"} kept as HTML.` : "") +
+        " Press Save to keep it.",
+    );
+  }, [currentDesign, apply, setDirty]);
+
+  const [groupOpen, setGroupOpen] = useState(false);
+  const insertButtonGroup = useCallback(
+    async (cfg: ButtonGroupConfig) => {
+      const design = await currentDesign();
+      if (!design) return;
+      const row = groupToUnlayerRow(cfg) as (typeof design.body.rows)[number];
+      apply({ ...design, body: { ...design.body, rows: [...design.body.rows, row] } }, "");
+      setDirty(true);
+      toast.success(
+        `${cfg.buttons.length === 1 ? "Button" : "Buttons"} added at the bottom. Drag the row into place; click any button to fine-tune it.`,
+      );
+    },
+    [currentDesign, apply, setDirty],
+  );
 
   // Lazy-init Unlayer the first time the editor is shown.
   useEffect(() => {
@@ -153,7 +204,11 @@ export function VisualEditor({
         });
         api.addEventListener("editor:ready", () => setReady(true));
         api.addEventListener("design:loaded", () => {
-          suppressDirty.current = false;
+          // Unlayer emits design:updated while normalising a freshly loaded
+          // design; ignore that burst so opening a template isn't "unsaved".
+          window.setTimeout(() => {
+            suppressDirty.current = false;
+          }, 800);
           if (autoSaveAfterLoad.current) {
             autoSaveAfterLoad.current = false;
             window.setTimeout(() => void saveRef.current(), 0);
@@ -161,6 +216,11 @@ export function VisualEditor({
         });
         api.addEventListener("design:updated", () => {
           if (!suppressDirty.current && !dirtyRef.current) setDirty(true);
+          // Keep the "HTML blocks" banner accurate as blocks are added/removed.
+          window.clearTimeout(recountTimer.current);
+          recountTimer.current = window.setTimeout(() => {
+            window.unlayer?.saveDesign((d) => setHtmlBlocks(countHtmlBlocks(d)));
+          }, 600);
         });
       })
       .catch((err: Error) => setLoadError(err.message));
@@ -185,6 +245,7 @@ export function VisualEditor({
     // Imported designs (e.g. Figma) may have no HTML yet — save once loaded.
     autoSaveAfterLoad.current = !record.content.trim() && isUnlayerDesign(record.design);
     apply(record.design, record.content);
+    setConvertTried(false);
     setDirty(false);
   }, [ready, record, revision, apply, setDirty]);
 
@@ -292,6 +353,7 @@ export function VisualEditor({
         </span>
 
         <div className="ml-auto flex items-center gap-2">
+          <AddButtonsButton disabled={!ready || !record} onPress={() => setGroupOpen(true)} />
           <Button variant="secondary" size="small" leadingIcon={RiSparkling2Line} onClick={onOpenAiAssist} disabled={!ready}>
             <span className="hidden md:inline">AI assist</span>
           </Button>
@@ -322,6 +384,10 @@ export function VisualEditor({
           </Button>
         </div>
       </div>
+
+      <ButtonGroupDialog open={groupOpen} onOpenChange={setGroupOpen} onInsert={(cfg) => void insertButtonGroup(cfg)} />
+
+      {ready && record && <EditorBlockBanner count={htmlBlocks} convertTried={convertTried} onConvert={() => void convertHtmlBlocks()} />}
 
       <div className="relative min-h-0 flex-1">
         <div id={CONTAINER_ID} className="h-full w-full" />

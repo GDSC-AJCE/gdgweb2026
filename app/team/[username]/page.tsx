@@ -44,9 +44,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         };
     }
 
-    const title = `${profile.displayName} (@${profile.username || username}) | GDG Lead & Core Team`;
-    const description = profile.bio?.substring(0, 160) || `View ${profile.displayName}'s official profile on Google Developer Groups.`;
-    const imageUrl = profile.avatarUrl || "/logo.svg";
+    const displayName = profile.displayName || profile.name || "GDG AJCE member";
+    const title = `${displayName} (@${profile.username || username}) | GDG Lead & Core Team`;
+    const description = profile.bio?.substring(0, 160) || `View ${displayName}'s official profile on Google Developer Groups.`;
+    const imageUrl = profile.avatarUrl || profile.photoURL || "/logo.svg";
 
     return {
         title,
@@ -61,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
                     url: imageUrl,
                     width: 400,
                     height: 400,
-                    alt: profile.displayName,
+                    alt: displayName,
                 },
             ],
         },

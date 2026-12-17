@@ -429,24 +429,24 @@ export default function AnalyticsTab({
   return (
     <div className="space-y-6 select-none">
       {/* 1. TOP HEADER & ANALYTICS CONTROLS */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 rounded-[28px] bg-white border border-slate-200/90 shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 rounded-[28px] bg-background-primary-default border border-separator-border/90 shadow-2xs">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="p-1.5 rounded-lg bg-blue-50 text-blue-600">
               <BarChart2 className="w-4 h-4" />
             </span>
-            <h3 className="text-base font-bold text-slate-900 tracking-tight">
+            <h3 className="text-base font-bold text-text-primary tracking-tight">
               Executive Analytics & Performance
             </h3>
           </div>
-          <p className="text-xs text-slate-500 max-w-xl">
+          <p className="text-xs text-text-secondary max-w-xl">
             Membership metrics, event attendance, branch representation, and treasury cashflow.
           </p>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
           {/* Timeframe Filter Pills */}
-          <div className="flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+          <div className="flex items-center p-1 rounded-xl bg-background-secondary-default border border-separator-border/80">
             {(
               [
                 { id: "all", label: "All Time" },
@@ -460,8 +460,8 @@ export default function AnalyticsTab({
                 onClick={() => setTimeRange(t.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                   timeRange === t.id
-                    ? "bg-white text-slate-900 shadow-2xs"
-                    : "text-slate-500 hover:text-slate-900"
+                    ? "bg-background-primary-default text-text-primary shadow-2xs"
+                    : "text-text-secondary hover:text-text-primary"
                 }`}
               >
                 {t.label}
@@ -484,9 +484,9 @@ export default function AnalyticsTab({
       {/* 2. TOP KPI CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* TOTAL MEMBERS */}
-        <div className="p-5 rounded-[24px] bg-white border border-slate-200/90 shadow-2xs hover:border-blue-200 transition-all">
+        <div className="p-5 rounded-[24px] bg-background-primary-default border border-separator-border/90 shadow-2xs hover:border-blue-200 transition-all">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-mono font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-[11px] font-mono font-bold text-text-secondary uppercase tracking-wider">
               Student Members
             </span>
             <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -494,7 +494,7 @@ export default function AnalyticsTab({
             </div>
           </div>
           <div className="flex items-baseline gap-2">
-            <h3 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h3 className="text-3xl font-extrabold text-text-primary tracking-tight">
               {totalMembers.toLocaleString()}
             </h3>
             <span className="inline-flex items-center text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">
@@ -502,7 +502,7 @@ export default function AnalyticsTab({
               Verified
             </span>
           </div>
-          <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
+          <div className="flex items-center justify-between mt-3 pt-3 border-t border-separator-border text-xs text-text-secondary">
             <span>{departmentData.length} Departments active</span>
             <button
               onClick={() => onNavigateTab("users")}
@@ -515,9 +515,9 @@ export default function AnalyticsTab({
         </div>
 
         {/* WORKSHOP ATTENDANCE */}
-        <div className="p-5 rounded-[24px] bg-white border border-slate-200/90 shadow-2xs hover:border-amber-200 transition-all">
+        <div className="p-5 rounded-[24px] bg-background-primary-default border border-separator-border/90 shadow-2xs hover:border-amber-200 transition-all">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-mono font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-[11px] font-mono font-bold text-text-secondary uppercase tracking-wider">
               Total RSVPs & Turnout
             </span>
             <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
@@ -525,14 +525,14 @@ export default function AnalyticsTab({
             </div>
           </div>
           <div className="flex items-baseline gap-2">
-            <h3 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h3 className="text-3xl font-extrabold text-text-primary tracking-tight">
               {totalRSVPs.toLocaleString()}
             </h3>
-            <span className="text-xs font-mono text-slate-500">
+            <span className="text-xs font-mono text-text-secondary">
               across {events.length} events
             </span>
           </div>
-          <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
+          <div className="flex items-center justify-between mt-3 pt-3 border-t border-separator-border text-xs text-text-secondary">
             <span>~{avgRSVPsPerEvent} per workshop</span>
             <button
               onClick={() => onNavigateTab("events")}
@@ -545,9 +545,9 @@ export default function AnalyticsTab({
         </div>
 
         {/* RECRUITMENT CONVERSION */}
-        <div className="p-5 rounded-[24px] bg-white border border-slate-200/90 shadow-2xs hover:border-rose-200 transition-all">
+        <div className="p-5 rounded-[24px] bg-background-primary-default border border-separator-border/90 shadow-2xs hover:border-rose-200 transition-all">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-mono font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-[11px] font-mono font-bold text-text-secondary uppercase tracking-wider">
               Recruitment Conversion
             </span>
             <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
@@ -555,14 +555,14 @@ export default function AnalyticsTab({
             </div>
           </div>
           <div className="flex items-baseline gap-2">
-            <h3 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h3 className="text-3xl font-extrabold text-text-primary tracking-tight">
               {appAcceptanceRate}%
             </h3>
-            <span className="text-xs font-mono text-slate-500">
+            <span className="text-xs font-mono text-text-secondary">
               ({acceptedApps}/{totalApplications} chosen)
             </span>
           </div>
-          <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
+          <div className="flex items-center justify-between mt-3 pt-3 border-t border-separator-border text-xs text-text-secondary">
             <span className={pendingApps > 0 ? "text-rose-600 font-semibold" : ""}>
               {pendingApps} pending review
             </span>
@@ -577,9 +577,9 @@ export default function AnalyticsTab({
         </div>
 
         {/* CHAPTER TREASURY */}
-        <div className="p-5 rounded-[24px] bg-white border border-slate-200/90 shadow-2xs hover:border-emerald-200 transition-all">
+        <div className="p-5 rounded-[24px] bg-background-primary-default border border-separator-border/90 shadow-2xs hover:border-emerald-200 transition-all">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-mono font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-[11px] font-mono font-bold text-text-secondary uppercase tracking-wider">
               Treasury Balance
             </span>
             <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -590,11 +590,11 @@ export default function AnalyticsTab({
             <h3 className={`text-3xl font-extrabold tracking-tight ${treasuryNet >= 0 ? "text-emerald-700" : "text-rose-600"}`}>
               ₹{treasuryNet.toLocaleString()}
             </h3>
-            <span className="text-xs font-mono text-slate-500">
+            <span className="text-xs font-mono text-text-secondary">
               Net Reserve
             </span>
           </div>
-          <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
+          <div className="flex items-center justify-between mt-3 pt-3 border-t border-separator-border text-xs text-text-secondary">
             <span>In: ₹{totalIncome.toLocaleString()} | Out: ₹{totalExpense.toLocaleString()}</span>
             <button
               onClick={() => onNavigateTab("funds")}
@@ -610,14 +610,14 @@ export default function AnalyticsTab({
       {/* 3. ROW 1 CHARTS: MEMBER GROWTH & WORKSHOP RSVPS */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* CHART 1: MEMBER GROWTH CURVE */}
-        <div className="p-5 sm:p-6 rounded-[28px] bg-white border border-slate-200/90 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="p-5 sm:p-6 rounded-[28px] bg-background-primary-default border border-separator-border/90 shadow-2xs space-y-4">
+          <div className="flex items-center justify-between border-b border-separator-border pb-3">
             <div>
               <div className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-blue-600" />
-                <h4 className="text-sm font-bold text-slate-900">Member Growth & Signups</h4>
+                <h4 className="text-sm font-bold text-text-primary">Member Growth & Signups</h4>
               </div>
-              <p className="text-xs text-slate-400">Monthly registrations and cumulative chapter membership</p>
+              <p className="text-xs text-text-tertiary">Monthly registrations and cumulative chapter membership</p>
             </div>
             <Badge variant="blue" className="font-mono text-[10px]">
               Growth
@@ -679,7 +679,7 @@ export default function AnalyticsTab({
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex items-center justify-center text-xs text-slate-400 font-mono">
+              <div className="h-full flex items-center justify-center text-xs text-text-tertiary font-mono">
                 Loading chart data...
               </div>
             )}
@@ -687,14 +687,14 @@ export default function AnalyticsTab({
         </div>
 
         {/* CHART 2: WORKSHOP RSVPS & CAPACITY BAR CHART */}
-        <div className="p-5 sm:p-6 rounded-[28px] bg-white border border-slate-200/90 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="p-5 sm:p-6 rounded-[28px] bg-background-primary-default border border-separator-border/90 shadow-2xs space-y-4">
+          <div className="flex items-center justify-between border-b border-separator-border pb-3">
             <div>
               <div className="flex items-center gap-2">
                 <BarChart2 className="w-4 h-4 text-amber-600" />
-                <h4 className="text-sm font-bold text-slate-900">Event RSVPs vs Target Capacity</h4>
+                <h4 className="text-sm font-bold text-text-primary">Event RSVPs vs Target Capacity</h4>
               </div>
-              <p className="text-xs text-slate-400">Seat fill rate and attendee turnout per workshop</p>
+              <p className="text-xs text-text-tertiary">Seat fill rate and attendee turnout per workshop</p>
             </div>
             <Badge variant="yellow" className="font-mono text-[10px]">
               Turnout
@@ -704,8 +704,8 @@ export default function AnalyticsTab({
           <div className="h-72 w-full pt-2">
             {mounted ? (
               eventTurnoutData.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-xs text-slate-400 font-mono gap-2">
-                  <Calendar className="w-8 h-8 text-slate-300" />
+                <div className="h-full flex flex-col items-center justify-center text-xs text-text-tertiary font-mono gap-2">
+                  <Calendar className="w-8 h-8 text-text-tertiary" />
                   <span>No event attendance records logged yet.</span>
                 </div>
               ) : (
@@ -722,7 +722,7 @@ export default function AnalyticsTab({
                             <div className="p-3 bg-slate-900 text-white rounded-xl shadow-lg text-xs space-y-1">
                               <p className="font-bold text-slate-200">{data.fullName}</p>
                               <p className="text-blue-400">RSVPs: {data.rsvps}</p>
-                              <p className="text-slate-400">Capacity: {data.capacity}</p>
+                              <p className="text-text-tertiary">Capacity: {data.capacity}</p>
                               <p className="text-emerald-400">Fill Rate: {data.utilization}%</p>
                             </div>
                           );
@@ -749,14 +749,14 @@ export default function AnalyticsTab({
       {/* 4. ROW 2 CHARTS: DEPARTMENT BREAKDOWN & RECRUITMENT DOMAIN FUNNEL */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* CHART 3: DEPARTMENT DEMOGRAPHICS (PIE / DONUT) */}
-        <div className="p-5 sm:p-6 rounded-[28px] bg-white border border-slate-200/90 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="p-5 sm:p-6 rounded-[28px] bg-background-primary-default border border-separator-border/90 shadow-2xs space-y-4">
+          <div className="flex items-center justify-between border-b border-separator-border pb-3">
             <div>
               <div className="flex items-center gap-2">
                 <PieIcon className="w-4 h-4 text-purple-600" />
-                <h4 className="text-sm font-bold text-slate-900">Branch Demographics</h4>
+                <h4 className="text-sm font-bold text-text-primary">Branch Demographics</h4>
               </div>
-              <p className="text-xs text-slate-400">Engineering departments represented</p>
+              <p className="text-xs text-text-tertiary">Engineering departments represented</p>
             </div>
             <Badge variant="secondary" className="font-mono text-[10px] border-purple-200 bg-purple-50 text-purple-700">
               Demographics
@@ -766,7 +766,7 @@ export default function AnalyticsTab({
           <div className="h-64 w-full">
             {mounted ? (
               departmentData.length === 0 ? (
-                <div className="h-full flex items-center justify-center text-xs text-slate-400 font-mono">
+                <div className="h-full flex items-center justify-center text-xs text-text-tertiary font-mono">
                   No department data available.
                 </div>
               ) : (
@@ -811,16 +811,16 @@ export default function AnalyticsTab({
           </div>
 
           {/* Department Breakdown Legend Cards */}
-          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-separator-border">
             {departmentData.slice(0, 4).map((d, idx) => (
-              <div key={d.name} className="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/60">
+              <div key={d.name} className="flex items-center gap-2 p-2 rounded-xl bg-background-secondary-default border border-separator-border/60">
                 <span
                   className="w-2.5 h-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: GDG_COLORS[idx % GDG_COLORS.length] }}
                 />
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold text-slate-800 truncate">{d.name}</p>
-                  <p className="text-[10px] text-slate-500 font-mono">{d.count} ({d.percent}%)</p>
+                  <p className="text-[11px] font-bold text-text-primary truncate">{d.name}</p>
+                  <p className="text-[10px] text-text-secondary font-mono">{d.count} ({d.percent}%)</p>
                 </div>
               </div>
             ))}
@@ -828,14 +828,14 @@ export default function AnalyticsTab({
         </div>
 
         {/* CHART 4: RECRUITMENT DOMAIN FUNNEL */}
-        <div className="p-5 sm:p-6 rounded-[28px] bg-white border border-slate-200/90 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="p-5 sm:p-6 rounded-[28px] bg-background-primary-default border border-separator-border/90 shadow-2xs space-y-4">
+          <div className="flex items-center justify-between border-b border-separator-border pb-3">
             <div>
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-rose-600" />
-                <h4 className="text-sm font-bold text-slate-900">Application Track Preferences</h4>
+                <h4 className="text-sm font-bold text-text-primary">Application Track Preferences</h4>
               </div>
-              <p className="text-xs text-slate-400">Total applications submitted per specialization</p>
+              <p className="text-xs text-text-tertiary">Total applications submitted per specialization</p>
             </div>
             <Badge variant="coral" className="font-mono text-[10px]">
               Recruitment
@@ -845,8 +845,8 @@ export default function AnalyticsTab({
           <div className="h-64 w-full pt-1">
             {mounted ? (
               applications.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-xs text-slate-400 font-mono gap-2">
-                  <FileText className="w-8 h-8 text-slate-300" />
+                <div className="h-full flex flex-col items-center justify-center text-xs text-text-tertiary font-mono gap-2">
+                  <FileText className="w-8 h-8 text-text-tertiary" />
                   <span>No recruitment candidates in database.</span>
                 </div>
               ) : (
@@ -889,8 +889,8 @@ export default function AnalyticsTab({
             ) : null}
           </div>
 
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span>Acceptance: <strong className="text-slate-800">{appAcceptanceRate}%</strong></span>
+          <div className="pt-2 border-t border-separator-border flex items-center justify-between text-xs text-text-secondary">
+            <span>Acceptance: <strong className="text-text-primary">{appAcceptanceRate}%</strong></span>
             <Button
               variant="ghost"
               size="sm"
@@ -904,14 +904,14 @@ export default function AnalyticsTab({
         </div>
 
         {/* CHART 5: BATCH / YEAR DISTRIBUTION */}
-        <div className="p-5 sm:p-6 rounded-[28px] bg-white border border-slate-200/90 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="p-5 sm:p-6 rounded-[28px] bg-background-primary-default border border-separator-border/90 shadow-2xs space-y-4">
+          <div className="flex items-center justify-between border-b border-separator-border pb-3">
             <div>
               <div className="flex items-center gap-2">
                 <GraduationCap className="w-4 h-4 text-emerald-600" />
-                <h4 className="text-sm font-bold text-slate-900">Academic Year Cohorts</h4>
+                <h4 className="text-sm font-bold text-text-primary">Academic Year Cohorts</h4>
               </div>
-              <p className="text-xs text-slate-400">Class seniority breakdown of active participants</p>
+              <p className="text-xs text-text-tertiary">Class seniority breakdown of active participants</p>
             </div>
             <Badge variant="grass" className="font-mono text-[10px]">
               Batches
@@ -947,7 +947,7 @@ export default function AnalyticsTab({
             ) : null}
           </div>
 
-          <div className="pt-2 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
+          <div className="pt-2 border-t border-separator-border text-xs text-text-secondary flex items-center justify-between">
             <span>First and second year students</span>
             <span className="font-mono text-emerald-600 font-semibold">Active representation</span>
           </div>
@@ -955,14 +955,14 @@ export default function AnalyticsTab({
       </div>
 
       {/* 5. ROW 3: TREASURY & CASHFLOW */}
-      <Card className="w-full rounded-[28px] bg-white border border-slate-200/90 shadow-2xs">
-        <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 pb-3 p-5 sm:p-6 space-y-0">
+      <Card className="w-full rounded-[28px] bg-background-primary-default border border-separator-border/90 shadow-2xs">
+        <CardHeader className="flex flex-row items-center justify-between border-b border-separator-border pb-3 p-5 sm:p-6 space-y-0">
           <div>
             <div className="flex items-center gap-2">
               <Wallet className="w-4 h-4 text-emerald-600" />
-              <CardTitle className="text-sm font-bold text-slate-900">Treasury & Cashflow</CardTitle>
+              <CardTitle className="text-sm font-bold text-text-primary">Treasury & Cashflow</CardTitle>
             </div>
-            <CardDescription className="text-xs text-slate-400 mt-0.5">
+            <CardDescription className="text-xs text-text-tertiary mt-0.5">
               Monthly breakdown of inflows vs operating expenses
             </CardDescription>
           </div>
@@ -975,8 +975,8 @@ export default function AnalyticsTab({
           <div className="h-72 w-full pt-1">
             {mounted ? (
               funds.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-xs text-slate-400 font-mono gap-2">
-                  <Wallet className="w-8 h-8 text-slate-300" />
+                <div className="h-full flex flex-col items-center justify-center text-xs text-text-tertiary font-mono gap-2">
+                  <Wallet className="w-8 h-8 text-text-tertiary" />
                   <span>No ledger entries found in Chapter Treasury.</span>
                 </div>
               ) : (
@@ -1010,9 +1010,9 @@ export default function AnalyticsTab({
             ) : null}
           </div>
 
-          <Separator className="bg-slate-100" />
+          <Separator className="bg-background-secondary-default" />
 
-          <div className="flex items-center justify-between text-xs text-slate-500">
+          <div className="flex items-center justify-between text-xs text-text-secondary">
             <span>Verified against Chapter ledger</span>
             <Button
               variant="ghost"

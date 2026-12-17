@@ -28,8 +28,6 @@ import { doc, updateDoc, deleteDoc, addDoc, collection, Timestamp } from "fireba
 import { db } from "@/lib/firebase";
 import ExecomDetailsModal from "@/components/core/ExecomDetailsModal";
 import { resolveName } from "@/lib/utils";
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import { Tabs, TabList, Tab, TabPanel } from "@/components/base/tabs/tabs";
 import { Skeleton, SkeletonText } from "@/components/base/skeleton/skeleton";
 import { LinkButton } from "@/components/base/buttons/link-button";
@@ -44,7 +42,11 @@ import {
   RiExternalLinkLine,
   RiEyeLine,
 } from "@remixicon/react";
+import { Button } from "@/components/base/buttons/button";
+import { IconButton } from "@/components/base/buttons/icon-button";
 
+import { InputBase } from "@/components/base/input/input";
+import { Chip } from "@/components/base/badges/chip";
 interface ApplicationsTabProps {
   applications: any[];
   onRefresh: () => void;
@@ -172,7 +174,7 @@ export default function ApplicationsTab({
       {loading ? (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5" aria-busy="true">
           {Array.from({ length: 4 }).map((_, idx) => (
-            <div key={idx} className="p-4 rounded-[28px] border border-[#d5d5d4] bg-white shadow-2xs space-y-2">
+            <div key={idx} className="p-4 rounded-[28px] border border-separator-border bg-background-primary-default shadow-2xs space-y-2">
               <div className="flex items-center justify-between">
                 <Skeleton shape="text" className="h-3.5 w-24" />
                 <Skeleton shape="circle" className="size-4 shrink-0" />
@@ -187,15 +189,15 @@ export default function ApplicationsTab({
             onClick={() => setFilter("all")}
             className={`p-4 rounded-[28px] border transition-all cursor-pointer ${
               filter === "all"
-                ? "bg-white border-[#2c2e2a] shadow-xs"
-                : "bg-white/80 border-[#d5d5d4] hover:border-[#a0a29f]"
+                ? "bg-background-primary-default border-[#2c2e2a] shadow-xs"
+                : "bg-background-primary-default/80 border-separator-border hover:border-[#a0a29f]"
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#80827f]">Total Submissions</span>
+              <span className="text-xs font-semibold text-text-tertiary">Total Submissions</span>
               <Layers className="w-4 h-4 text-[#4285F4]" />
             </div>
-            <div className="text-2xl font-bold text-[#0f172a] mt-2 font-mono">{counts.all}</div>
+            <div className="text-2xl font-bold text-text-primary mt-2 font-mono">{counts.all}</div>
           </div>
 
           <div
@@ -203,11 +205,11 @@ export default function ApplicationsTab({
             className={`p-4 rounded-[28px] border transition-all cursor-pointer ${
               filter === "pending"
                 ? "bg-[#F59E0B]/10 border-[#F59E0B] shadow-sm"
-                : "bg-white border-slate-200 hover:border-slate-300"
+                : "bg-background-primary-default border-separator-border hover:border-separator-border"
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">Under Review</span>
+              <span className="text-xs font-semibold text-text-secondary">Under Review</span>
               <Clock className="w-4 h-4 text-[#F59E0B]" />
             </div>
             <div className="text-2xl font-bold text-[#D97706] mt-2 font-mono">{counts.pending}</div>
@@ -218,11 +220,11 @@ export default function ApplicationsTab({
             className={`p-4 rounded-[28px] border transition-all cursor-pointer ${
               filter === "accepted"
                 ? "bg-[#10B981]/10 border-[#10B981] shadow-sm"
-                : "bg-white border-slate-200 hover:border-slate-300"
+                : "bg-background-primary-default border-separator-border hover:border-separator-border"
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">Accepted</span>
+              <span className="text-xs font-semibold text-text-secondary">Accepted</span>
               <CheckCircle className="w-4 h-4 text-[#10B981]" />
             </div>
             <div className="text-2xl font-bold text-[#059669] mt-2 font-mono">{counts.accepted}</div>
@@ -233,11 +235,11 @@ export default function ApplicationsTab({
             className={`p-4 rounded-[28px] border transition-all cursor-pointer ${
               filter === "rejected"
                 ? "bg-[#EF4444]/10 border-[#EF4444] shadow-sm"
-                : "bg-white border-slate-200 hover:border-slate-300"
+                : "bg-background-primary-default border-separator-border hover:border-separator-border"
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">Rejected</span>
+              <span className="text-xs font-semibold text-text-secondary">Rejected</span>
               <XCircle className="w-4 h-4 text-[#EF4444]" />
             </div>
             <div className="text-2xl font-bold text-[#DC2626] mt-2 font-mono">{counts.rejected}</div>
@@ -252,16 +254,16 @@ export default function ApplicationsTab({
         className="w-full space-y-6"
       >
         {/* TOOLBAR WITH BOARDUI TABS */}
-        <div className="flex flex-col gap-4 p-5 rounded-[32px] bg-white border border-[#d5d5d4] shadow-xs">
+        <div className="flex flex-col gap-4 p-5 rounded-[32px] bg-background-primary-default border border-separator-border shadow-xs">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-[#2c2e2a]">
+                <h3 className="text-base font-bold text-text-primary">
                   Execom Applications ({filteredApps.length})
                 </h3>
-                <Badge label="EXECOM DRIVE" variant="blue" dot={true} />
+                <Chip color="blue" variant="caption"><span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-1.5 rounded-full bg-current" />EXECOM DRIVE</span></Chip>
               </div>
-              <p className="text-xs text-[#80827f]">
+              <p className="text-xs text-text-tertiary">
                 Candidate submissions from students applying for chapter leadership and track teams.
               </p>
             </div>
@@ -269,19 +271,12 @@ export default function ApplicationsTab({
             <div className="flex items-center gap-2.5 flex-wrap">
               {/* Search Box */}
               <div className="relative min-w-[200px] sm:min-w-[240px]">
-                <Search className="w-4 h-4 text-[#80827f] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  placeholder="Search candidate, email, dept..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full h-9 pl-9 pr-3 rounded-full bg-[#f5f1e4] border border-[#d5d5d4] text-xs text-[#2c2e2a] placeholder-[#80827f] outline-none focus:border-[#4285F4]"
-                />
+                <InputBase leadingIcon={Search} type="text" placeholder="Search candidate, email, dept..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#80827f] hover:text-[#2c2e2a] text-xs"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-primary text-xs"
                   >
                     &times;
                   </button>
@@ -295,7 +290,7 @@ export default function ApplicationsTab({
                   onChange={setSubmissionDateRange}
                   aria-label="Filter applications by submission date range"
                   placeholder="Submission date"
-                  className="h-9 rounded-full bg-[#f5f1e4] border-[#d5d5d4] text-xs"
+                  className="h-9 rounded-full bg-background-secondary-default border-separator-border text-xs"
                 />
                 {submissionDateRange && (
                   <button
@@ -309,14 +304,14 @@ export default function ApplicationsTab({
               </div>
 
               {/* View Mode Toggle: Grid vs List */}
-              <div className="flex items-center p-1 rounded-full bg-[#f5f1e4] border border-[#d5d5d4]">
+              <div className="flex items-center p-1 rounded-full bg-background-secondary-default border border-separator-border">
                 <button
                   type="button"
                   onClick={() => setViewMode("grid")}
                   className={`p-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                     viewMode === "grid"
-                      ? "bg-white text-[#2c2e2a] shadow-xs"
-                      : "text-[#80827f] hover:text-[#2c2e2a]"
+                      ? "bg-background-primary-default text-text-primary shadow-xs"
+                      : "text-text-tertiary hover:text-text-primary"
                   }`}
                   title="Card Grid View"
                 >
@@ -327,8 +322,8 @@ export default function ApplicationsTab({
                   onClick={() => setViewMode("list")}
                   className={`p-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                     viewMode === "list"
-                      ? "bg-white text-[#2c2e2a] shadow-xs"
-                      : "text-[#80827f] hover:text-[#2c2e2a]"
+                      ? "bg-background-primary-default text-text-primary shadow-xs"
+                      : "text-text-tertiary hover:text-text-primary"
                   }`}
                   title="Table View"
                 >
@@ -337,18 +332,14 @@ export default function ApplicationsTab({
               </div>
 
               {/* Drive Settings Button */}
-              <button
-                onClick={onOpenSettings}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0f172a] hover:bg-slate-800 text-white text-xs font-semibold shadow-xs transition cursor-pointer"
-              >
-                <Settings className="w-3.5 h-3.5" />
-                <span>Form & Deadline Settings</span>
-              </button>
+              <Button type="button" variant="primary" size="small" leadingIcon={Settings} onClick={onOpenSettings}>
+Form & Deadline Settings
+</Button>
             </div>
           </div>
 
           {/* BoardUI Status Tabs */}
-          <div className="pt-2 border-t border-[#e5e1d5] dark:border-neutral-800">
+          <div className="pt-2 border-t border-separator-border">
             <TabList aria-label="Filter applications by status" className="overflow-x-auto pb-0.5">
               <Tab id="all" icon={RiUserSearchLine} count={counts.all}>
                 All Submissions
@@ -374,7 +365,7 @@ export default function ApplicationsTab({
                 {Array.from({ length: 6 }).map((_, i) => (
                   <div
                     key={i}
-                    className="p-6 rounded-[28px] bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between space-y-5"
+                    className="p-6 rounded-[28px] bg-background-primary-default border border-separator-border/90 shadow-xs flex flex-col justify-between space-y-5"
                   >
                     <div className="space-y-4">
                       {/* Top Badges */}
@@ -404,7 +395,7 @@ export default function ApplicationsTab({
                     </div>
 
                     {/* Action Buttons */}
-                    <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <div className="pt-4 border-t border-separator-border flex items-center justify-between gap-2">
                       <Skeleton shape="rect" className="h-8 w-24 rounded-full" />
                       <div className="flex items-center gap-1.5">
                         <Skeleton shape="circle" className="size-8" />
@@ -416,12 +407,12 @@ export default function ApplicationsTab({
                 ))}
               </div>
             ) : (
-              <div className="rounded-[32px] bg-white border border-[#d5d5d4] shadow-xs overflow-hidden" aria-busy="true">
-                <div className="p-4 border-b border-[#d5d5d4] bg-[#f5f1e4]/60 flex items-center justify-between">
+              <div className="rounded-[32px] bg-background-primary-default border border-separator-border shadow-xs overflow-hidden" aria-busy="true">
+                <div className="p-4 border-b border-separator-border bg-background-secondary-default/60 flex items-center justify-between">
                   <Skeleton shape="text" className="h-4 w-32" />
                   <Skeleton shape="text" className="h-4 w-20" />
                 </div>
-                <div className="divide-y divide-[#f5f1e4] p-4 space-y-4">
+                <div className="divide-y divide-separator-border p-4 space-y-4">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <div key={i} className="flex items-center justify-between gap-4 py-2">
                       <div className="flex items-center gap-3 min-w-0">
@@ -443,9 +434,9 @@ export default function ApplicationsTab({
               </div>
             )
           ) : filteredApps.length === 0 ? (
-        <div className="p-16 text-center rounded-[32px] bg-white border border-[#d5d5d4] text-xs text-[#80827f] space-y-2">
-          <User className="w-8 h-8 text-[#80827f] mx-auto opacity-40" />
-          <p className="font-semibold text-sm text-[#2c2e2a]">No applications found</p>
+        <div className="p-16 text-center rounded-[32px] bg-background-primary-default border border-separator-border text-xs text-text-tertiary space-y-2">
+          <User className="w-8 h-8 text-text-tertiary mx-auto opacity-40" />
+          <p className="font-semibold text-sm text-text-primary">No applications found</p>
           <p>Try clearing your search query or changing the status filter.</p>
         </div>
       ) : viewMode === "grid" ? (
@@ -473,13 +464,13 @@ export default function ApplicationsTab({
             return (
               <div
                 key={app.id}
-                className="p-6 rounded-[28px] bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-5 group"
+                className="p-6 rounded-[28px] bg-background-primary-default border border-separator-border/90 shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-5 group"
               >
                 {/* Top Section */}
                 <div className="space-y-4">
                   {/* Status Badge + Academic Year */}
                   <div className="flex items-center justify-between gap-2">
-                    <span className="h-7 inline-flex items-center px-3 rounded-full bg-slate-100/90 border border-slate-200 text-xs font-semibold text-[#0f172a] truncate max-w-[210px]">
+                    <span className="h-7 inline-flex items-center px-3 rounded-full bg-background-secondary-default/90 border border-separator-border text-xs font-semibold text-text-primary truncate max-w-[210px]">
                       {app.semester || app.sem || "S1"} • {app.department || app.dept || "CSE"}
                     </span>
 
@@ -501,7 +492,7 @@ export default function ApplicationsTab({
 
                   {/* Candidate Profile Avatar & Header */}
                   <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-2xl bg-[#0f172a] text-white border border-slate-200 overflow-hidden flex items-center justify-center font-bold text-sm shrink-0 shadow-2xs">
+                    <div className="w-12 h-12 rounded-2xl bg-[#0f172a] text-white border border-separator-border overflow-hidden flex items-center justify-center font-bold text-sm shrink-0 shadow-2xs">
                       {app.photoURL ? (
                         <img
                           src={app.photoURL}
@@ -516,16 +507,16 @@ export default function ApplicationsTab({
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h4 className="text-[15px] font-bold text-[#0f172a] truncate group-hover:text-[#2563EB] transition-colors">
+                      <h4 className="text-[15px] font-bold text-text-primary truncate group-hover:text-[#2563EB] transition-colors">
                         {candidateName}
                       </h4>
-                      <div className="flex items-center gap-1.5 text-xs text-slate-500 truncate mt-0.5">
-                        <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <div className="flex items-center gap-1.5 text-xs text-text-secondary truncate mt-0.5">
+                        <Mail className="w-3.5 h-3.5 text-text-tertiary shrink-0" />
                         <span className="truncate">{app.email || "No email"}</span>
                       </div>
                       {app.phone && (
-                        <div className="flex items-center gap-1.5 text-xs text-slate-500 truncate mt-0.5">
-                          <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <div className="flex items-center gap-1.5 text-xs text-text-secondary truncate mt-0.5">
+                          <Phone className="w-3.5 h-3.5 text-text-tertiary shrink-0" />
                           <span className="truncate">{app.phone}</span>
                         </div>
                       )}
@@ -535,14 +526,14 @@ export default function ApplicationsTab({
                   {/* Tracks / Domains Chips */}
                   {rawInterests.length > 0 && (
                     <div className="space-y-1.5 pt-1">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase block tracking-wider">
+                      <span className="text-[10px] font-bold text-text-tertiary uppercase block tracking-wider">
                         Applied Track / Role
                       </span>
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {rawInterests.map((trackId: string) => (
                           <span
                             key={trackId}
-                            className="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-semibold text-[#0f172a]"
+                            className="px-2.5 py-0.5 rounded-full bg-background-secondary-default border border-separator-border text-[10px] font-semibold text-text-primary"
                           >
                             {String(trackId).replace(/_/g, " ").toUpperCase()}
                           </span>
@@ -553,15 +544,15 @@ export default function ApplicationsTab({
 
                   {/* Motivation / Why Join snippet */}
                   {(app.whyJoin || app.answers?.motivation || app.technicalSkills) && (
-                    <div className="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/60 text-xs text-slate-600 line-clamp-2 leading-relaxed italic">
+                    <div className="p-3.5 rounded-2xl bg-background-secondary-default/80 border border-separator-border/60 text-xs text-text-secondary line-clamp-2 leading-relaxed italic">
                       &ldquo;{app.whyJoin || app.answers?.motivation || app.technicalSkills}&rdquo;
                     </div>
                   )}
 
                   {/* Submission Timestamp & Quick Portfolio/Resume Links */}
-                  <div className="flex items-center justify-between gap-2 flex-wrap text-xs text-slate-400">
+                  <div className="flex items-center justify-between gap-2 flex-wrap text-xs text-text-tertiary">
                     <div className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                      <Clock className="w-3.5 h-3.5 text-text-tertiary" />
                       <span>Applied on {formattedDate}</span>
                     </div>
 
@@ -597,7 +588,7 @@ export default function ApplicationsTab({
                 </div>
 
                 {/* Card Action Controls: Accept / Reject / View / Delete */}
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                <div className="pt-4 border-t border-separator-border flex items-center justify-between gap-2">
                   <LinkButton
                     size="small"
                     variant="primary"
@@ -616,7 +607,7 @@ export default function ApplicationsTab({
                       className={`p-2 rounded-full transition cursor-pointer ${
                         status === "accepted"
                           ? "bg-[#10B981]/15 text-[#10B981] opacity-70 cursor-default"
-                          : "hover:bg-[#10B981]/15 text-slate-400 hover:text-[#10B981]"
+                          : "hover:bg-[#10B981]/15 text-text-tertiary hover:text-[#10B981]"
                       }`}
                       title="Accept Candidate"
                     >
@@ -631,7 +622,7 @@ export default function ApplicationsTab({
                       className={`p-2 rounded-full transition cursor-pointer ${
                         status === "rejected"
                           ? "bg-[#EF4444]/15 text-[#EF4444] opacity-70 cursor-default"
-                          : "hover:bg-[#EF4444]/15 text-slate-400 hover:text-[#EF4444]"
+                          : "hover:bg-[#EF4444]/15 text-text-tertiary hover:text-[#EF4444]"
                       }`}
                       title="Reject Candidate"
                     >
@@ -639,15 +630,7 @@ export default function ApplicationsTab({
                     </button>
 
                     {/* Delete Button */}
-                    <button
-                      type="button"
-                      disabled={isProcessing}
-                      onClick={() => handleDelete(app)}
-                      className="p-2 rounded-full hover:bg-slate-100 text-slate-400 hover:text-[#EF4444] transition cursor-pointer"
-                      title="Delete Application"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <IconButton type="button" icon={Trash2} size="medium" aria-label="Delete Application" disabled={isProcessing} onClick={() => handleDelete(app)} title="Delete Application" />
                   </div>
                 </div>
               </div>
@@ -656,11 +639,11 @@ export default function ApplicationsTab({
         </div>
       ) : (
         /* TABLE / LIST VIEW */
-        <div className="rounded-[32px] bg-white border border-[#d5d5d4] shadow-xs overflow-hidden">
+        <div className="rounded-[32px] bg-background-primary-default border border-separator-border shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#d5d5d4] bg-[#f5f1e4]/60 text-[11px] font-mono font-semibold uppercase text-[#80827f]">
+                <tr className="border-b border-separator-border bg-background-secondary-default/60 text-[11px] font-mono font-semibold uppercase text-text-tertiary">
                   <th className="px-6 py-4">Candidate</th>
                   <th className="px-4 py-4">Academic</th>
                   <th className="px-4 py-4">Track / Interests</th>
@@ -669,7 +652,7 @@ export default function ApplicationsTab({
                   <th className="px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f5f1e4]">
+              <tbody className="divide-y divide-separator-border">
                 {filteredApps.map((app) => {
                   const status = app.status || "pending";
                   const isProcessing = processingId === app.id;
@@ -690,10 +673,10 @@ export default function ApplicationsTab({
                     : [];
 
                   return (
-                    <tr key={app.id} className="hover:bg-[#faf9f6] transition-colors">
+                    <tr key={app.id} className="hover:bg-background-primary-hover transition-colors">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-[#f5f1e4] border border-[#d5d5d4] overflow-hidden flex items-center justify-center font-bold text-xs text-[#2c2e2a] shrink-0">
+                          <div className="w-9 h-9 rounded-full bg-background-secondary-default border border-separator-border overflow-hidden flex items-center justify-center font-bold text-xs text-text-primary shrink-0">
                             {app.photoURL ? (
                               <img
                                 src={app.photoURL}
@@ -708,17 +691,17 @@ export default function ApplicationsTab({
                             )}
                           </div>
                           <div className="min-w-0">
-                            <p className="font-bold text-sm text-[#2c2e2a] truncate">
+                            <p className="font-bold text-sm text-text-primary truncate">
                               {candidateName}
                             </p>
-                            <p className="text-xs text-[#80827f] truncate">
+                            <p className="text-xs text-text-tertiary truncate">
                               {app.email || "No email"} {app.phone || app.phoneNumber ? `• ${app.phone || app.phoneNumber}` : ""}
                             </p>
                           </div>
                         </div>
                       </td>
                       <td className="px-4 py-4">
-                        <span className="px-2.5 py-1 rounded-full bg-[#f5f1e4] border border-[#d5d5d4] text-[10px] font-mono font-bold text-[#2c2e2a]">
+                        <span className="px-2.5 py-1 rounded-full bg-background-secondary-default border border-separator-border text-[10px] font-mono font-bold text-text-primary">
                           {app.semester || app.sem || "S1"} • {app.department || app.dept || "CSE"}
                         </span>
                       </td>
@@ -728,17 +711,17 @@ export default function ApplicationsTab({
                             rawInterests.map((trackId: string) => (
                               <span
                                 key={trackId}
-                                className="px-2 py-0.5 rounded-full bg-[#f5f1e4] text-[10px] font-medium text-[#2c2e2a]"
+                                className="px-2 py-0.5 rounded-full bg-background-secondary-default text-[10px] font-medium text-text-primary"
                               >
                                 {String(trackId).replace(/_/g, " ").toUpperCase()}
                               </span>
                             ))
                           ) : (
-                            <span className="text-xs text-[#80827f]">General</span>
+                            <span className="text-xs text-text-tertiary">General</span>
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-4 text-xs text-[#80827f] font-mono">
+                      <td className="px-4 py-4 text-xs text-text-tertiary font-mono">
                         {formattedDate}
                       </td>
                       <td className="px-4 py-4 text-center">
@@ -773,7 +756,7 @@ export default function ApplicationsTab({
                             className={`p-1.5 rounded-full transition cursor-pointer ${
                               status === "accepted"
                                 ? "text-[#34A853] opacity-50"
-                                : "hover:bg-[#34A853]/15 text-[#80827f] hover:text-[#34A853]"
+                                : "hover:bg-[#34A853]/15 text-text-tertiary hover:text-[#34A853]"
                             }`}
                             title="Accept Application"
                           >
@@ -788,7 +771,7 @@ export default function ApplicationsTab({
                             className={`p-1.5 rounded-full transition cursor-pointer ${
                               status === "rejected"
                                 ? "text-[#EA4335] opacity-50"
-                                : "hover:bg-[#EA4335]/15 text-[#80827f] hover:text-[#EA4335]"
+                                : "hover:bg-[#EA4335]/15 text-text-tertiary hover:text-[#EA4335]"
                             }`}
                             title="Reject Application"
                           >
@@ -796,15 +779,7 @@ export default function ApplicationsTab({
                           </button>
 
                           {/* Delete */}
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(app)}
-                            disabled={isProcessing}
-                            className="p-1.5 rounded-full hover:bg-[#EA4335]/15 text-[#80827f] hover:text-[#EA4335] transition cursor-pointer"
-                            title="Delete Application"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          <IconButton type="button" icon={Trash2} size="medium" aria-label="Delete Application" onClick={() => handleDelete(app)} disabled={isProcessing} title="Delete Application" />
                         </div>
                       </td>
                     </tr>

@@ -121,7 +121,7 @@ export default function IssuedCertificatesManager({
                 initial={{ opacity: 0, scale: 0.95, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                className="relative w-full max-w-4xl bg-[#18191b] border border-white/10 rounded-3xl shadow-2xl p-6 flex flex-col max-h-[90vh] overflow-hidden"
+                className="relative w-full max-w-4xl bg-background-primary-default border border-white/10 rounded-3xl shadow-2xl p-6 flex flex-col max-h-[90vh] overflow-hidden"
             >
                 {/* Header */}
                 <div className="flex items-start justify-between pb-4 border-b border-white/10">
@@ -130,11 +130,11 @@ export default function IssuedCertificatesManager({
                             <Award className="w-5 h-5 text-[#34A853]" />
                             <h3 className="text-lg font-bold text-white tracking-tight">Issued Certificates</h3>
                         </div>
-                        <p className="text-xs text-zinc-400">
+                        <p className="text-xs text-text-secondary">
                             Manage and verify credentials issued for <span className="text-white font-medium">{eventTitle}</span>
                         </p>
                     </div>
-                    <button onClick={onClose} className="p-2 text-zinc-400 hover:text-white rounded-full hover:bg-white/5 transition">
+                    <button onClick={onClose} className="p-2 text-text-secondary hover:text-text-primary rounded-full hover:bg-background-primary-default/5 transition">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
@@ -142,16 +142,16 @@ export default function IssuedCertificatesManager({
                 {/* Toolbar */}
                 <div className="py-4 flex items-center justify-between gap-4">
                     <div className="relative flex-1">
-                        <Search className="absolute left-3.5 top-3 w-4 h-4 text-zinc-500" />
+                        <Search className="absolute left-3.5 top-3 w-4 h-4 text-text-tertiary" />
                         <input
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Filter by recipient name, email or ID..."
-                            className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-zinc-900 border border-zinc-750 text-white text-xs focus:outline-none focus:border-[#34A853] transition"
+                            className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-background-secondary-default border border-zinc-750 text-text-primary text-xs focus:outline-none focus:border-[#34A853] transition"
                         />
                     </div>
-                    <span className="text-xs font-mono text-zinc-400 whitespace-nowrap">
+                    <span className="text-xs font-mono text-text-secondary whitespace-nowrap">
                         {filtered.length} Credentials
                     </span>
                 </div>
@@ -159,7 +159,7 @@ export default function IssuedCertificatesManager({
                 {/* Table Container */}
                 <div className="flex-1 overflow-y-auto min-h-[300px] border border-white/5 rounded-2xl">
                     <table className="w-full text-left text-xs">
-                        <thead className="bg-zinc-900/80 sticky top-0 border-b border-white/10 text-zinc-400 font-mono text-[10px] uppercase">
+                        <thead className="bg-background-primary-default/80 sticky top-0 border-b border-white/10 text-text-secondary font-mono text-[10px] uppercase">
                             <tr>
                                 <th className="p-3 pl-4">Certificate ID</th>
                                 <th className="p-3">Recipient</th>
@@ -170,28 +170,28 @@ export default function IssuedCertificatesManager({
                         <tbody className="divide-y divide-white/5">
                             {filtered.length === 0 ? (
                                 <tr>
-                                    <td colSpan={4} className="p-8 text-center text-zinc-500">
+                                    <td colSpan={4} className="p-8 text-center text-text-tertiary">
                                         No certificates found.
                                     </td>
                                 </tr>
                             ) : (
                                 filtered.map((cert) => (
-                                    <tr key={cert.id} className="hover:bg-white/[0.02] transition">
+                                    <tr key={cert.id} className="hover:bg-background-primary-default/[0.02] transition">
                                         <td className="p-3 pl-4 font-mono text-[11px] text-[#4285F4] font-semibold">
                                             {cert.certificateId}
                                         </td>
                                         <td className="p-3">
                                             <p className="font-semibold text-white">{cert.recipientName}</p>
-                                            <p className="text-[11px] text-zinc-400 font-mono">{cert.recipientEmail}</p>
+                                            <p className="text-[11px] text-text-secondary font-mono">{cert.recipientEmail}</p>
                                         </td>
-                                        <td className="p-3 text-zinc-400 font-mono text-[11px]">
+                                        <td className="p-3 text-text-secondary font-mono text-[11px]">
                                             {cert.issueDate || "N/A"}
                                         </td>
                                         <td className="p-3 text-right pr-4">
                                             <div className="flex items-center justify-end gap-2">
                                                 <button
                                                     onClick={() => handleCopyVerifyLink(cert.certificateId)}
-                                                    className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white transition"
+                                                    className="p-2 rounded-xl bg-background-primary-default/5 hover:bg-background-primary-default/10 text-text-primary hover:text-text-primary transition"
                                                     title="Copy Public Verification Link"
                                                 >
                                                     {copiedId === cert.certificateId ? (
@@ -203,7 +203,7 @@ export default function IssuedCertificatesManager({
                                                 <Link
                                                     href={`/verify/${cert.certificateId}`}
                                                     target="_blank"
-                                                    className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white transition"
+                                                    className="p-2 rounded-xl bg-background-primary-default/5 hover:bg-background-primary-default/10 text-text-primary hover:text-text-primary transition"
                                                     title="View Certificate"
                                                 >
                                                     <ExternalLink className="w-3.5 h-3.5" />
@@ -228,7 +228,7 @@ export default function IssuedCertificatesManager({
                 <div className="pt-4 mt-2 border-t border-white/10 flex justify-end">
                     <button
                         onClick={onClose}
-                        className="px-6 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium text-xs transition"
+                        className="px-6 py-2.5 rounded-full bg-background-primary-default/10 hover:bg-background-primary-default/20 text-white font-medium text-xs transition"
                     >
                         Close
                     </button>

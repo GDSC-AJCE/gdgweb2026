@@ -6,6 +6,7 @@ import { db } from "@/lib/firebase";
 import {
   SiteVisibilityConfig,
   createDefaultSiteVisibility,
+  findPageId,
   mergeSiteVisibility,
 } from "@/lib/site-visibility";
 
@@ -14,6 +15,8 @@ interface SiteVisibilityContextValue {
   loading: boolean;
   isPageEnabled: (pageId: string) => boolean;
   isSectionEnabled: (pageId: string, sectionId: string) => boolean;
+  /** For links: whether the page behind a path is on. Unknown and external links are. */
+  isLinkEnabled: (href: string) => boolean;
 }
 
 const SiteVisibilityContext = createContext<SiteVisibilityContextValue>({
@@ -21,6 +24,7 @@ const SiteVisibilityContext = createContext<SiteVisibilityContextValue>({
   loading: false,
   isPageEnabled: () => true,
   isSectionEnabled: () => true,
+  isLinkEnabled: () => true,
 });
 
 export function SiteVisibilityProvider({ children }: { children: React.ReactNode }) {
@@ -28,41 +32,36 @@ export function SiteVisibilityProvider({ children }: { children: React.ReactNode
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let legacyHomepage: Record<string, any> | null = null;
-    let isMounted = true;
+    let cancelled = false;
+    let unsubscribe = () => {};
 
-    const loadInitialLegacy = async () => {
+    const listen = async () => {
+      let legacyHomepage: Record<string, unknown> | null = null;
       try {
         const legacySnap = await getDoc(doc(db, "settings", "homepage"));
-        if (legacySnap.exists()) {
-          legacyHomepage = legacySnap.data();
-        }
+        legacyHomepage = legacySnap.data() ?? null;
       } catch (error) {
         console.error("Error fetching legacy homepage config:", error);
       }
-    };
+      if (cancelled) return;
 
-    loadInitialLegacy();
-
-    const unsubscribe = onSnapshot(
-      doc(db, "settings", "siteVisibility"),
-      (snap) => {
-        if (!isMounted) return;
-        const raw = snap.exists() ? snap.data() : null;
-        setConfig(mergeSiteVisibility(raw, legacyHomepage));
-        setLoading(false);
-      },
-      (error) => {
-        console.error("Error listening to site visibility:", error);
-        if (isMounted) {
+      unsubscribe = onSnapshot(
+        doc(db, "settings", "siteVisibility"),
+        (snap) => {
+          setConfig(mergeSiteVisibility(snap.data() ?? null, legacyHomepage));
+          setLoading(false);
+        },
+        (error) => {
+          console.error("Error listening to site visibility:", error);
           setConfig(mergeSiteVisibility(null, legacyHomepage));
           setLoading(false);
         }
-      }
-    );
+      );
+    };
+    listen();
 
     return () => {
-      isMounted = false;
+      cancelled = true;
       unsubscribe();
     };
   }, []);
@@ -79,8 +78,13 @@ export function SiteVisibilityProvider({ children }: { children: React.ReactNode
     return page.sections[sectionId] ?? true;
   };
 
+  const isLinkEnabled = (href: string): boolean => {
+    const pageId = findPageId(href);
+    return pageId ? isPageEnabled(pageId) : true;
+  };
+
   return (
-    <SiteVisibilityContext.Provider value={{ config, loading, isPageEnabled, isSectionEnabled }}>
+    <SiteVisibilityContext.Provider value={{ config, loading, isPageEnabled, isSectionEnabled, isLinkEnabled }}>
       {children}
     </SiteVisibilityContext.Provider>
   );

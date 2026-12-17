@@ -7,9 +7,9 @@ import { getErrorMessage, type DeliverySettings, type GatewayStatus } from "./ty
 const DEFAULT_SETTINGS: DeliverySettings = {
   engine: "gateway",
   gatewayUrl: "",
-  gatewayApiKey: "gdgajce",
-  senderName: "GDG on Campus AJCE",
-  senderEmail: "dsc@amaljyothi.ac.in",
+  gatewayApiKey: "",
+  senderName: "",
+  senderEmail: "",
   appPassword: "",
 };
 

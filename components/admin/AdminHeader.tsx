@@ -1,34 +1,23 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import Link from "next/link";
-import {
-  ArrowLeft,
-  LogOut,
-  ExternalLink,
-  Shield,
-  Command,
-  Search,
-  Bell,
-  Home,
-  SlidersHorizontal,
-} from "lucide-react";
-import { useAuth } from "@/context/AuthContext";
-import StatusDot from "@/components/ui/StatusDot";
-import Chip from "@/components/ui/Chip";
+import { useEffect, useRef, useState } from "react";
+import { RiArrowLeftLine, RiLogoutBoxRLine, RiNotification3Line, RiShieldCheckLine } from "@remixicon/react";
+import { UserAvatar } from "@/components/admin/UserAvatar";
 import { Breadcrumb, BreadcrumbItem } from "@/components/base/breadcrumb/breadcrumb";
-import { RiShieldCheckLine } from "@remixicon/react";
+import { Chip } from "@/components/base/badges/chip";
+import { IconButton } from "@/components/base/buttons/icon-button";
+import { ButtonLink } from "@/components/base/buttons/button";
+import { useAuth } from "@/context/AuthContext";
 import type { AdminTab } from "@/components/admin/AdminSidebar";
-import {
-  NotificationCenter,
-  type NotificationCenterItem,
-} from "@/components/application/notification-center/notification-center";
+import { NotificationCenter, type NotificationCenterItem } from "@/components/application/notification-center/notification-center";
 
 interface AdminHeaderProps {
   title: string;
   subtitle: string;
   activeTab?: string;
   onNavigateTab?: (tab: any) => void;
+  /** Real notifications derived by the page (pending applications, audit log). */
+  notifications?: NotificationCenterItem[];
   onOpenSearch?: () => void;
   theme?: "light" | "dark";
   onToggleTheme?: () => void;
@@ -98,251 +87,115 @@ export default function AdminHeader({
   subtitle,
   activeTab,
   onNavigateTab,
-  onOpenSearch,
-  theme = "light",
-  onToggleTheme,
+  notifications = [],
 }: AdminHeaderProps) {
   const { user, userData, isAdmin, logOut } = useAuth();
   const [showNotifications, setShowNotifications] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
 
-  // Close notifications dropdown on outside click
+  // Close the notifications popover on outside click / Escape.
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (notifRef.current && !notifRef.current.contains(event.target as Node)) {
-        setShowNotifications(false);
-      }
-    }
-    if (showNotifications) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
+    if (!showNotifications) return;
+    const onDown = (e: MouseEvent) => {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) setShowNotifications(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setShowNotifications(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
     };
   }, [showNotifications]);
 
-  const isDark = theme === "dark";
-
-  const userRoleLabel = isAdmin
+  const roleLabel = isAdmin
     ? "Super Admin"
     : userData?.role === "core-manage"
-    ? "Core Manager"
-    : userData?.role === "core"
-    ? "Core Lead"
-    : "Administrator";
-
+      ? "Core Manager"
+      : userData?.role === "core"
+        ? "Core Lead"
+        : null;
   const userName = user?.displayName || user?.email?.split("@")[0] || "Chapter Lead";
-
-  // BoardUI Notification Center items
-  const [notifications, setNotifications] = useState<NotificationCenterItem[]>([
-    {
-      id: "notif-1",
-      category: "mentions",
-      group: "Recruitment",
-      title: "New Execom Candidate",
-      description: "Alen Philip submitted an application for Web Tech Lead.",
-      timestamp: "10m ago",
-      unread: true,
-      avatar: {
-        initials: "AP",
-        alt: "Alen Philip",
-      },
-      actions: [
-        { id: "review-app", label: "Review Candidate", variant: "primary" },
-      ],
-    },
-    {
-      id: "notif-2",
-      category: "activity",
-      group: "Events & RSVPs",
-      title: "Workshop RSVP Limit Reached",
-      description: "Gemini 2.5 Live Agent Lab reached 92% capacity (46/50 RSVPs).",
-      timestamp: "1h ago",
-      unread: true,
-      status: "information",
-      actions: [
-        { id: "view-events", label: "View Rosters", variant: "secondary" },
-      ],
-    },
-    {
-      id: "notif-3",
-      category: "system",
-      group: "Credential Engine",
-      title: "Certificate Verification",
-      description: "Cloud Study Jam badge credentials batch generated & ready to issue.",
-      timestamp: "3h ago",
-      unread: false,
-      status: "success",
-      actions: [
-        { id: "view-certs", label: "Issue Credentials", variant: "secondary" },
-      ],
-    },
-    {
-      id: "notif-4",
-      category: "system",
-      group: "System Health",
-      title: "Firestore Telemetry Synced",
-      description: "Automated integrity check passed for active event rosters and audit logs.",
-      timestamp: "1d ago",
-      unread: false,
-      status: "neutral",
-    },
-  ]);
 
   const unreadCount = notifications.filter((n) => n.unread).length;
 
-  const handleNotificationAction = (notificationId: string, actionId: string) => {
-    if (actionId === "review-app") {
-      onNavigateTab?.("applications");
-      setShowNotifications(false);
-    } else if (actionId === "view-events") {
-      onNavigateTab?.("events");
-      setShowNotifications(false);
-    } else if (actionId === "view-certs") {
-      onNavigateTab?.("certificates");
+  const handleNotificationAction = (_id: string, actionId: string) => {
+    const target: Record<string, AdminTab> = { "review-app": "applications", "view-events": "events", "view-certs": "certificates" };
+    if (target[actionId]) {
+      onNavigateTab?.(target[actionId]);
       setShowNotifications(false);
     }
   };
 
-  const tabCategoryInfo = (activeTab && TAB_CATEGORY_MAP[activeTab]) || {
+  const crumbs = (activeTab && TAB_CATEGORY_MAP[activeTab]) || {
     category: { label: "Workspace", tab: "overview" as AdminTab },
     current: title || activeTab || "Dashboard",
   };
 
   return (
-    <header className="w-full flex flex-col md:flex-row md:items-center justify-between gap-4 select-none pb-2 font-sans">
-      {/* Title & BoardUI Breadcrumbs */}
-      <div>
-        <div className="mb-2">
-          <Breadcrumb aria-label="Admin Navigation">
-            <BreadcrumbItem
-              icon={RiShieldCheckLine}
-              onClick={() => onNavigateTab?.("overview")}
-              className="text-slate-600 dark:text-zinc-300 hover:text-blue-600 dark:hover:text-blue-400 font-medium"
-            >
-              GDG Admin
+    <header className="keep-bg -mx-5 -mt-5 flex select-none flex-col justify-between gap-4 border-b border-site-line px-5 pb-5 pt-5 dark:border-white/10 sm:-mx-7 sm:-mt-7 sm:px-7 sm:pt-6 md:flex-row md:items-end">
+      <div className="min-w-0">
+        <Breadcrumb aria-label="Admin breadcrumb" className="mb-2">
+          <BreadcrumbItem icon={RiShieldCheckLine} onClick={() => onNavigateTab?.("overview")}>
+            GDG Admin
+          </BreadcrumbItem>
+          {crumbs.category && (
+            <BreadcrumbItem onClick={crumbs.category.tab ? () => onNavigateTab?.(crumbs.category.tab) : undefined}>
+              {crumbs.category.label}
             </BreadcrumbItem>
-            {tabCategoryInfo.category && (
-              <BreadcrumbItem
-                onClick={
-                  tabCategoryInfo.category.tab
-                    ? () => onNavigateTab?.(tabCategoryInfo.category.tab)
-                    : undefined
-                }
-                className="text-slate-500 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 font-medium"
-              >
-                {tabCategoryInfo.category.label}
-              </BreadcrumbItem>
-            )}
-            <BreadcrumbItem
-              current
-              className="text-blue-600 dark:text-blue-400 font-semibold"
-            >
-              {tabCategoryInfo.current}
-            </BreadcrumbItem>
-          </Breadcrumb>
-        </div>
+          )}
+          <BreadcrumbItem current>{crumbs.current}</BreadcrumbItem>
+        </Breadcrumb>
 
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            {title}
-          </h1>
-          {isAdmin ? (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800/80 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700/80 text-[11px] font-medium tracking-wide">
-              <Shield className="w-3.5 h-3.5 text-blue-500" />
-              <span>Super Admin</span>
-            </span>
-          ) : userData?.role === "core-manage" ? (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800/80 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700/80 text-[11px] font-medium tracking-wide">
-              <Shield className="w-3.5 h-3.5 text-blue-500" />
-              <span>Core Manager</span>
-            </span>
-          ) : userData?.role === "core" ? (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800/80 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700/80 text-[11px] font-medium tracking-wide">
-              <Shield className="w-3.5 h-3.5 text-emerald-500" />
-              <span>Core Lead</span>
-            </span>
-          ) : null}
+          <h1 className="site-title text-[27px] leading-[1.05] sm:text-[34px]">{title}</h1>
+          {roleLabel && (
+            <Chip color={isAdmin ? "blue" : "lime"} variant="caption">
+              {roleLabel}
+            </Chip>
+          )}
         </div>
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5 max-w-2xl">{subtitle}</p>
+        <p className="mt-1.5 max-w-2xl text-body-regular text-text-secondary">{subtitle}</p>
       </div>
 
-      {/* Right Action Controls */}
-      <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
-        {/* Notification Bell with Badge */}
+      <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
         <div className="relative" ref={notifRef}>
-          <button
-            type="button"
-            onClick={() => setShowNotifications(!showNotifications)}
-            title="Notifications"
-            className="size-9 rounded-xl bg-white dark:bg-[#141416] hover:bg-slate-50 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 flex items-center justify-center transition cursor-pointer"
-          >
-            <Bell className="w-4 h-4" />
-            {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 size-4 rounded-full bg-[#EF4444] text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-zinc-950">
-                {unreadCount}
-              </span>
-            )}
-          </button>
-
+          <IconButton
+            icon={RiNotification3Line}
+            aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"}
+            aria-expanded={showNotifications}
+            onClick={() => setShowNotifications((s) => !s)}
+          />
+          {unreadCount > 0 && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-g-red text-caption-2-semibold text-white ring-2 ring-background-primary-default"
+            >
+              {unreadCount}
+            </span>
+          )}
           {showNotifications && (
-            <>
-              {/* Backdrop overlay to dismiss dropdown when clicked outside */}
-              <div
-                className="fixed inset-0 z-40 bg-black/10 dark:bg-black/30 backdrop-blur-[1px]"
-                onClick={() => setShowNotifications(false)}
+            <div className="absolute right-0 top-11 z-50 w-[380px] max-w-[92vw] shadow-xl sm:w-[430px]">
+              <NotificationCenter
+                title="Notifications"
+                notifications={notifications}
+                onAction={handleNotificationAction}
+                emptyMessage="You're all caught up — new applications and activity will show up here."
+                className="w-full rounded-lg"
               />
-              <div className="absolute right-0 top-11 z-50 w-[380px] sm:w-[430px] max-w-[92vw] shadow-2xl rounded-3xl animate-in fade-in-0 zoom-in-95 duration-150">
-                <NotificationCenter
-                  title="Notifications"
-                  notifications={notifications}
-                  onAction={handleNotificationAction}
-                  className="w-full bg-white dark:bg-[#18181b] border border-slate-200/90 dark:border-zinc-800 shadow-2xl"
-                />
-              </div>
-            </>
+            </div>
           )}
         </div>
 
-        {/* Exit to Site Link */}
-        <Link
-          href="/"
-          className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-white dark:bg-[#141416] hover:bg-slate-50 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800 text-xs font-semibold text-slate-700 dark:text-zinc-200 transition shadow-2xs cursor-pointer active:scale-98"
-        >
-          <ArrowLeft className="w-3.5 h-3.5 text-slate-400" />
-          <span>Exit to Site</span>
-        </Link>
+        <ButtonLink href="/" variant="secondary" size="medium" leadingIcon={RiArrowLeftLine}>
+          Exit to site
+        </ButtonLink>
 
-        {/* User Card Pill */}
         {user && (
-          <div className="h-9 flex items-center gap-2 pl-1.5 pr-2 rounded-xl bg-white dark:bg-[#141416] border border-slate-200 dark:border-zinc-800 shadow-2xs">
-            {user.photoURL ? (
-              <img
-                src={user.photoURL}
-                alt={user.displayName || "Admin"}
-                className="size-6.5 rounded-full object-cover border border-slate-200 dark:border-zinc-700 shrink-0"
-              />
-            ) : (
-              <div className="size-6.5 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
-                {(user.displayName || "A").charAt(0)}
-              </div>
-            )}
-            <div className="hidden sm:flex items-center gap-1.5 text-left">
-              <span className="text-xs font-semibold text-slate-800 dark:text-zinc-200 truncate max-w-[120px]">
-                {user.displayName || "Organizer"}
-              </span>
-              <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 font-semibold">
-                {userRoleLabel}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => logOut()}
-              title="Sign Out"
-              className="p-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-600 transition cursor-pointer ml-0.5"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-            </button>
+          <div className="flex h-9 items-center gap-2 rounded-lg border border-site-line bg-background-primary-default pl-1 pr-1 dark:border-white/10">
+            <UserAvatar size="sm" src={user.photoURL} name={userName} />
+            <span className="hidden max-w-[120px] truncate text-body-medium text-text-primary sm:inline">{userName}</span>
+            <IconButton size="small" icon={RiLogoutBoxRLine} aria-label="Sign out" onClick={() => void logOut()} className="border-0 shadow-none" />
           </div>
         )}
       </div>

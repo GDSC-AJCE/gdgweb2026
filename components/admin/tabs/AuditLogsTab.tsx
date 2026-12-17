@@ -61,33 +61,33 @@ export default function AuditLogsTab({ logs }: AuditLogsTabProps) {
   return (
     <div className="space-y-6 select-none">
       {/* TOOLBAR */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-[32px] bg-white border border-[#d5d5d4] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-[32px] bg-background-primary-default border border-separator-border shadow-xs">
         <div>
-          <h3 className="text-base font-bold text-[#2c2e2a]">
+          <h3 className="text-base font-bold text-text-primary">
             Security Audit Trail ({logs.length})
           </h3>
-          <p className="text-xs text-[#80827f]">
+          <p className="text-xs text-text-tertiary">
             Immutable record of all administrative operations and permission changes.
           </p>
         </div>
 
         <div className="relative">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#80827f] pointer-events-none" />
+          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary pointer-events-none" />
           <Input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search audit trail..."
-            className="pl-9 h-9 w-56 sm:w-64 bg-white rounded-xl border-[#d5d5d4] text-xs text-[#2c2e2a]"
+            className="pl-9 h-9 w-56 sm:w-64 bg-background-primary-default rounded-xl border-separator-border text-xs text-text-primary"
           />
         </div>
       </div>
 
       {/* AUDIT LOG TABLE */}
-      <div className="rounded-[32px] bg-white border border-[#d5d5d4] shadow-xs overflow-hidden">
+      <div className="rounded-[32px] bg-background-primary-default border border-separator-border shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#f5f1e4] border-b border-[#d5d5d4] font-mono text-[#80827f] uppercase">
+            <thead className="bg-background-secondary-default border-b border-separator-border font-mono text-text-tertiary uppercase">
               <tr>
                 <th className="px-6 py-3.5">Action</th>
                 <th className="px-6 py-3.5">Admin Operator</th>
@@ -95,39 +95,39 @@ export default function AuditLogsTab({ logs }: AuditLogsTabProps) {
                 <th className="px-6 py-3.5 text-right">Timestamp</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f5f1e4]">
+            <tbody className="divide-y divide-separator-border">
               {filteredLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-6 py-12 text-center text-xs text-[#80827f]">
+                  <td colSpan={4} className="px-6 py-12 text-center text-xs text-text-tertiary">
                     No audit records found.
                   </td>
                 </tr>
               ) : (
                 filteredLogs.map((log, idx) => (
-                  <tr key={log.id || idx} className="hover:bg-[#f5f1e4]/50 transition">
+                  <tr key={log.id || idx} className="hover:bg-background-primary-hover/50 transition">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-[#2ba0ff]" />
-                        <span className="font-mono font-bold text-[11px] text-[#2c2e2a]">
+                        <span className="font-mono font-bold text-[11px] text-text-primary">
                           {log.action || "OPERATION"}
                         </span>
                       </div>
                     </td>
 
                     <td className="px-6 py-4">
-                      <span className="font-semibold text-[#2c2e2a]">{typeof log.performedBy === "string" ? log.performedBy : "Admin"}</span>
+                      <span className="font-semibold text-text-primary">{typeof log.performedBy === "string" ? log.performedBy : "Admin"}</span>
                     </td>
 
                     <td className="px-6 py-4">
-                      <p className="text-[#2c2e2a] font-medium">{formatLogDetails(log.details) || "No details provided"}</p>
+                      <p className="text-text-primary font-medium">{formatLogDetails(log.details) || "No details provided"}</p>
                       {log.target && typeof log.target === "string" && (
-                        <p className="text-[10px] text-[#80827f] font-mono mt-0.5">
+                        <p className="text-[10px] text-text-tertiary font-mono mt-0.5">
                           Target: {log.target}
                         </p>
                       )}
                     </td>
 
-                    <td className="px-6 py-4 text-right font-mono text-[11px] text-[#80827f]">
+                    <td className="px-6 py-4 text-right font-mono text-[11px] text-text-tertiary">
                       {log.timestamp?.toDate ? log.timestamp.toDate().toLocaleString() : "Recent"}
                     </td>
                   </tr>

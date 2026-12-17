@@ -1,0 +1,437 @@
+/* ---------------------------------------------------------------------------
+ * GDG AJCE public site layer: "Campus Sky".
+ *
+ * One system distilled from three references:
+ *   Mobbin — white canvas, tight semibold sans, soft grey 32px panels, icon tiles
+ *            that blur-swap inside the headline
+ *   Duna   — landscape that dissolves into white, generous air, plain big numbers
+ *   Aave   — soft borderless 24px cards, pill buttons, simple block artwork
+ *
+ * The artwork is ours: the four capsules of the GDG mark and the hills around
+ * Kanjirappally in Google colours. Colour lives in artwork, play (play.css) and status;
+ * the interface itself is ink on white, with
+ * greys that lean towards the sky and buttons shaped like keycaps in the chapter colours.
+ * --------------------------------------------------------------------------- */
+
+@theme inline {
+  --font-display: var(--font-general-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+  /* Ink + neutrals */
+  --color-site-ink: #141414;
+  --color-site-body: #57575c;
+  --color-site-muted: #6e6e75;
+  --color-site-line: #dbe6f7;
+  --color-site-fill: #e6effd;
+  --color-site-wash: #f3f7fe;
+
+  /* Google brand (official) */
+  --color-g-blue: #4285f4;
+  --color-g-red: #ea4335;
+  --color-g-yellow: #fbbc04;
+  --color-g-green: #34a853;
+
+  /* Keycaps: the same colours, deep enough for white text, with a darker edge underneath. */
+  --color-play-blue: #1a66e8;
+  --color-play-blue-edge: #0f47a8;
+  --color-play-red: #d93025;
+  --color-play-red-edge: #9c1f16;
+  --color-play-yellow: #fbbc04;
+  --color-play-yellow-edge: #c78f00;
+  --color-play-green: #1e8e3e;
+  --color-play-green-edge: #12612a;
+  --color-play-soft-edge: #b3cbf3;
+
+  /* The sky behind every page header. */
+  --color-sky-top: #a9c9fb;
+  --color-sky-middle: #d3e2fc;
+  --color-sky-glow: #fdeecb;
+
+  /* Soft tints (Google 100 range) */
+  --color-tag-yellow: #feefc3;
+  --color-tag-blue: #d9e7fd;
+  --color-tag-red: #fbdcd9;
+  --color-tag-green: #d5efdc;
+  --color-tag-lilac: #e9defc;
+
+  /* Radii: control < media < card < panel; buttons and tags are pills. */
+  --radius-site-control: 12px;
+  --radius-site-media: 16px;
+  --radius-site-card: 24px;
+  --radius-site-panel: 32px;
+
+  /* Motion */
+  --ease-site-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-site-swap: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root {
+  --site-duration-fast: 160ms;
+  --site-duration-base: 320ms;
+  --site-duration-slow: 800ms;
+  --site-shadow-lift: 0 1px 2px rgb(20 20 20 / 0.04), 0 18px 40px -18px rgb(20 20 20 / 0.18);
+}
+
+::selection {
+  background: var(--color-tag-blue);
+  color: var(--color-site-ink);
+}
+
+@layer components {
+  /* Display type. Pair with a text-size utility; tracking scales with size. */
+  .site-title {
+    font-family: var(--font-general-sans), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    color: var(--color-site-ink);
+  }
+
+  /* Small section label: sentence case, with optional GDG accent dot/bar. */
+  .site-kicker {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+  }
+
+  /* 4-color GDG segmented bar & gradient helpers. */
+  .site-gdg-bar {
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      var(--color-g-blue) 0% 25%,
+      var(--color-g-red) 25% 50%,
+      var(--color-g-yellow) 50% 75%,
+      var(--color-g-green) 75% 100%
+    );
+  }
+
+  .site-gdg-gradient {
+    background: linear-gradient(
+      90deg,
+      var(--color-g-blue),
+      var(--color-g-red),
+      var(--color-g-yellow),
+      var(--color-g-green)
+    );
+  }
+
+  /* Soft borderless card. Links and data-interactive cards lift on hover. */
+  .site-card {
+    --site-card-accent: rgb(66 133 244 / 0.28);
+    border-radius: var(--radius-site-card);
+    background: var(--color-site-wash);
+    transition:
+      background-color var(--site-duration-base) var(--ease-site-out),
+      box-shadow var(--site-duration-base) var(--ease-site-out),
+      transform var(--site-duration-base) var(--ease-site-out);
+  }
+
+  .site-card[data-accent="blue"] { --site-card-accent: rgb(66 133 244 / 0.45); }
+  .site-card[data-accent="red"] { --site-card-accent: rgb(234 67 53 / 0.45); }
+  .site-card[data-accent="yellow"] { --site-card-accent: rgb(251 188 4 / 0.55); }
+  .site-card[data-accent="green"] { --site-card-accent: rgb(52 168 83 / 0.45); }
+
+  a.site-card:hover,
+  .site-card[data-interactive="true"]:hover {
+    background: #ffffff;
+    box-shadow: 0 0 0 1px var(--site-card-accent), var(--site-shadow-lift);
+    transform: translateY(-4px);
+  }
+
+  a.site-card:active,
+  .site-card[data-interactive="true"]:active {
+    transform: translateY(-1px) scale(0.995);
+  }
+
+  a.site-card:focus-visible,
+  .site-card[data-interactive="true"]:focus-visible {
+    outline: 2px solid var(--color-g-blue);
+    outline-offset: 3px;
+  }
+
+  .site-card .site-card-arrow {
+    transition: transform var(--site-duration-base) var(--ease-site-out);
+  }
+
+  a.site-card:hover .site-card-arrow {
+    transform: translate(3px, -3px);
+  }
+
+  /* Large grey stage that holds a white product frame or a call to action. */
+  .site-panel {
+    border-radius: var(--radius-site-panel);
+    background: var(--color-site-fill);
+  }
+
+  /* Hairline-divided group with one rounded outline. */
+  .site-cells {
+    overflow: hidden;
+    border: 1px solid var(--color-site-line);
+    border-radius: var(--radius-site-card);
+    background: #ffffff;
+  }
+
+  .site-rows > * + * {
+    border-top: 1px solid var(--color-site-line);
+  }
+
+  /* Horizontal rail that bleeds off the viewport edge. */
+  .site-rail {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    padding-inline: max(16px, calc((100vw - 1072px) / 2));
+    scroll-padding-inline: max(16px, calc((100vw - 1072px) / 2));
+  }
+
+  .site-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .site-rail > * {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  /* Icon tile set inside a headline; sized in em so it tracks the type. */
+  .site-tile {
+    position: relative;
+    display: inline-block;
+    width: 0.86em;
+    height: 0.86em;
+    margin-inline: 0.06em;
+    vertical-align: -0.13em;
+    cursor: pointer;
+    transition: transform var(--site-duration-base) var(--ease-site-out);
+  }
+
+  .site-tile:hover {
+    transform: scale(1.08) rotate(-4deg);
+  }
+
+  .site-tile:active {
+    transform: scale(0.92);
+  }
+
+  .site-tile-face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 26%;
+    opacity: 0;
+    filter: blur(7px);
+    transform: scale(0.78);
+    transition:
+      opacity 420ms var(--ease-site-swap),
+      filter 420ms var(--ease-site-swap),
+      transform 420ms var(--ease-site-swap);
+  }
+
+  .site-tile-face[data-active="true"] {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
+
+  /* Soft edges for marquees. */
+  .site-fade-x {
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  /* Scroll reveal. Only applied by <Reveal> after mount, so content is never
+   * hidden without JavaScript. */
+  .site-reveal[data-reveal="hidden"] {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(28px);
+  }
+
+  .site-reveal[data-reveal="shown"] {
+    transition:
+      opacity var(--site-duration-slow) var(--ease-site-out),
+      filter var(--site-duration-slow) var(--ease-site-out),
+      transform var(--site-duration-slow) var(--ease-site-out);
+  }
+}
+
+@keyframes site-rise {
+  from { opacity: 0; filter: blur(6px); transform: translateY(18px); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+
+.site-rise {
+  animation: site-rise 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes site-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.site-marquee {
+  animation: site-marquee 40s linear infinite;
+}
+
+.site-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* GDG capsules: idle float in the mark, spread on hover. */
+.gdg-capsule {
+  transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .gdg-capsule[data-side="left"] { transform: translateX(-7px); }
+.group:hover .gdg-capsule[data-side="right"] { transform: translateX(7px); }
+
+/* Mascot: hidden only between loading its rig and dropping in. */
+.site-mascot[data-waiting="true"] svg {
+  visibility: hidden;
+}
+
+.mascot-bubble {
+  position: relative;
+  width: max-content;
+  max-width: min(260px, 72vw);
+  padding: 10px 16px;
+  border-radius: 20px;
+  background: var(--color-site-ink);
+  color: #ffffff;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  text-align: center;
+  text-wrap: balance;
+  transform-origin: 50% calc(100% + 8px);
+  animation: mascot-bubble 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.mascot-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@keyframes mascot-bubble {
+  from { opacity: 0; transform: translateY(8px) scale(0.7); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Little capsules that fly out when the mascot is clicked. */
+.mascot-burst {
+  position: absolute;
+  width: 22px;
+  height: 10px;
+  margin: -5px 0 0 -11px;
+  border-radius: 999px;
+  opacity: 0;
+  animation: mascot-burst 900ms var(--ease-site-out) both;
+}
+
+@keyframes mascot-burst {
+  from { opacity: 1; transform: rotate(var(--burst-turn)) scale(0.4); }
+  60% { opacity: 1; }
+  to { opacity: 0; transform: translate(var(--burst-x), var(--burst-y)) rotate(calc(var(--burst-turn) + 160deg)) scale(1); }
+}
+
+/* Small shared reactions: button arrows lean forward, marks and dots hop. */
+.site-nudge > svg:last-child {
+  transition: transform var(--site-duration-base) var(--ease-site-out);
+}
+
+.site-nudge:hover > svg.lucide-arrow-right:last-child {
+  transform: translateX(4px);
+}
+
+.site-nudge:hover > svg.lucide-send {
+  transform: translate(3px, -3px) rotate(8deg);
+}
+
+/* Footer: pieces wait out of sight until physics has placed them. */
+.site-playground:not([data-ready="true"]) [data-piece] {
+  visibility: hidden;
+}
+
+.site-coarse-pointer {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .site-fine-pointer { display: none; }
+  .site-coarse-pointer { display: inline; }
+}
+
+@keyframes site-hop {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-7px) scale(1.06); }
+  70% { transform: translateY(1px) scale(0.98); }
+}
+
+@media (hover: hover) {
+  .site-hop:hover,
+  .site-hop-group:hover > * {
+    animation: site-hop 460ms var(--ease-site-out);
+  }
+}
+
+.site-hop-group > :nth-child(2) { animation-delay: 60ms !important; }
+.site-hop-group > :nth-child(3) { animation-delay: 120ms !important; }
+.site-hop-group > :nth-child(4) { animation-delay: 180ms !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-bubble,
+  .mascot-burst,
+  .site-hop:hover,
+  .site-hop-group:hover > * {
+    animation: none;
+  }
+
+  .site-nudge:hover > svg {
+    transform: none !important;
+  }
+
+  .site-rise,
+  .site-marquee {
+    animation: none;
+  }
+
+  /* Without movement the second copy is redundant and the first must fit. */
+  .site-marquee {
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 20px;
+  }
+
+  .site-marquee > [aria-hidden="true"] {
+    display: none;
+  }
+
+  .site-card,
+  .site-tile,
+  .site-tile-face,
+  .site-reveal,
+  .gdg-capsule {
+    transition: none !important;
+  }
+
+  a.site-card:hover,
+  .site-card[data-interactive="true"]:hover,
+  .site-tile:hover,
+  .group:hover .gdg-capsule {
+    transform: none !important;
+  }
+}

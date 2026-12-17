@@ -6,6 +6,7 @@ import ChangeUserRoleModal from "../modals/ChangeUserRoleModal";
 import CreativeProfileAvatar from "@/components/ui/CreativeProfileAvatar";
 import { resolveName } from "@/lib/utils";
 import { Input } from "@/components/ui/Input";
+import { Button } from "@/components/base/buttons/button";
 
 interface UsersManagementTabProps {
   users: any[];
@@ -42,12 +43,12 @@ export default function UsersManagementTab({
   return (
     <div className="space-y-6 select-none">
       {/* TOOLBAR */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-[32px] bg-white border border-[#d5d5d4] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-[32px] bg-background-primary-default border border-separator-border shadow-xs">
         <div>
-          <h3 className="text-base font-bold text-[#2c2e2a]">
+          <h3 className="text-base font-bold text-text-primary">
             Member Directory ({users.length})
           </h3>
-          <p className="text-xs text-[#80827f]">
+          <p className="text-xs text-text-tertiary">
             Search, verify student profiles, and assign administrative roles.
           </p>
         </div>
@@ -55,26 +56,26 @@ export default function UsersManagementTab({
         <div className="flex items-center gap-3 flex-wrap">
           {/* Search Input */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#80827f] pointer-events-none" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary pointer-events-none" />
             <Input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name, email, dept..."
-              className="pl-9 h-9 w-56 sm:w-64 bg-white rounded-xl border-[#d5d5d4] text-xs text-[#2c2e2a]"
+              className="pl-9 h-9 w-56 sm:w-64 bg-background-primary-default rounded-xl border-separator-border text-xs text-text-primary"
             />
           </div>
 
           {/* Role Filter Pills */}
-          <div className="flex items-center p-1 rounded-full bg-[#f5f1e4] border border-[#d5d5d4]">
+          <div className="flex items-center p-1 rounded-full bg-background-secondary-default border border-separator-border">
             {(["all", "core", "admin", "member"] as const).map((r) => (
-              <button
+              <button type="button"
                 key={r}
                 onClick={() => setRoleFilter(r)}
                 className={`px-3 py-1 rounded-full text-xs font-semibold capitalize transition ${
                   roleFilter === r
-                    ? "bg-white text-[#2c2e2a] shadow-xs"
-                    : "text-[#80827f] hover:text-[#2c2e2a]"
+                    ? "bg-background-primary-default text-text-primary shadow-xs"
+                    : "text-text-tertiary hover:text-text-primary"
                 }`}
               >
                 {r === "all" ? "All Users" : r}
@@ -85,10 +86,10 @@ export default function UsersManagementTab({
       </div>
 
       {/* USERS TABLE */}
-      <div className="rounded-[32px] bg-white border border-[#d5d5d4] shadow-xs overflow-hidden">
+      <div className="rounded-[32px] bg-background-primary-default border border-separator-border shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#f5f1e4] border-b border-[#d5d5d4] font-mono text-[#80827f] uppercase">
+            <thead className="bg-background-secondary-default border-b border-separator-border font-mono text-text-tertiary uppercase">
               <tr>
                 <th className="px-6 py-3.5">User</th>
                 <th className="px-6 py-3.5">Academic Department</th>
@@ -97,10 +98,10 @@ export default function UsersManagementTab({
                 <th className="px-6 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f5f1e4]">
+            <tbody className="divide-y divide-separator-border">
               {filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-xs text-[#80827f]">
+                  <td colSpan={5} className="px-6 py-12 text-center text-xs text-text-tertiary">
                     No members found matching your search.
                   </td>
                 </tr>
@@ -110,7 +111,7 @@ export default function UsersManagementTab({
                   const isCore = ["core", "core-manage"].includes(u.role);
 
                   return (
-                    <tr key={u.id} className="hover:bg-[#f5f1e4]/50 transition">
+                    <tr key={u.id} className="hover:bg-background-primary-hover/50 transition">
                       <td className="px-6 py-4 flex items-center gap-3">
                         <CreativeProfileAvatar
                           src={u.photoURL}
@@ -118,17 +119,17 @@ export default function UsersManagementTab({
                           size="sm"
                         />
                         <div>
-                          <p className="font-bold text-[#2c2e2a]">
+                          <p className="font-bold text-text-primary">
                             {resolveName(u.name, u.displayName, u.fullName, u.email, "Community Member")}
                           </p>
-                          <p className="text-[11px] text-[#80827f] truncate max-w-[200px]">
+                          <p className="text-[11px] text-text-tertiary truncate max-w-[200px]">
                             {u.email}
                           </p>
                         </div>
                       </td>
 
                       <td className="px-6 py-4">
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#f5f1e4] border border-[#d5d5d4] font-mono text-[10px] font-bold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-background-secondary-default border border-separator-border font-mono text-[10px] font-bold">
                           {u.department || u.dept || "Campus Member"}
                         </span>
                       </td>
@@ -143,7 +144,7 @@ export default function UsersManagementTab({
                                 ? "bg-[#4285F4]/15 text-[#4285F4]"
                                 : u.role === "ex-core"
                                 ? "bg-[#FBBC04]/15 text-[#b08000]"
-                                : "bg-gray-100 text-gray-700"
+                                : "bg-background-secondary-default text-text-secondary"
                             }`}
                           >
                             {isAdminUser ? "Super Admin" : u.role || "Member"}
@@ -151,28 +152,19 @@ export default function UsersManagementTab({
                         </div>
                       </td>
 
-                      <td className="px-6 py-4 font-mono text-xs text-[#2c2e2a]">
+                      <td className="px-6 py-4 font-mono text-xs text-text-primary">
                         {u.points || 0} pts
                       </td>
 
                       <td className="px-6 py-4 text-right">
                         <div className="flex items-center justify-end gap-2">
-                          <button
-                            onClick={() => setSelectedUser(u)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[50px] bg-[#f5f1e4] hover:bg-[#2c2e2a] hover:text-white border border-[#d5d5d4] text-xs font-semibold text-[#2c2e2a] transition"
-                          >
-                            <Edit3 className="w-3 h-3" />
-                            <span>Change Role</span>
-                          </button>
+                          <Button type="button" variant="primary" size="small" leadingIcon={Edit3} onClick={() => setSelectedUser(u)}>
+Change Role
+</Button>
                           {onOpenAddExecom && (
-                            <button
-                              onClick={() => onOpenAddExecom(u)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[50px] bg-[#f5f1e4] hover:bg-[#ff705d] hover:text-white border border-[#d5d5d4] text-xs font-semibold text-[#2c2e2a] transition"
-                              title="Add to Execom"
-                            >
-                              <Shield className="w-3 h-3" />
-                              <span>To Execom</span>
-                            </button>
+                            <Button type="button" variant="secondary" size="small" leadingIcon={Shield} onClick={() => onOpenAddExecom(u)} title="Add to Execom">
+To Execom
+</Button>
                           )}
                         </div>
                       </td>

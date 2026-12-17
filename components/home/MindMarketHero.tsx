@@ -3,21 +3,30 @@
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, ArrowRight } from "lucide-react";
-import { LottieLight } from "lottie-react";
+import { Sparkles } from "lucide-react";
+import dynamic from "next/dynamic";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { gsap, prefersReducedMotion } from "@/lib/gsap";
+import { Button } from "@/components/ui/Button";
 import mascotData from "@/public/animations/gdg-mascot.json";
+
+// Dynamic import with SSR disabled for optimal hydration and client-side canvas/svg rendering
+const Lottie = dynamic(() => import("lottie-react").then((mod) => mod.Lottie as any), {
+  ssr: false,
+}) as React.ComponentType<any>;
 
 // =============================================================================
 // GOOGLE LABS ORGANIC SHAPES & KINETIC PILLS (Exact Match to Footer Physics Suite)
 // =============================================================================
 
-// 1. Yellow Chamfered Hexagon (#FCE72D) - Exact rounded polygon from physics playground
+// 1. Yellow Chamfered Hexagon (#FEE048) - Exact rounded polygon from physics playground
 function YellowHexagon({ className = "" }: { className?: string }) {
   return (
     <motion.div
       whileHover={{ scale: 1.18, rotate: 18 }}
+      whileTap={{ scale: 0.9, rotate: -12 }}
+      transition={{ type: "spring", stiffness: 360, damping: 16 }}
       className={`cursor-pointer select-none drop-shadow-sm anim-float-1 ${className}`}
       title="Yellow Hexagon"
     >
@@ -30,14 +39,14 @@ function YellowHexagon({ className = "" }: { className?: string }) {
              L 79.7 74.9 A 8 8 0 0 0 83.7 67.9 
              L 83.7 32.1 A 8 8 0 0 0 79.7 25.1 
              L 54 10.3 A 8 8 0 0 0 46 10.3 Z"
-          fill="#FCE72D"
+          fill="#FEE048"
         />
       </svg>
     </motion.div>
   );
 }
 
-// 2. Blue Sinusoidal Wavy Rosette / Badge (#5483F6) - Exact 14-wave sinusoidal scallop
+// 2. Blue Sinusoidal Wavy Rosette / Badge (#0078FE) - Exact 14-wave sinusoidal scallop
 function BlueWavyRosette({ className = "" }: { className?: string }) {
   const numWaves = 14;
   const baseR = 40;
@@ -56,11 +65,13 @@ function BlueWavyRosette({ className = "" }: { className?: string }) {
   return (
     <motion.div
       whileHover={{ scale: 1.18, rotate: -25 }}
+      whileTap={{ scale: 0.9, rotate: 20 }}
+      transition={{ type: "spring", stiffness: 360, damping: 16 }}
       className={`cursor-pointer select-none drop-shadow-sm anim-float-2 ${className}`}
       title="Blue Wavy Starburst"
     >
       <svg viewBox="0 0 100 100" className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24">
-        <path d={pathD} fill="#2563EB" />
+        <path d={pathD} fill="#0078FE" />
       </svg>
     </motion.div>
   );
@@ -71,6 +82,8 @@ function PeriwinkleDome({ className = "" }: { className?: string }) {
   return (
     <motion.div
       whileHover={{ scale: 1.18, rotate: 12 }}
+      whileTap={{ scale: 0.9, rotate: -10 }}
+      transition={{ type: "spring", stiffness: 360, damping: 16 }}
       className={`cursor-pointer select-none drop-shadow-sm anim-float-3 ${className}`}
       title="Periwinkle Dome"
     >
@@ -88,16 +101,18 @@ function PeriwinkleDome({ className = "" }: { className?: string }) {
   );
 }
 
-// 4. Orange 4-Lobed Organic Clover / Cross (#FF7B47) - Seamless unified organic geometry
+// 4. Crimson 4-Lobed Organic Clover (#EF2E2D)
 function OrangeClover({ className = "" }: { className?: string }) {
   return (
     <motion.div
       whileHover={{ scale: 1.18, rotate: 45 }}
+      whileTap={{ scale: 0.9, rotate: -20 }}
+      transition={{ type: "spring", stiffness: 360, damping: 16 }}
       className={`cursor-pointer select-none drop-shadow-sm anim-float-4 ${className}`}
-      title="Orange Clover"
+      title="Coral Clover"
     >
       <svg viewBox="0 0 100 100" className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24">
-        <g fill="#EF4444">
+        <g fill="#EF2E2D">
           <circle cx="50" cy="27" r="21" />
           <circle cx="73" cy="50" r="21" />
           <circle cx="50" cy="73" r="21" />
@@ -109,11 +124,13 @@ function OrangeClover({ className = "" }: { className?: string }) {
   );
 }
 
-// 5. Pink Scallop Cloud (#FFAFF6) - Organic multi-arc cloud with side and top mounding
+// 5. Pink Scallop Cloud (#FFAFF6)
 function PinkCloud({ className = "" }: { className?: string }) {
   return (
     <motion.div
       whileHover={{ scale: 1.18, rotate: -12 }}
+      whileTap={{ scale: 0.92, rotate: 8 }}
+      transition={{ type: "spring", stiffness: 360, damping: 16 }}
       className={`cursor-pointer select-none drop-shadow-sm anim-float-3 ${className}`}
       title="Pink Scallop Cloud"
     >
@@ -131,16 +148,18 @@ function PinkCloud({ className = "" }: { className?: string }) {
   );
 }
 
-// 6. Lime Green 4-Leaf Clover (#10B981) - Seamless organic clover
+// 6. Emerald Green 4-Leaf Clover (#1BC96F)
 function LimeClover({ className = "" }: { className?: string }) {
   return (
     <motion.div
       whileHover={{ scale: 1.18, rotate: -35 }}
+      whileTap={{ scale: 0.9, rotate: 20 }}
+      transition={{ type: "spring", stiffness: 360, damping: 16 }}
       className={`cursor-pointer select-none drop-shadow-sm anim-float-2 ${className}`}
       title="Emerald Clover"
     >
       <svg viewBox="0 0 100 100" className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24">
-        <g fill="#10B981">
+        <g fill="#1BC96F">
           <circle cx="50" cy="27" r="21" />
           <circle cx="73" cy="50" r="21" />
           <circle cx="50" cy="73" r="21" />
@@ -152,63 +171,69 @@ function LimeClover({ className = "" }: { className?: string }) {
   );
 }
 
-// 7. Coral Torus / Donut Ring (#FF705D) - Google Labs geometric pattern
+// 7. Coral Torus / Donut Ring (#EF2E2D)
 function CoralDonut({ className = "" }: { className?: string }) {
   return (
     <motion.div
       whileHover={{ scale: 1.2, rotate: 45 }}
+      whileTap={{ scale: 0.9, rotate: -30 }}
+      transition={{ type: "spring", stiffness: 360, damping: 16 }}
       className={`cursor-pointer select-none drop-shadow-sm anim-float-1 ${className}`}
       title="Coral Ring"
     >
       <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16 lg:w-18 lg:h-18">
         <path
           d="M 50 14 A 36 36 0 1 0 50 86 A 36 36 0 1 0 50 14 Z M 50 32 A 18 18 0 1 1 50 68 A 18 18 0 1 1 50 32 Z"
-          fill="#EF4444"
+          fill="#EF2E2D"
         />
       </svg>
     </motion.div>
   );
 }
 
-// 8. Sunshine 8-Petal Daisy Starburst - Google Labs floral pattern
+// 8. Sunshine 8-Petal Daisy Starburst (#FEE048)
 function DaisyStarburst({ className = "" }: { className?: string }) {
   return (
     <motion.div
       whileHover={{ scale: 1.25 }}
+      whileTap={{ scale: 0.9 }}
+      transition={{ type: "spring", stiffness: 360, damping: 16 }}
       className={`cursor-pointer select-none drop-shadow-sm anim-spin-daisy ${className}`}
       title="Sunshine Daisy"
     >
       <svg viewBox="0 0 100 100" className="w-14 h-14 sm:w-16 sm:h-16 lg:w-20 lg:h-20">
-        <g fill="#F59E0B" transform="translate(50, 50)">
+        <g fill="#FEE048" transform="translate(50, 50)">
           {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
             <ellipse key={deg} cx="0" cy="-28" rx="8" ry="15" transform={`rotate(${deg})`} />
           ))}
-          <circle cx="0" cy="0" r="14" fill="#FCE72D" />
+          <circle cx="0" cy="0" r="14" fill="#010203" />
         </g>
       </svg>
     </motion.div>
   );
 }
 
-// 9. GDG Developer Code Token (< > in Google 4 Colors)
+// 9. GDG Developer Code Token (< > in Google Colors)
 function GoogleCodeToken({ className = "" }: { className?: string }) {
   return (
     <motion.div
-      whileHover={{ scale: 1.15, rotate: 0 }}
+      whileHover={{ scale: 1.15, rotate: 6 }}
+      whileTap={{ scale: 0.92, rotate: -6 }}
+      transition={{ type: "spring", stiffness: 360, damping: 16 }}
       className={`cursor-pointer select-none drop-shadow-sm anim-float-4 ${className}`}
       title="GDG Code Token"
     >
-      <div className="w-13 h-13 sm:w-15 sm:h-15 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shadow-xs">
+      <div className="w-13 h-13 sm:w-15 sm:h-15 rounded-2xl bg-[#FFFFFF] border border-[#010203]/15 flex items-center justify-center shadow-xs">
         <svg viewBox="0 0 40 40" className="w-8 h-8">
-          <path d="M 17 12 L 9 20 L 17 28" fill="none" stroke="#2563EB" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M 23 12 L 31 20 L 23 28" fill="none" stroke="#10B981" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M 17 12 L 9 20 L 17 28" fill="none" stroke="#0078FE" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M 23 12 L 31 20 L 23 28" fill="none" stroke="#1BC96F" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </div>
     </motion.div>
   );
 }
 
-// 10. Fluffy Paper-Cut Cloud (#FFFFFF) - Pure white storybook cloud with gentle horizontal drift
+// 10. Fluffy Paper-Cut Cloud (#FFFFFF)
 function PaperCutCloud({ className = "", scale = 1 }: { className?: string; scale?: number }) {
   return (
     <div
@@ -250,11 +275,11 @@ function InteractiveMascotVideo() {
   const [greetingIndex, setGreetingIndex] = useState(0);
 
   const greetings = [
-    "Hey there, Innovator!",
-    "Welcome to GDG AJCE!",
-    "Ready to build with Google?",
-    "Codelabs over lectures!",
-    "Let's innovate together!",
+    "Hey there, Innovator! 👋",
+    "Welcome to GDG AJCE! 🚀",
+    "Ready to build with Google? 💡",
+    "Codelabs over lectures! 💻",
+    "Let's innovate together! ✨",
   ];
 
   const cycleGreeting = () => {
@@ -264,52 +289,52 @@ function InteractiveMascotVideo() {
   return (
     <div className="relative inline-flex flex-col items-center select-none group">
       {/* Floating Interactive Greeting Bubble */}
-      <div className="absolute top-0 sm:top-1 left-1/2 -translate-x-1/2 z-30">
-        <motion.button
-          type="button"
-          onClick={cycleGreeting}
-          whileHover={{ scale: 1.06 }}
-          whileTap={{ scale: 0.94 }}
-          className="inline-flex items-center px-3.5 py-1 rounded-full bg-white border border-slate-200 shadow-md text-[11px] sm:text-xs font-semibold text-[#0f172a] hover:border-slate-400 transition-colors cursor-pointer select-none whitespace-nowrap anim-float-1"
-          title="Click to interact with the mascot!"
-        >
-          <AnimatePresence mode="wait">
-            <motion.span
-              key={greetingIndex}
-              initial={{ opacity: 0, y: 3 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -3 }}
-              transition={{ duration: 0.15 }}
-            >
-              {greetings[greetingIndex]}
-            </motion.span>
-          </AnimatePresence>
-        </motion.button>
-      </div>
+      <motion.button
+        type="button"
+        onClick={cycleGreeting}
+        whileHover={{ scale: 1.08 }}
+        whileTap={{ scale: 0.94 }}
+        transition={{ type: "spring", stiffness: 400, damping: 18 }}
+        className="relative sm:absolute sm:-top-6 sm:-left-12 mb-2 sm:mb-0 z-30 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFFFFF] border border-[#010203]/15 shadow-md text-[11px] sm:text-xs font-semibold text-[#010203] hover:border-[#0078FE] transition-all cursor-pointer select-none whitespace-nowrap anim-float-1"
+        title="Click to interact with the mascot!"
+      >
+        <span className="w-2 h-2 rounded-full bg-[#1BC96F] animate-pulse" />
+        <AnimatePresence mode="wait">
+          <motion.span
+            key={greetingIndex}
+            initial={{ opacity: 0, y: 3 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -3 }}
+            transition={{ duration: 0.15 }}
+          >
+            {greetings[greetingIndex]}
+          </motion.span>
+        </AnimatePresence>
+        <Sparkles className="w-3 h-3 text-[#FEE048]" />
+      </motion.button>
 
-      {/* 2D Animated Mascot Lottie Animation with Interactive Hover & Tap */}
+      {/* 2D Animated Mascot Lottie Animation with Interactive Hover & Tap Spring Bounce */}
       <motion.div
         onClick={cycleGreeting}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.96 }}
-        className="relative w-[150px] sm:w-[195px] md:w-[230px] lg:w-[260px] aspect-square cursor-pointer anim-float-2 transform-gpu"
+        whileHover={{ scale: 1.08, rotate: -3 }}
+        whileTap={{ scale: 0.92, rotate: 4 }}
+        transition={{ type: "spring", stiffness: 360, damping: 16 }}
+        className="relative w-[140px] sm:w-[185px] md:w-[225px] lg:w-[250px] aspect-square cursor-pointer anim-float-2 filter drop-shadow-[0_8px_16px_rgba(15,23,42,0.12)]"
       >
-        <LottieLight
+        <Lottie
           src={mascotData}
           loop={true}
           autoplay={true}
           style={{ width: "100%", height: "100%" }}
         />
       </motion.div>
-
-      {/* Soft Ground Contact Shadow */}
-      <div className="w-24 sm:w-32 h-3.5 sm:h-4 rounded-full bg-slate-900/20 blur-[5px] -mt-4 pointer-events-none" />
     </div>
   );
 }
 
 export default function MindMarketHero() {
   const [driveOpen, setDriveOpen] = useState(false);
+  const rootRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const checkDrive = async () => {
@@ -325,157 +350,270 @@ export default function MindMarketHero() {
     checkDrive();
   }, []);
 
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+
+    const ctx = gsap.context(() => {
+      // Staggered hero entrance
+      gsap.from(".hero-stagger", {
+        y: 36,
+        opacity: 0,
+        duration: 0.85,
+        stagger: 0.1,
+        ease: "power3.out",
+        clearProps: "transform",
+      });
+
+      // Floating shapes entrance
+      gsap.from(".hero-shape", {
+        scale: 0.65,
+        opacity: 0,
+        duration: 0.9,
+        stagger: { amount: 0.45, from: "random" },
+        ease: "back.out(1.6)",
+        clearProps: "transform",
+      });
+
+      // Subtle ScrollTrigger parallax scrub on decorative background shapes
+      gsap.utils.toArray<HTMLElement>(".hero-parallax").forEach((el) => {
+        const speed = Number(el.dataset.speed || 40);
+        gsap.to(el, {
+          y: speed,
+          ease: "none",
+          scrollTrigger: {
+            trigger: rootRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.8,
+          },
+        });
+      });
+
+      // Animate abstract GDG connection paths & nodes
+      gsap.from(".hero-connect-path", {
+        strokeDashoffset: 320,
+        duration: 1.4,
+        stagger: 0.15,
+        ease: "power2.out",
+      });
+
+      gsap.to(".hero-connect-node", {
+        scale: 1.25,
+        duration: 1.8,
+        repeat: -1,
+        yoyo: true,
+        stagger: 0.3,
+        ease: "sine.inOut",
+        transformOrigin: "center center",
+      });
+    }, rootRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section className="relative w-full bg-transparent text-[#2c2e2a] pt-10 sm:pt-14 pb-24 sm:pb-28 md:pb-20 px-4 sm:px-6 select-none overflow-hidden">
-      
-      {/* BACKGROUND FLOATING GOOGLE LABS ORGANIC SHAPES & CLOUDS (Scattered harmoniously across all quadrants) */}
+    <section
+      ref={rootRef}
+      className="relative w-full min-h-[90svh] flex flex-col justify-center bg-transparent text-[#010203] pt-12 sm:pt-16 pb-24 sm:pb-32 px-5 sm:px-8 lg:px-12 select-none overflow-hidden"
+    >
+      {/* ABSTRACT ANIMATED GDG CONNECTION NODES & PATHS */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1200 720"
+        fill="none"
+        className="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-75"
+        preserveAspectRatio="xMidYMid slice"
+      >
+        <path
+          d="M 90 210 C 260 150, 340 310, 520 260"
+          stroke="#0078FE"
+          strokeWidth="2"
+          strokeDasharray="320"
+          strokeOpacity="0.28"
+          className="hero-connect-path"
+        />
+        <path
+          d="M 680 240 C 840 160, 960 280, 1110 190"
+          stroke="#1BC96F"
+          strokeWidth="2"
+          strokeDasharray="320"
+          strokeOpacity="0.28"
+          className="hero-connect-path"
+        />
+        <path
+          d="M 140 530 C 310 470, 410 580, 580 510"
+          stroke="#FEE048"
+          strokeWidth="2.5"
+          strokeDasharray="320"
+          strokeOpacity="0.55"
+          className="hero-connect-path"
+        />
+        <path
+          d="M 640 520 C 810 460, 940 560, 1080 490"
+          stroke="#EF2E2D"
+          strokeWidth="2"
+          strokeDasharray="320"
+          strokeOpacity="0.28"
+          className="hero-connect-path"
+        />
+
+        {/* GDG 4-Color Connection Nodes */}
+        <circle cx="90" cy="210" r="6" fill="#0078FE" className="hero-connect-node" />
+        <circle cx="520" cy="260" r="5" fill="#0078FE" className="hero-connect-node" />
+        <circle cx="680" cy="240" r="5" fill="#1BC96F" className="hero-connect-node" />
+        <circle cx="1110" cy="190" r="6" fill="#1BC96F" className="hero-connect-node" />
+        <circle cx="140" cy="530" r="6" fill="#FEE048" className="hero-connect-node" />
+        <circle cx="580" cy="510" r="5" fill="#FEE048" className="hero-connect-node" />
+        <circle cx="640" cy="520" r="5" fill="#EF2E2D" className="hero-connect-node" />
+        <circle cx="1080" cy="490" r="6" fill="#EF2E2D" className="hero-connect-node" />
+      </svg>
+
+      {/* BACKGROUND FLOATING GOOGLE LABS ORGANIC SHAPES & CLOUDS */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
-        
         {/* --- STORYBOOK PAPER-CUT CLOUDS --- */}
-        {/* Cloud 1: Upper Left floating cloud */}
-        <div className="absolute top-2 left-[14%] sm:left-[17%] hidden sm:block pointer-events-none z-0">
+        <div className="hero-parallax absolute top-4 left-[14%] sm:left-[17%] hidden sm:block pointer-events-none z-0" data-speed="35">
           <PaperCutCloud scale={0.9} />
         </div>
-
-        {/* Cloud 2: Upper Right floating cloud */}
-        <div className="absolute top-5 right-[13%] sm:right-[16%] hidden sm:block pointer-events-none z-0">
+        <div className="hero-parallax absolute top-6 right-[13%] sm:right-[16%] hidden sm:block pointer-events-none z-0" data-speed="-25">
           <SmallCloud />
         </div>
-
-        {/* Cloud 3: Mid-Left edge cloud */}
-        <div className="absolute top-[60%] -left-10 sm:-left-6 pointer-events-none z-0">
+        <div className="hero-parallax absolute top-[62%] -left-10 sm:-left-6 pointer-events-none z-0" data-speed="45">
           <SmallCloud />
         </div>
-
-        {/* Cloud 4: Mascot Cloud Pedestal (Under/behind the mascot in bottom-right) */}
-        <div className="absolute bottom-0 -right-4 sm:right-[4%] md:right-[6%] pointer-events-none z-0">
+        <div className="hero-parallax absolute bottom-2 -right-4 sm:right-[4%] md:right-[6%] pointer-events-none z-0" data-speed="-30">
           <PaperCutCloud scale={1.05} />
         </div>
-
-        {/* Cloud 5: Lower Left baseline cloud */}
-        <div className="absolute bottom-2 left-[9%] sm:left-[13%] hidden md:block pointer-events-none z-0">
+        <div className="hero-parallax absolute bottom-4 left-[9%] sm:left-[13%] hidden md:block pointer-events-none z-0" data-speed="-40">
           <SmallCloud />
         </div>
 
-
-        {/* --- LEFT SIDE CLUSTER (Enhanced scattering with 6 distinct Google Labs shapes) --- */}
-        {/* 1. Top Left: Yellow Chamfered Hexagon */}
-        <div className="absolute top-6 left-[2%] sm:left-[5%] lg:left-[7%] pointer-events-auto z-10">
+        {/* --- LEFT SIDE CLUSTER --- */}
+        <div className="hero-shape hero-parallax absolute top-8 left-[2%] sm:left-[5%] lg:left-[7%] pointer-events-auto z-10" data-speed="50">
           <YellowHexagon />
         </div>
-        
-        {/* 2. Upper Mid-Left: Coral Donut Ring (Added Element 1 on left) */}
-        <div className="absolute top-[18%] left-[10%] sm:left-[13%] lg:left-[15%] hidden sm:block pointer-events-auto z-10">
+        <div className="hero-shape hero-parallax absolute top-[20%] left-[10%] sm:left-[13%] lg:left-[15%] hidden sm:block pointer-events-auto z-10" data-speed="-35">
           <CoralDonut />
         </div>
-
-        {/* 3. Mid Left: Blue Sinusoidal Wavy Rosette */}
-        <div className="absolute top-[35%] left-[1%] sm:left-[3%] lg:left-[4%] pointer-events-auto z-10">
+        <div className="hero-shape hero-parallax absolute top-[38%] left-[1%] sm:left-[3%] lg:left-[4%] hidden sm:block pointer-events-auto z-10" data-speed="65">
           <BlueWavyRosette />
         </div>
-
-        {/* 4. Mid Left-Inner: Periwinkle Dome */}
-        <div className="absolute top-[52%] left-[5%] sm:left-[8%] lg:left-[10%] hidden md:block pointer-events-auto z-10">
+        <div className="hero-shape hero-parallax absolute top-[55%] left-[5%] sm:left-[8%] lg:left-[10%] hidden md:block pointer-events-auto z-10" data-speed="-45">
           <PeriwinkleDome />
         </div>
-
-        {/* 5. Lower Mid-Left: Orange 4-Lobed Organic Clover (Added Element 2 on left) */}
-        <div className="absolute bottom-[34%] left-[9%] sm:left-[12%] lg:left-[14%] hidden sm:block pointer-events-auto z-10">
+        <div className="hero-shape hero-parallax absolute bottom-[30%] left-[9%] sm:left-[12%] lg:left-[14%] hidden md:block pointer-events-auto z-10" data-speed="40">
           <OrangeClover />
         </div>
-
-        {/* 6. Lower Left: Sunshine Daisy Starburst */}
-        <div className="absolute bottom-16 left-[2%] sm:left-[5%] lg:left-[7%] hidden sm:block pointer-events-auto z-10">
+        <div className="hero-shape hero-parallax absolute bottom-16 left-[2%] sm:left-[5%] lg:left-[7%] hidden sm:block pointer-events-auto z-10" data-speed="-55">
           <DaisyStarburst />
         </div>
 
-
         {/* --- RIGHT SIDE CLUSTER --- */}
-        {/* Top Center-Right: Coral Donut Ring */}
-        <div className="absolute top-8 right-[21%] sm:right-[24%] hidden lg:block pointer-events-auto z-10">
+        <div className="hero-shape hero-parallax absolute top-10 right-[21%] sm:right-[24%] hidden lg:block pointer-events-auto z-10" data-speed="45">
           <CoralDonut />
         </div>
-
-        {/* Top Right: Lime Green 4-Leaf Clover */}
-        <div className="absolute top-6 right-[3%] sm:right-[6%] lg:right-[8%] pointer-events-auto z-10">
+        <div className="hero-shape hero-parallax absolute top-8 right-[3%] sm:right-[6%] lg:right-[8%] pointer-events-auto z-10" data-speed="-40">
           <LimeClover />
         </div>
-
-        {/* Mid Right: Pink Scallop Cloud */}
-        <div className="absolute top-[32%] right-[1%] sm:right-[3%] lg:right-[5%] pointer-events-auto z-10">
+        <div className="hero-shape hero-parallax absolute top-[34%] right-[1%] sm:right-[3%] lg:right-[5%] hidden sm:block pointer-events-auto z-10" data-speed="55">
           <PinkCloud />
         </div>
-
-        {/* Mid Right-Inner: Orange 4-Lobed Organic Clover */}
-        <div className="absolute top-[48%] right-[8%] sm:right-[12%] hidden md:block pointer-events-auto z-10">
+        <div className="hero-shape hero-parallax absolute top-[52%] right-[8%] sm:right-[12%] hidden md:block pointer-events-auto z-10" data-speed="-50">
           <OrangeClover />
         </div>
-
-        {/* Lower Right Token: GDG Developer Code Token */}
-        <div className="absolute bottom-16 right-[4%] sm:right-[7%] hidden sm:block pointer-events-auto z-10">
+        <div className="hero-shape hero-parallax absolute bottom-16 right-[4%] sm:right-[7%] hidden sm:block pointer-events-auto z-10" data-speed="35">
           <GoogleCodeToken />
         </div>
-
       </div>
 
-      <div className="max-w-[1200px] mx-auto text-center flex flex-col items-center relative">
+      <div className="max-w-[1440px] w-full mx-auto text-center flex flex-col items-center relative z-10">
+        {/* Eyebrow Pill with 4-color GDG Dots */}
+        <div className="hero-stagger inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#FFFFFF] border border-[#010203]/12 shadow-xs text-[11px] sm:text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#52525B] mb-4 sm:mb-6">
+          <span className="inline-flex items-center gap-1">
+            <span className="w-2 h-2 rounded-full bg-[#0078FE]" />
+            <span className="w-2 h-2 rounded-full bg-[#EF2E2D]" />
+            <span className="w-2 h-2 rounded-full bg-[#FEE048]" />
+            <span className="w-2 h-2 rounded-full bg-[#1BC96F]" />
+          </span>
+          <span>GDG on Campus • Amal Jyothi</span>
+        </div>
 
-        {/* HERO DISPLAY: GDG AJCE IN TWO LINES OF ULTRA-BOLD TYPOGRAPHY WITH RIGHT-CORNER MASCOT */}
-        <div className="relative w-full max-w-4xl mx-auto my-3 sm:my-5 flex flex-col items-center justify-center">
-          {/* Giant Ultra Bold 2-Line Headline */}
-          <h1 className="font-black text-[96px] sm:text-[145px] md:text-[185px] lg:text-[215px] text-[#0f172a] tracking-[-0.065em] leading-[0.82] m-0 p-0 select-none uppercase text-center">
+        {/* HERO DISPLAY: GDG AJCE IN TWO LINES OF ULTRA-BOLD TYPOGRAPHY WITH MASCOT */}
+        <div className="hero-stagger relative w-full max-w-4xl mx-auto my-2 sm:my-4 flex flex-col items-center justify-center">
+          <h1 className="font-black text-[88px] sm:text-[145px] md:text-[185px] lg:text-[215px] text-[#010203] tracking-[-0.065em] leading-[0.84] m-0 p-0 select-none uppercase text-center">
             <span className="block">GDG</span>
             <span className="block">
-              AJC<span className="relative">E<span id="scroll-path-origin" className="absolute bottom-2 -right-1 w-0 h-0 pointer-events-none select-none" /></span>
+              AJC
+              <span className="relative">
+                E
+                <span
+                  id="scroll-path-origin"
+                  className="absolute bottom-2 -right-1 w-0 h-0 pointer-events-none select-none"
+                />
+              </span>
             </span>
           </h1>
 
-          {/* Animated Mascot Layered in the Right Corner */}
-          <div id="mascot-character-container" className="absolute -bottom-3 sm:-bottom-5 right-0 sm:-right-8 md:-right-14 lg:-right-20 pointer-events-none z-10">
+          {/* Animated Mascot: Clean in-flow below AJCE on mobile (<640px), anchored right corner on sm/md+ */}
+          <div
+            id="mascot-character-container"
+            className="relative mt-8 sm:mt-0 sm:absolute sm:-bottom-5 sm:-right-6 md:-right-14 lg:-right-20 pointer-events-none z-10"
+          >
             <div className="pointer-events-auto">
               <InteractiveMascotVideo />
             </div>
           </div>
         </div>
 
-        {/* HERO TAGLINE */}
-        <p className="text-[24px] sm:text-[32px] md:text-[40px] font-bold text-[#0f172a] tracking-[-0.04em] leading-[1.1] max-w-3xl mx-auto">
-          Where Student Innovators Build Real Software.
+        {/* HERO TAGLINE: Build. Learn. Connect. */}
+        <p className="hero-stagger mt-6 sm:mt-8 text-[28px] sm:text-[38px] md:text-[46px] font-black text-[#010203] tracking-[-0.04em] leading-[1.08] max-w-3xl mx-auto">
+          <span className="text-[#0078FE]">Build.</span>{" "}
+          <span className="text-[#1BC96F]">Learn.</span>{" "}
+          <span className="text-[#EF2E2D]">Connect.</span>
         </p>
 
         {/* SUBHEADLINE */}
-        <p className="mt-4 text-[17px] sm:text-[19px] font-normal text-slate-600 max-w-2xl mx-auto leading-[1.5]">
-          A high-energy student community where developers build with Google AI, Cloud, Android, and Open Source. Zero chaos, pure hands-on codelabs.
+        <p className="hero-stagger mt-4 sm:mt-5 text-[16px] sm:text-[19px] font-normal text-[#52525B] max-w-2xl mx-auto leading-[1.55]">
+          Where Student Innovators at Amal Jyothi build with Google AI, Cloud, Android, and Open Source. Zero chaos, pure hands-on codelabs.
         </p>
 
         {/* ACTION BUTTON GROUP */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3 z-10">
-          {/* Explore Events Button */}
-          <Link
-            href="/programs"
-            className="inline-flex items-center justify-center px-6 sm:px-7 py-3 rounded-full bg-[#2563EB] hover:bg-[#1d4ed8] text-white text-[14px] sm:text-[15px] font-semibold transition-all duration-200 hover:-translate-y-[1px] active:scale-95 shadow-sm shadow-blue-500/25"
-          >
-            <span>Explore Events</span>
-          </Link>
-
-          {/* Secondary CTA: Apply for Execom (when open) or Check out current events */}
-          {driveOpen ? (
-            <Link
-              href="/execom"
-              className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#0f172a] hover:bg-[#1e293b] text-white text-[13px] sm:text-[14px] font-medium transition-all duration-200 hover:-translate-y-[1px] active:scale-95 shadow-xs"
+        <div className="hero-stagger mt-8 sm:mt-10 flex flex-wrap items-center justify-center gap-3.5 z-10">
+          {driveOpen && (
+            <Button
+              asChild
+              size="lg"
+              className="bg-[#010203] hover:bg-[#010203]/90 text-[#FFFFFF] font-semibold px-6 sm:px-7 shadow-sm rounded-full"
             >
-              <span>Apply for Execom</span>
-            </Link>
-          ) : (
-            <Link
-              href="/programs/ongoing"
-              className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 hover:text-[#0f172a] text-[13px] sm:text-[14px] font-medium border border-slate-200 hover:border-slate-300 transition-all duration-200 hover:-translate-y-[1px] active:scale-95 shadow-2xs"
-            >
-              <span>Check out current events</span>
-            </Link>
+              <Link href="/execom">
+                <Sparkles className="w-4 h-4 text-[#FEE048]" />
+                <span>Apply for Execom</span>
+              </Link>
+            </Button>
           )}
-        </div>
 
+          <Button
+            asChild
+            variant="google"
+            size="lg"
+            className="bg-[#0078FE] hover:bg-[#0066D6] text-[#FFFFFF] font-semibold px-6 sm:px-7 shadow-sm shadow-[#0078FE]/25 rounded-full"
+          >
+            <Link href="/programs">
+              <span>Explore Events</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FFFFFF]/80 group-hover:bg-[#FFFFFF] transition-colors" />
+            </Link>
+          </Button>
+
+          <Button
+            asChild
+            variant="outline"
+            size="lg"
+            className="bg-[#FFFFFF] hover:bg-[#F7F8FA] text-[#010203] border-[#010203]/15 hover:border-[#010203]/30 font-semibold px-6 sm:px-7 shadow-xs rounded-full"
+          >
+            <Link href="/about">
+              <span>About Us</span>
+            </Link>
+          </Button>
+        </div>
       </div>
     </section>
   );

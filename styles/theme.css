@@ -28,8 +28,8 @@
    * selected, focus ring, date-range selection) reference accent-* instead of
    * a raw hue, so the whole system re-tints by overriding these eleven
    * variables at runtime (see components/application/theme/accent.ts) or in
-   * a customer project after importing this file. Defaults to the blue
-   * primitives above. Content/data blues (charts, status chips, calendar
+   * a customer project after importing this file. 500 to 700 are the keycap
+   * blue of the public site (--color-play-blue); the rest are the primitives above. Content/data blues (charts, status chips, calendar
    * events, info notifications) deliberately keep referencing blue-*.
    * --------------------------------------------------------------------------*/
   --color-accent-50:  var(--color-blue-50);
@@ -37,9 +37,9 @@
   --color-accent-200: var(--color-blue-200);
   --color-accent-300: var(--color-blue-300);
   --color-accent-400: var(--color-blue-400);
-  --color-accent-500: var(--color-blue-500);
-  --color-accent-600: var(--color-blue-600);
-  --color-accent-700: var(--color-blue-700);
+  --color-accent-500: #2b76f2;
+  --color-accent-600: #1a66e8;
+  --color-accent-700: #0f47a8;
   --color-accent-800: var(--color-blue-800);
   --color-accent-900: var(--color-blue-900);
   --color-accent-950: var(--color-blue-950);

@@ -32,9 +32,7 @@ import CustomFormBuilder, { FormField, TeamConfig } from "@/components/CustomFor
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/Button";
 import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/Badge";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
 import { CalendarDate, Time } from "@internationalized/date";
 import { DatePicker } from "@/components/base/date-picker/date-picker";
@@ -47,7 +45,9 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import { Button } from "@/components/base/buttons/button";
 
+import { Chip } from "@/components/base/badges/chip";
 function parseTimeToObject(timeStr?: string): Time {
     if (!timeStr) return new Time(10, 0);
     try {
@@ -423,30 +423,30 @@ export default function CreateEventModal({
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 15 }}
                 transition={{ duration: 0.2 }}
-                className="relative w-full max-w-4xl max-h-[90vh] bg-white border border-[#d5d5d4] rounded-[36px] shadow-2xl flex flex-col overflow-hidden text-xs"
+                className="relative w-full max-w-4xl max-h-[90vh] bg-background-primary-default border border-separator-border rounded-[36px] shadow-2xl flex flex-col overflow-hidden text-xs"
             >
                 {/* Header */}
-                <div className="px-6 py-5 border-b border-[#d5d5d4] flex items-center justify-between bg-white shrink-0">
+                <div className="px-6 py-5 border-b border-separator-border flex items-center justify-between bg-background-primary-default shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-[#2ba0ff]/15 text-[#2ba0ff] flex items-center justify-center shrink-0">
                             <Calendar className="w-5 h-5" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-bold text-[#2c2e2a] tracking-tight">
+                            <h3 className="text-lg font-bold text-text-primary tracking-tight">
                                 {isEdit ? "Edit GDG Event" : "Create GDG Event"}
                             </h3>
-                            <p className="text-xs text-[#80827f]">
+                            <p className="text-xs text-text-tertiary">
                                 Step {step === "details" ? "1" : step === "content" ? "2" : "3"} of 3: {step === "details" ? "Details & Schedule" : step === "content" ? "Content & Rules" : "Registration & Tickets"}
                             </p>
                         </div>
                     </div>
 
                     <div className="flex items-center gap-3">
-                        <Badge label="EVENT STUDIO" variant="blue" dot={true} />
+                        <Chip color="blue" variant="caption"><span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-1.5 rounded-full bg-current" />EVENT STUDIO</span></Chip>
                         <button
                             type="button"
                             onClick={onClose}
-                            className="w-8 h-8 rounded-full hover:bg-[#f5f1e4] flex items-center justify-center text-[#80827f] hover:text-[#2c2e2a] transition cursor-pointer"
+                            className="w-8 h-8 rounded-full hover:bg-background-primary-hover flex items-center justify-center text-text-tertiary hover:text-text-primary transition cursor-pointer"
                         >
                             <X className="w-5 h-5" />
                         </button>
@@ -454,7 +454,7 @@ export default function CreateEventModal({
                 </div>
 
                 {/* Step Tabs Bar */}
-                <div className="px-6 py-3 border-b border-[#d5d5d4] bg-[#faf8f4] flex items-center gap-2 shrink-0 overflow-x-auto">
+                <div className="px-6 py-3 border-b border-separator-border bg-background-secondary-default flex items-center gap-2 shrink-0 overflow-x-auto">
                     {[
                         { id: "details", num: "1", label: "Details & Schedule" },
                         { id: "content", num: "2", label: "Description & Rules" },
@@ -468,14 +468,14 @@ export default function CreateEventModal({
                                 onClick={() => handleSelectStep(tab.id as any)}
                                 className={`flex-1 min-w-[150px] py-2 px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-2.5 transition-all duration-150 cursor-pointer ${
                                     isActive
-                                        ? "bg-white border border-[#d5d5d4] text-[#2c2e2a] shadow-xs"
-                                        : "border border-transparent text-[#80827f] hover:text-[#2c2e2a] hover:bg-white/50"
+                                        ? "bg-background-primary-default border border-separator-border text-text-primary shadow-xs"
+                                        : "border border-transparent text-text-tertiary hover:text-text-primary hover:bg-background-primary-default/50"
                                 }`}
                             >
                                 <span className={`w-5 h-5 rounded-md text-[11px] font-mono font-bold flex items-center justify-center transition-colors ${
                                     isActive
                                         ? "bg-[#4285F4] text-white"
-                                        : "bg-[#eadecd] text-[#80827f]"
+                                        : "bg-background-tertiary-default text-text-tertiary"
                                 }`}>
                                     {tab.num}
                                 </span>
@@ -508,13 +508,13 @@ export default function CreateEventModal({
                     onKeyDown={handleFormKeyDown}
                     data-scroll-allow
                     data-lenis-prevent
-                    className="flex-1 overflow-y-auto p-6 space-y-6 bg-white overscroll-contain"
+                    className="flex-1 overflow-y-auto p-6 space-y-6 bg-background-primary-default overscroll-contain"
                 >
                     {/* STEP 1: DETAILS */}
                     {step === "details" && (
                         <div className="space-y-4">
                             <div className="space-y-1.5">
-                                <Label htmlFor="event-title" className="text-xs font-semibold text-[#2c2e2a]">
+                                <Label htmlFor="event-title" className="text-xs font-semibold text-text-primary">
                                     Event Title <span className="text-[#EA4335]">*</span>
                                 </Label>
                                 <Input
@@ -529,7 +529,7 @@ export default function CreateEventModal({
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
-                                    <Label htmlFor="event-slug" className="text-xs font-semibold text-[#2c2e2a]">
+                                    <Label htmlFor="event-slug" className="text-xs font-semibold text-text-primary">
                                         URL Slug <span className="text-[#EA4335]">*</span>
                                     </Label>
                                     <Input
@@ -543,7 +543,7 @@ export default function CreateEventModal({
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <Label htmlFor="event-category" className="text-xs font-semibold text-[#2c2e2a]">
+                                    <Label htmlFor="event-category" className="text-xs font-semibold text-text-primary">
                                         Category
                                     </Label>
                                     <Select value={category} onValueChange={(val) => setCategory(val as any)}>
@@ -567,7 +567,7 @@ export default function CreateEventModal({
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label htmlFor="event-tagline" className="text-xs font-semibold text-[#2c2e2a]">
+                                <Label htmlFor="event-tagline" className="text-xs font-semibold text-text-primary">
                                     Short Tagline / Catchphrase
                                 </Label>
                                 <Input
@@ -581,7 +581,7 @@ export default function CreateEventModal({
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
-                                    <Label htmlFor="event-date" className="text-xs font-semibold text-[#2c2e2a]">
+                                    <Label htmlFor="event-date" className="text-xs font-semibold text-text-primary">
                                         Event Date & Time <span className="text-[#EA4335]">*</span>
                                     </Label>
                                     <DateTimePicker
@@ -593,7 +593,7 @@ export default function CreateEventModal({
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <Label htmlFor="event-reg-date" className="text-xs font-semibold text-[#2c2e2a]">
+                                    <Label htmlFor="event-reg-date" className="text-xs font-semibold text-text-primary">
                                         Registration Deadline
                                     </Label>
                                     <DateTimePicker
@@ -606,14 +606,14 @@ export default function CreateEventModal({
                             </div>
 
                             {/* BoardUI Date & Time Fields for Event Session */}
-                            <div className="p-3.5 rounded-2xl bg-[#f5f1e4]/70 border border-[#d5d5d4] space-y-3">
+                            <div className="p-3.5 rounded-2xl bg-background-secondary-default/70 border border-separator-border space-y-3">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-xs font-semibold text-[#2c2e2a]">Event Session Timing & Schedule</span>
-                                    <span className="text-[10px] font-mono text-[#80827f]">BoardUI DatePicker & TimeField</span>
+                                    <span className="text-xs font-semibold text-text-primary">Event Session Timing & Schedule</span>
+                                    <span className="text-[10px] font-mono text-text-tertiary">BoardUI DatePicker & TimeField</span>
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                     <div className="space-y-1">
-                                        <span className="text-xs font-semibold text-[#2c2e2a] block">Session Date</span>
+                                        <span className="text-xs font-semibold text-text-primary block">Session Date</span>
                                         <DatePicker
                                             value={toCalendarDate(date)}
                                             onChange={(cDate) => {
@@ -627,7 +627,7 @@ export default function CreateEventModal({
                                             }}
                                             aria-label="Event session date"
                                         />
-                                        <p className="text-[10px] text-[#80827f]">Synced with event date</p>
+                                        <p className="text-[10px] text-text-tertiary">Synced with event date</p>
                                     </div>
                                     <TimeField
                                         label="Kickoff Time"
@@ -651,7 +651,7 @@ export default function CreateEventModal({
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
-                                    <Label htmlFor="event-location" className="text-xs font-semibold text-[#2c2e2a]">
+                                    <Label htmlFor="event-location" className="text-xs font-semibold text-text-primary">
                                         Location / Venue
                                     </Label>
                                     <Input
@@ -663,7 +663,7 @@ export default function CreateEventModal({
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <Label htmlFor="event-poster" className="text-xs font-semibold text-[#2c2e2a]">
+                                    <Label htmlFor="event-poster" className="text-xs font-semibold text-text-primary">
                                         Poster / Banner Image URL
                                     </Label>
                                     <Input
@@ -677,10 +677,10 @@ export default function CreateEventModal({
                             </div>
 
                             {/* BoardUI Tag Group for Topics & Technologies */}
-                            <div className="p-3.5 rounded-2xl bg-[#f5f1e4]/70 border border-[#d5d5d4] space-y-2">
+                            <div className="p-3.5 rounded-2xl bg-background-secondary-default/70 border border-separator-border space-y-2">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-xs font-semibold text-[#2c2e2a]">Topics & Technologies</span>
-                                    <span className="text-[10px] font-mono text-[#80827f]">Removable & searchable</span>
+                                    <span className="text-xs font-semibold text-text-primary">Topics & Technologies</span>
+                                    <span className="text-[10px] font-mono text-text-tertiary">Removable & searchable</span>
                                 </div>
                                 <TagGroup
                                     items={tags}
@@ -708,12 +708,9 @@ export default function CreateEventModal({
                                             }
                                         }}
                                         placeholder="Add a topic (e.g. Gemini, Firebase, Android)..."
-                                        className="h-8 text-xs bg-white"
+                                        className="h-8 text-xs bg-background-primary-default"
                                     />
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        onClick={() => {
+                                    <Button type="button" variant="primary" size="small" onClick={() => {
                                             if (newTagInput.trim()) {
                                                 const id = newTagInput.trim().toLowerCase().replace(/\s+/g, "-");
                                                 if (!tags.some((t) => t.id === id)) {
@@ -721,17 +718,15 @@ export default function CreateEventModal({
                                                 }
                                                 setNewTagInput("");
                                             }
-                                        }}
-                                        className="h-8 px-3 text-xs bg-[#2c2e2a] text-white hover:bg-[#1a1c18]"
-                                    >
-                                        Add
-                                    </Button>
+                                        }}>
+Add
+</Button>
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
-                                    <Label htmlFor="event-whatsapp" className="text-xs font-semibold text-[#2c2e2a]">
+                                    <Label htmlFor="event-whatsapp" className="text-xs font-semibold text-text-primary">
                                         WhatsApp Group URL (On Registration)
                                     </Label>
                                     <Input
@@ -743,7 +738,7 @@ export default function CreateEventModal({
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <Label htmlFor="event-external-url" className="text-xs font-semibold text-[#2c2e2a]">
+                                    <Label htmlFor="event-external-url" className="text-xs font-semibold text-text-primary">
                                         External Registration URL (Optional)
                                     </Label>
                                     <Input
@@ -756,12 +751,12 @@ export default function CreateEventModal({
                                 </div>
                             </div>
 
-                            <div className="p-4 rounded-2xl bg-[#faf8f4] border border-[#d5d5d4] flex items-center justify-between shadow-2xs">
+                            <div className="p-4 rounded-2xl bg-background-secondary-default border border-separator-border flex items-center justify-between shadow-2xs">
                                 <div>
-                                    <Label htmlFor="hide-event-switch" className="font-semibold text-xs text-[#2c2e2a] cursor-pointer">
+                                    <Label htmlFor="hide-event-switch" className="font-semibold text-xs text-text-primary cursor-pointer">
                                         Hide from Public Listing
                                     </Label>
-                                    <p className="text-[11px] text-[#80827f] mt-0.5">Keep event hidden in drafts until officially ready to announce.</p>
+                                    <p className="text-[11px] text-text-tertiary mt-0.5">Keep event hidden in drafts until officially ready to announce.</p>
                                 </div>
                                 <Switch
                                     id="hide-event-switch"
@@ -776,23 +771,17 @@ export default function CreateEventModal({
                     {step === "content" && (
                         <div className="space-y-4">
                             <div className="flex items-center justify-between">
-                                <Label className="text-xs font-semibold text-[#2c2e2a]">
+                                <Label className="text-xs font-semibold text-text-primary">
                                     Event Description (Markdown)
                                 </Label>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setPreviewDesc(!previewDesc)}
-                                    className="gap-1.5"
-                                >
-                                    {previewDesc ? <FileText className="w-3.5 h-3.5 text-[#4285F4]" /> : <Eye className="w-3.5 h-3.5 text-[#4285F4]" />}
+                                <Button type="button" variant="secondary" size="small" onClick={() => setPreviewDesc(!previewDesc)}>
+{previewDesc ? <FileText className="size-4" /> : <Eye className="size-4" />}
                                     <span>{previewDesc ? "Edit Mode" : "Preview Markdown"}</span>
-                                </Button>
+</Button>
                             </div>
 
                             {previewDesc ? (
-                                <div className="p-5 rounded-2xl bg-white border border-[#d5d5d4] min-h-[220px] prose prose-neutral max-w-none text-xs text-[#2c2e2a] leading-relaxed shadow-xs">
+                                <div className="p-5 rounded-2xl bg-background-primary-default border border-separator-border min-h-[220px] prose prose-neutral max-w-none text-xs text-text-primary leading-relaxed shadow-xs">
                                     <ReactMarkdown remarkPlugins={[remarkGfm]}>
                                         {description || "*No description entered.*"}
                                     </ReactMarkdown>
@@ -809,7 +798,7 @@ export default function CreateEventModal({
 
                             {/* Extra Sections Toggles */}
                             <div className="space-y-3 pt-2">
-                                <div className="p-4 rounded-2xl bg-[#faf8f4] border border-[#d5d5d4] flex flex-wrap items-center justify-between gap-4 shadow-2xs">
+                                <div className="p-4 rounded-2xl bg-background-secondary-default border border-separator-border flex flex-wrap items-center justify-between gap-4 shadow-2xs">
                                     <div className="flex items-center gap-3">
                                         <Switch
                                             id="rules-toggle"
@@ -817,10 +806,10 @@ export default function CreateEventModal({
                                             onCheckedChange={setShowRules}
                                         />
                                         <div>
-                                            <Label htmlFor="rules-toggle" className="cursor-pointer font-semibold text-xs text-[#2c2e2a]">
+                                            <Label htmlFor="rules-toggle" className="cursor-pointer font-semibold text-xs text-text-primary">
                                                 Include Rules & Guidelines
                                             </Label>
-                                            <p className="text-[11px] text-[#80827f]">Code of conduct, eligibility and constraints</p>
+                                            <p className="text-[11px] text-text-tertiary">Code of conduct, eligibility and constraints</p>
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-3">
@@ -830,17 +819,17 @@ export default function CreateEventModal({
                                             onCheckedChange={setShowPrizepool}
                                         />
                                         <div>
-                                            <Label htmlFor="prizepool-toggle" className="cursor-pointer font-semibold text-xs text-[#2c2e2a]">
+                                            <Label htmlFor="prizepool-toggle" className="cursor-pointer font-semibold text-xs text-text-primary">
                                                 Include Prize Pool Breakdown
                                             </Label>
-                                            <p className="text-[11px] text-[#80827f]">Cash prizes, goodies, certificates</p>
+                                            <p className="text-[11px] text-text-tertiary">Cash prizes, goodies, certificates</p>
                                         </div>
                                     </div>
                                 </div>
 
                                 {showRules && (
-                                    <div className="p-4 rounded-2xl bg-white border border-[#d5d5d4] space-y-2 shadow-xs">
-                                        <Label className="text-[11px] font-mono uppercase text-[#80827f] font-semibold block">Rules & Guidelines (Markdown)</Label>
+                                    <div className="p-4 rounded-2xl bg-background-primary-default border border-separator-border space-y-2 shadow-xs">
+                                        <Label className="text-[11px] font-mono uppercase text-text-tertiary font-semibold block">Rules & Guidelines (Markdown)</Label>
                                         <Textarea
                                             rows={4}
                                             value={rules}
@@ -852,8 +841,8 @@ export default function CreateEventModal({
                                 )}
 
                                 {showPrizepool && (
-                                    <div className="p-4 rounded-2xl bg-white border border-[#d5d5d4] space-y-2 shadow-xs">
-                                        <Label className="text-[11px] font-mono uppercase text-[#80827f] font-semibold block">Prize Pool Details (Markdown)</Label>
+                                    <div className="p-4 rounded-2xl bg-background-primary-default border border-separator-border space-y-2 shadow-xs">
+                                        <Label className="text-[11px] font-mono uppercase text-text-tertiary font-semibold block">Prize Pool Details (Markdown)</Label>
                                         <Textarea
                                             rows={3}
                                             value={prizepool}
@@ -871,11 +860,11 @@ export default function CreateEventModal({
                     {step === "registration" && (
                         <div className="space-y-6">
                             {/* Paid Event Toggle */}
-                            <div className="p-5 rounded-2xl bg-[#faf8f4] border border-[#d5d5d4] space-y-4 shadow-2xs">
+                            <div className="p-5 rounded-2xl bg-background-secondary-default border border-separator-border space-y-4 shadow-2xs">
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <h4 className="font-bold text-[#2c2e2a] text-sm tracking-tight">Ticketing & Fee</h4>
-                                        <p className="text-[#80827f] text-xs mt-0.5">Is this a free workshop or a paid ticketed event?</p>
+                                        <h4 className="font-bold text-text-primary text-sm tracking-tight">Ticketing & Fee</h4>
+                                        <p className="text-text-tertiary text-xs mt-0.5">Is this a free workshop or a paid ticketed event?</p>
                                     </div>
                                     <Switch
                                         checked={isPaid}
@@ -884,9 +873,9 @@ export default function CreateEventModal({
                                 </div>
 
                                 {isPaid && (
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[#d5d5d4]">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-separator-border">
                                         <div className="space-y-1.5">
-                                            <Label className="text-xs font-semibold text-[#2c2e2a]">Ticket Fee (INR)</Label>
+                                            <Label className="text-xs font-semibold text-text-primary">Ticket Fee (INR)</Label>
                                             <Input
                                                 type="number"
                                                 min={1}
@@ -896,7 +885,7 @@ export default function CreateEventModal({
                                             />
                                         </div>
                                         <div className="space-y-1.5">
-                                            <Label className="text-xs font-semibold text-[#2c2e2a]">Receiving UPI ID</Label>
+                                            <Label className="text-xs font-semibold text-text-primary">Receiving UPI ID</Label>
                                             <Input
                                                 type="text"
                                                 value={upiId}
@@ -922,47 +911,31 @@ export default function CreateEventModal({
                     )}
 
                     {/* Bottom Navigation Toolbar */}
-                    <div className="pt-4 border-t border-[#d5d5d4] flex justify-between items-center bg-white shrink-0">
+                    <div className="pt-4 border-t border-separator-border flex justify-between items-center bg-background-primary-default shrink-0">
                         <div>
                             {step !== "details" && (
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={() => setStep(step === "registration" ? "content" : "details")}
-                                >
-                                    Back
-                                </Button>
+                                <Button type="button" variant="secondary" size="medium" onClick={() => setStep(step === "registration" ? "content" : "details")}>
+Back
+</Button>
                             )}
                         </div>
 
                         <div className="flex items-center gap-3">
                             {/* In edit mode, allow saving immediately from ANY step */}
                             {isEdit && (
-                                <Button
-                                    type="submit"
-                                    variant="destructive"
-                                    disabled={submitting}
-                                >
-                                    {submitting ? "Saving..." : "Save Changes"}
-                                </Button>
+                                <Button type="submit" variant="danger" size="medium" disabled={submitting}>
+{submitting ? "Saving..." : "Save Changes"}
+</Button>
                             )}
 
                             {step !== "registration" ? (
-                                <Button
-                                    type="button"
-                                    variant="default"
-                                    onClick={handleNextStep}
-                                >
-                                    <span>Next Step</span>
-                                </Button>
+                                <Button type="button" variant="primary" size="medium" onClick={handleNextStep}>
+Next Step
+</Button>
                             ) : !isEdit ? (
-                                <Button
-                                    type="submit"
-                                    variant="google"
-                                    disabled={submitting}
-                                >
-                                    {submitting ? "Publishing..." : "Publish GDG Event"}
-                                </Button>
+                                <Button type="submit" variant="primary" size="medium" disabled={submitting}>
+{submitting ? "Publishing..." : "Publish GDG Event"}
+</Button>
                             ) : null}
                         </div>
                     </div>

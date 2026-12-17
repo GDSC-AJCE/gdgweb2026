@@ -438,14 +438,14 @@ export default function EventDashboardPage({
     if (!event) return null;
 
     return (
-        <main className="min-h-screen bg-[#f8fafc] text-[#0f172a] relative selection:bg-[#2563EB]/20 pb-32">
+        <main className="min-h-screen bg-background-secondary-default text-text-primary relative selection:bg-[#2563EB]/20 pb-32">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-24 relative z-10">
                 {/* Minimalist Top Header & Event Identity */}
-                <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-white border border-slate-200 shadow-xs">
+                <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-background-primary-default border border-separator-border shadow-xs">
                     <div className="flex items-center gap-4">
                         <Link
                             href="/admin"
-                            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+                            className="p-2 rounded-xl bg-background-secondary-default hover:bg-background-tertiary-hover text-text-secondary transition"
                             title="Back to Admin Dashboard"
                         >
                             <ArrowLeftIcon className="w-4 h-4" />
@@ -453,7 +453,7 @@ export default function EventDashboardPage({
 
                         <div>
                             <div className="flex items-center gap-2 mb-0.5">
-                                <h1 className="text-xl sm:text-2xl font-black text-[#0f172a] tracking-tight">
+                                <h1 className="text-xl sm:text-2xl font-black text-text-primary tracking-tight">
                                     {event.title}
                                 </h1>
                                 <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider ${
@@ -465,7 +465,7 @@ export default function EventDashboardPage({
                                 </span>
                             </div>
 
-                            <div className="flex items-center gap-3 text-xs text-slate-500 font-medium">
+                            <div className="flex items-center gap-3 text-xs text-text-secondary font-medium">
                                 <span>{event.category || "Workshop"}</span>
                                 <span>•</span>
                                 <span>{event.date || "Date Open"}</span>
@@ -480,7 +480,7 @@ export default function EventDashboardPage({
                     </div>
 
                     {/* Sub-Deck Nav Tabs */}
-                    <div className="inline-flex gap-1 p-1 bg-slate-100 border border-slate-200 rounded-full shadow-inner overflow-x-auto">
+                    <div className="inline-flex gap-1 p-1 bg-background-secondary-default border border-separator-border rounded-full shadow-inner overflow-x-auto">
                         {tabs.map((tab) => (
                             <button
                                 key={tab.id}
@@ -488,7 +488,7 @@ export default function EventDashboardPage({
                                 className={`flex items-center gap-1.5 px-4 py-2 rounded-full font-semibold text-xs transition cursor-pointer ${
                                     activeTab === tab.id
                                         ? "bg-[#0f172a] text-white shadow-xs"
-                                        : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
+                                        : "text-text-secondary hover:text-text-primary hover:bg-background-primary-default/60"
                                 }`}
                             >
                                 <tab.icon className="w-3.5 h-3.5" />
@@ -509,24 +509,24 @@ export default function EventDashboardPage({
                             className="grid grid-cols-1 lg:grid-cols-12 gap-8"
                         >
                             <div className="lg:col-span-8 space-y-8">
-                                <div className="bg-[#1e1f20]/50 border border-zinc-800 rounded-3xl p-6 sm:p-8 space-y-6">
-                                    <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-400">Essential Settings</h3>
+                                <div className="bg-background-primary-default border border-separator-border rounded-3xl p-6 sm:p-8 space-y-6">
+                                    <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-text-secondary">Essential Settings</h3>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div>
-                                            <label className="text-[11px] font-mono text-zinc-500 uppercase block mb-2">Event Title</label>
+                                            <label className="text-[11px] font-mono text-text-tertiary uppercase block mb-2">Event Title</label>
                                             <input
                                                 type="text"
                                                 value={event.title}
                                                 onChange={(e) => setEvent({ ...event, title: e.target.value })}
-                                                className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:border-[#4285F4] outline-none"
+                                                className="w-full bg-background-secondary-default border border-separator-border rounded-xl px-4 py-3 text-sm text-text-primary focus:border-[#4285F4] outline-none"
                                             />
                                         </div>
                                         <div>
-                                            <label className="text-[11px] font-mono text-zinc-500 uppercase block mb-2">Category</label>
+                                            <label className="text-[11px] font-mono text-text-tertiary uppercase block mb-2">Category</label>
                                             <select
                                                 value={event.category || "hackathon"}
                                                 onChange={(e) => setEvent({ ...event, category: e.target.value as any })}
-                                                className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:border-[#4285F4] outline-none"
+                                                className="w-full bg-background-secondary-default border border-separator-border rounded-xl px-4 py-3 text-sm text-text-primary focus:border-[#4285F4] outline-none"
                                             >
                                                 <option value="hackathon">Hackathon</option>
                                                 <option value="workshop">Workshop</option>
@@ -540,32 +540,32 @@ export default function EventDashboardPage({
                                     </div>
 
                                     <div>
-                                        <label className="text-[11px] font-mono text-zinc-500 uppercase block mb-2">Tagline</label>
+                                        <label className="text-[11px] font-mono text-text-tertiary uppercase block mb-2">Tagline</label>
                                         <input
                                             type="text"
                                             value={event.tagline || ""}
                                             onChange={(e) => setEvent({ ...event, tagline: e.target.value })}
-                                            className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:border-[#4285F4] outline-none"
+                                            className="w-full bg-background-secondary-default border border-separator-border rounded-xl px-4 py-3 text-sm text-text-primary focus:border-[#4285F4] outline-none"
                                         />
                                     </div>
 
                                     <div>
-                                        <label className="text-[11px] font-mono text-zinc-500 uppercase block mb-2">Custom URL Slug</label>
+                                        <label className="text-[11px] font-mono text-text-tertiary uppercase block mb-2">Custom URL Slug</label>
                                         <div className="flex items-center">
-                                            <span className="px-4 py-3 bg-zinc-800 border border-zinc-700 border-r-0 rounded-l-xl text-zinc-500 text-xs font-mono">/programs/</span>
+                                            <span className="px-4 py-3 bg-background-tertiary-default border border-separator-border border-r-0 rounded-l-xl text-text-tertiary text-xs font-mono">/programs/</span>
                                             <input
                                                 type="text"
                                                 value={event.slug || ""}
                                                 onChange={(e) => setEvent({ ...event, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })}
-                                                className="flex-1 bg-zinc-900 border border-zinc-800 rounded-r-xl px-4 py-3 text-sm text-white focus:border-[#4285F4] outline-none font-mono"
+                                                className="flex-1 bg-background-secondary-default border border-separator-border rounded-r-xl px-4 py-3 text-sm text-text-primary focus:border-[#4285F4] outline-none font-mono"
                                             />
                                         </div>
                                     </div>
                                 </div>
 
                                 {/* Rich Markdown Description */}
-                                <div className="bg-[#1e1f20]/50 border border-zinc-800 rounded-3xl p-6 sm:p-8" data-color-mode="dark">
-                                    <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-400 mb-4">Event Description & Agenda (Markdown)</h3>
+                                <div className="bg-background-primary-default border border-separator-border rounded-3xl p-6 sm:p-8" data-color-mode="light">
+                                    <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-text-secondary mb-4">Event Description & Agenda (Markdown)</h3>
                                     <MDEditor
                                         value={event.description || ""}
                                         onChange={(val) => setEvent({ ...event, description: val || "" })}
@@ -577,69 +577,69 @@ export default function EventDashboardPage({
 
                             {/* Sidebar Configuration */}
                             <div className="lg:col-span-4 space-y-8">
-                                <div className="bg-[#1e1f20]/50 border border-zinc-800 rounded-3xl p-6 space-y-6">
-                                    <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-400">Artwork & Visibility</h3>
+                                <div className="bg-background-primary-default border border-separator-border rounded-3xl p-6 space-y-6">
+                                    <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-text-secondary">Artwork & Visibility</h3>
                                     <div>
-                                        <label className="text-[11px] font-mono text-zinc-500 uppercase block mb-2">Poster Image URL</label>
+                                        <label className="text-[11px] font-mono text-text-tertiary uppercase block mb-2">Poster Image URL</label>
                                         <input
                                             type="url"
                                             value={posterPreview || ""}
                                             onChange={(e) => setPosterPreview(e.target.value)}
                                             placeholder="https://..."
-                                            className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-zinc-300 font-mono focus:border-[#4285F4] outline-none"
+                                            className="w-full bg-background-secondary-default border border-separator-border rounded-xl px-4 py-2.5 text-xs text-text-primary font-mono focus:border-[#4285F4] outline-none"
                                         />
                                     </div>
-                                    <div className="flex items-center justify-between p-4 bg-zinc-900/60 rounded-2xl border border-zinc-800">
+                                    <div className="flex items-center justify-between p-4 bg-background-primary-default/60 rounded-2xl border border-separator-border">
                                         <div>
                                             <p className="text-xs font-semibold text-white">Publicly Listed</p>
-                                            <p className="text-[10px] text-zinc-500">Show on /programs catalog</p>
+                                            <p className="text-[10px] text-text-tertiary">Show on /programs catalog</p>
                                         </div>
                                         <button
                                             type="button"
                                             onClick={() => setEvent({ ...event, isHidden: !event.isHidden })}
                                             className={`relative w-10 h-5 rounded-full transition ${event.isHidden ? "bg-zinc-700" : "bg-[#34A853]"}`}
                                         >
-                                            <div className={`absolute top-1 w-3 h-3 bg-white rounded-full transition ${event.isHidden ? "left-1" : "left-6"}`} />
+                                            <div className={`absolute top-1 w-3 h-3 bg-background-primary-default rounded-full transition  ${event.isHidden ? "left-1" : "left-6"}`} />
                                         </button>
                                     </div>
                                 </div>
 
-                                <div className="bg-[#1e1f20]/50 border border-zinc-800 rounded-3xl p-6 space-y-4">
-                                    <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-400">Timeline & Logistics</h3>
+                                <div className="bg-background-primary-default border border-separator-border rounded-3xl p-6 space-y-4">
+                                    <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-text-secondary">Timeline & Logistics</h3>
                                     <div>
-                                        <label className="text-[11px] font-mono text-zinc-500 uppercase block mb-1">Display Date</label>
+                                        <label className="text-[11px] font-mono text-text-tertiary uppercase block mb-1">Display Date</label>
                                         <input
                                             type="text"
                                             value={event.date || ""}
                                             onChange={(e) => setEvent({ ...event, date: e.target.value })}
                                             placeholder="e.g. Nov 24, 2026"
-                                            className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white focus:border-[#4285F4] outline-none"
+                                            className="w-full bg-background-secondary-default border border-separator-border rounded-xl px-4 py-2.5 text-sm text-text-primary focus:border-[#4285F4] outline-none"
                                         />
                                     </div>
                                     <div>
-                                        <label className="text-[11px] font-mono text-zinc-500 uppercase block mb-1">Registration Last Date</label>
+                                        <label className="text-[11px] font-mono text-text-tertiary uppercase block mb-1">Registration Last Date</label>
                                         <input
                                             type="date"
                                             value={event.registrationLastDate || ""}
                                             onChange={(e) => setEvent({ ...event, registrationLastDate: e.target.value })}
-                                            className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white focus:border-[#4285F4] outline-none [color-scheme:dark]"
+                                            className="w-full bg-background-secondary-default border border-separator-border rounded-xl px-4 py-2.5 text-sm text-text-primary focus:border-[#4285F4] outline-none "
                                         />
                                     </div>
                                     <div>
-                                        <label className="text-[11px] font-mono text-zinc-500 uppercase block mb-1">Venue / Online Link</label>
+                                        <label className="text-[11px] font-mono text-text-tertiary uppercase block mb-1">Venue / Online Link</label>
                                         <input
                                             type="text"
                                             value={event.location || ""}
                                             onChange={(e) => setEvent({ ...event, location: e.target.value })}
                                             placeholder="Auditorium / Google Meet"
-                                            className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white focus:border-[#4285F4] outline-none"
+                                            className="w-full bg-background-secondary-default border border-separator-border rounded-xl px-4 py-2.5 text-sm text-text-primary focus:border-[#4285F4] outline-none"
                                         />
                                     </div>
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
-                                        <label className="text-[11px] font-mono text-zinc-500 uppercase block mb-1">WhatsApp Group URL (On Registration)</label>
+                                        <label className="text-[11px] font-mono text-text-tertiary uppercase block mb-1">WhatsApp Group URL (On Registration)</label>
                                         <input
                                             type="url"
                                             value={event.whatsappUrl || event.whatsappLink || event.postRegistrationLink || ""}
@@ -650,54 +650,54 @@ export default function EventDashboardPage({
                                                 postRegistrationLink: e.target.value
                                             })}
                                             placeholder="https://chat.whatsapp.com/..."
-                                            className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white focus:border-[#4285F4] outline-none"
+                                            className="w-full bg-background-secondary-default border border-separator-border rounded-xl px-4 py-2.5 text-sm text-text-primary focus:border-[#4285F4] outline-none"
                                         />
                                     </div>
                                     <div>
-                                        <label className="text-[11px] font-mono text-zinc-500 uppercase block mb-1">Post-Registration Button Text</label>
+                                        <label className="text-[11px] font-mono text-text-tertiary uppercase block mb-1">Post-Registration Button Text</label>
                                         <input
                                             type="text"
                                             value={event.postRegistrationMessage || ""}
                                             onChange={(e) => setEvent({ ...event, postRegistrationMessage: e.target.value })}
                                             placeholder="Join Event WhatsApp Group"
-                                            className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white focus:border-[#4285F4] outline-none"
+                                            className="w-full bg-background-secondary-default border border-separator-border rounded-xl px-4 py-2.5 text-sm text-text-primary focus:border-[#4285F4] outline-none"
                                         />
                                     </div>
                                 </div>
 
                                 {/* Paid entry configuration */}
-                                <div className="bg-[#1e1f20]/50 border border-zinc-800 rounded-3xl p-6 space-y-4">
+                                <div className="bg-background-primary-default border border-separator-border rounded-3xl p-6 space-y-4">
                                     <div className="flex items-center justify-between">
-                                        <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-400">UPI Payment Gate</h3>
+                                        <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-text-secondary">UPI Payment Gate</h3>
                                         <button
                                             type="button"
                                             onClick={() => setEvent({ ...event, isPaid: !event.isPaid })}
                                             className={`relative w-10 h-5 rounded-full transition ${event.isPaid ? "bg-[#4285F4]" : "bg-zinc-700"}`}
                                         >
-                                            <div className={`absolute top-1 w-3 h-3 bg-white rounded-full transition ${event.isPaid ? "left-6" : "left-1"}`} />
+                                            <div className={`absolute top-1 w-3 h-3 bg-background-primary-default rounded-full transition  ${event.isPaid ? "left-6" : "left-1"}`} />
                                         </button>
                                     </div>
 
                                     {event.isPaid && (
                                         <div className="space-y-4 pt-2">
                                             <div>
-                                                <label className="text-[11px] font-mono text-zinc-500 uppercase block mb-1">Fee (INR)</label>
+                                                <label className="text-[11px] font-mono text-text-tertiary uppercase block mb-1">Fee (INR)</label>
                                                 <input
                                                     type="number"
                                                     value={event.paymentAmount || ""}
                                                     onChange={(e) => setEvent({ ...event, paymentAmount: parseFloat(e.target.value) || 0 })}
                                                     placeholder="299"
-                                                    className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:border-[#4285F4] outline-none"
+                                                    className="w-full bg-background-secondary-default border border-separator-border rounded-xl px-4 py-2.5 text-sm text-text-primary font-mono focus:border-[#4285F4] outline-none"
                                                 />
                                             </div>
                                             <div>
-                                                <label className="text-[11px] font-mono text-zinc-500 uppercase block mb-1">Primary UPI ID</label>
+                                                <label className="text-[11px] font-mono text-text-tertiary uppercase block mb-1">Primary UPI ID</label>
                                                 <input
                                                     type="text"
                                                     value={event.upiId || ""}
                                                     onChange={(e) => setEvent({ ...event, upiId: e.target.value })}
                                                     placeholder="gdg@upi"
-                                                    className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:border-[#4285F4] outline-none"
+                                                    className="w-full bg-background-secondary-default border border-separator-border rounded-xl px-4 py-2.5 text-sm text-text-primary font-mono focus:border-[#4285F4] outline-none"
                                                 />
                                             </div>
                                         </div>
@@ -707,8 +707,8 @@ export default function EventDashboardPage({
 
                             {/* Floating Save Command Bar */}
                             {isWriter && (
-                                <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-4 bg-[#18191b]/95 backdrop-blur-2xl border border-zinc-800 px-8 py-4 rounded-full shadow-2xl">
-                                    <span className="text-[10px] font-mono text-zinc-400 hidden sm:block">Configuration Changes</span>
+                                <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-4 bg-background-primary-default/95 backdrop-blur-2xl border border-separator-border px-8 py-4 rounded-full shadow-2xl">
+                                    <span className="text-[10px] font-mono text-text-secondary hidden sm:block">Configuration Changes</span>
                                     <button
                                         onClick={handleSaveSettings}
                                         disabled={saving}
@@ -748,7 +748,7 @@ export default function EventDashboardPage({
                                             className={`p-5 rounded-3xl border text-left transition ${
                                                 isActive 
                                                     ? 'bg-[#4285F4]/10 border-[#4285F4]/30 text-white' 
-                                                    : 'bg-[#1e1f20]/50 border-zinc-800 text-zinc-400 hover:text-white'
+                                                    : 'bg-background-primary-default border-separator-border text-text-secondary hover:text-text-primary'
                                             }`}
                                         >
                                             <feature.icon className="w-5 h-5 mb-3 text-[#4285F4]" />
@@ -759,8 +759,8 @@ export default function EventDashboardPage({
                             </div>
 
                             {event.featureFlags?.rules && (
-                                <div className="bg-[#1e1f20]/50 border border-zinc-800 rounded-3xl p-6" data-color-mode="dark">
-                                    <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-400 mb-4">Event Guidelines & Rules</h4>
+                                <div className="bg-background-primary-default border border-separator-border rounded-3xl p-6" data-color-mode="light">
+                                    <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-text-secondary mb-4">Event Guidelines & Rules</h4>
                                     <MDEditor
                                         value={event.rules || ""}
                                         onChange={(val) => setEvent({ ...event, rules: val || "" })}
@@ -771,8 +771,8 @@ export default function EventDashboardPage({
                             )}
 
                             {event.featureFlags?.prizepool && (
-                                <div className="bg-[#1e1f20]/50 border border-zinc-800 rounded-3xl p-6" data-color-mode="dark">
-                                    <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-400 mb-4">Prizepool Breakdown</h4>
+                                <div className="bg-background-primary-default border border-separator-border rounded-3xl p-6" data-color-mode="light">
+                                    <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-text-secondary mb-4">Prizepool Breakdown</h4>
                                     <MDEditor
                                         value={event.prizepool || ""}
                                         onChange={(val) => setEvent({ ...event, prizepool: val || "" })}
@@ -804,7 +804,7 @@ export default function EventDashboardPage({
                             exit={{ opacity: 0, y: -10 }}
                             className="max-w-4xl mx-auto space-y-6"
                         >
-                            <div className="bg-[#1e1f20]/50 border border-zinc-800 rounded-3xl p-6 sm:p-8">
+                            <div className="bg-background-primary-default border border-separator-border rounded-3xl p-6 sm:p-8">
                                 <CustomFormBuilder
                                     fields={event.customFields || []}
                                     onChange={(fields) => setEvent({ ...event, customFields: fields })}
