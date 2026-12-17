@@ -1,36 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ComponentType } from "react";
-import type { Key } from "react-aria-components";
+import type { ElementType } from "react";
 import {
-  RiAwardLine,
-  RiCalendarLine,
-  RiCommandLine,
-  RiDashboardLine,
-  RiFileTextLine,
-  RiGroupLine,
-  RiHistoryLine,
-  RiLayoutGridLine,
-  RiListUnordered,
-  RiLockLine,
-  RiLogoutBoxRLine,
-  RiMenuFoldLine,
-  RiMenuUnfoldLine,
-  RiMoonLine,
-  RiSearchLine,
-  RiSendPlaneLine,
-  RiSettings3Line,
-  RiShieldUserLine,
-  RiSunLine,
-  RiWalletLine,
-} from "@remixicon/react";
-import { UserAvatar } from "@/components/admin/UserAvatar";
-import { IconButton } from "@/components/base/buttons/icon-button";
-import { InputBase } from "@/components/base/input/input";
-import { TreeView, TreeViewItem } from "@/components/base/tree-view/tree-view";
-import GDGLogoMark from "@/components/ui/GDGLogoMark";
-import { useAuth } from "@/context/AuthContext";
-import { cx } from "@/utils/cx";
+  ArrowUpRight,
+  CalendarDays,
+  Globe,
+  History,
+  LayoutDashboard,
+  Lock,
+  Send,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
+import { Badge } from "@/components/ui/Badge";
+import { cn } from "@/lib/utils";
 
 export type AdminTab =
   | "overview"
@@ -48,56 +31,64 @@ export type AdminTab =
   | "audit"
   | "website";
 
-type IconComponent = ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
+interface NavSection {
+  id: AdminTab;
+  matches: AdminTab[];
+  label: string;
+  description: string;
+  icon: ElementType;
+  tint: string;
+  accentDot: string;
+  adminOnly?: boolean;
+  badge?: number;
+}
+
+export interface SubTabOption {
+  id: AdminTab;
+  label: string;
+  adminOnly?: boolean;
+  badge?: number;
+}
+
+export function getSubTabsForActiveTab(
+  activeTab: AdminTab,
+  { isSuperAdmin, pendingApplicationsCount }: { isSuperAdmin: boolean; pendingApplicationsCount: number }
+): SubTabOption[] {
+  if (activeTab === "overview" || activeTab === "analytics" || activeTab === "funds") {
+    return [
+      { id: "overview", label: "Overview" },
+      ...(isSuperAdmin ? [{ id: "funds" as AdminTab, label: "Finance & Treasury", adminOnly: true }] : []),
+    ];
+  }
+  if (activeTab === "events" || activeTab === "events-list" || activeTab === "calendar" || activeTab === "certificates") {
+    return [
+      { id: "events", label: "Manage Events" },
+      { id: "events-list", label: "Data Table" },
+      { id: "calendar", label: "Calendar" },
+      { id: "certificates", label: "Certificates" },
+    ];
+  }
+  if (activeTab === "execom" || activeTab === "applications") {
+    return [
+      { id: "execom", label: "Execom Leads" },
+      { id: "applications", label: "Applications", badge: pendingApplicationsCount || undefined },
+    ];
+  }
+  return [];
+}
 
 interface AdminSidebarProps {
   activeTab: AdminTab;
   onSelectTab: (tab: AdminTab) => void;
   pendingApplicationsCount?: number;
   isSuperAdmin?: boolean;
-  /** Kept for API compatibility: BoardUI tokens follow the `.dark` class on the page root. */
+  stats?: {
+    eventsCount: number;
+    membersCount: number;
+    execomCount: number;
+  };
   theme?: "light" | "dark";
   onToggleTheme?: () => void;
-}
-
-interface NavChild {
-  id: AdminTab;
-  label: string;
-  icon: IconComponent;
-  badge?: number;
-  adminOnly?: boolean;
-  keywords?: string[];
-}
-
-interface NavItem {
-  id: AdminTab;
-  label: string;
-  icon: IconComponent;
-  badge?: number;
-  adminOnly?: boolean;
-  keywords?: string[];
-  children?: NavChild[];
-}
-
-const BRANCH_KEYS = ["branch-overview", "branch-events", "branch-execom"] as const;
-
-/** Count / lock pill shown at the end of a nav row. */
-function RowBadge({ badge, locked }: { badge?: number; locked?: boolean }) {
-  if (badge) {
-    return (
-      <span className="bg-g-red px-1.5 text-caption-2-semibold text-white tabular-nums">
-        {badge}
-      </span>
-    );
-  }
-  if (locked) {
-    return (
-      <span className="inline-flex items-center gap-0.5 rounded-lg border border-site-line bg-background-secondary-default px-1.5 py-0.5 text-caption-2-medium text-text-secondary dark:border-white/10">
-        <RiLockLine className="size-3" aria-hidden /> Admin
-      </span>
-    );
-  }
-  return null;
 }
 
 export default function AdminSidebar({
@@ -105,330 +96,190 @@ export default function AdminSidebar({
   onSelectTab,
   pendingApplicationsCount = 0,
   isSuperAdmin = true,
-  theme = "light",
-  onToggleTheme,
+  stats,
 }: AdminSidebarProps) {
-  const { user, logOut } = useAuth();
-  const [query, setQuery] = useState("");
-  const [collapsed, setCollapsed] = useState(false);
-  const [expanded, setExpanded] = useState<Set<Key>>(new Set(BRANCH_KEYS));
-  const isDark = theme === "dark";
+  const sections: NavSection[] = [
+    {
+      id: "overview",
+      matches: ["overview", "analytics", "funds"],
+      label: "Overview",
+      description: "Stats, pulse & treasury",
+      icon: LayoutDashboard,
+      tint: "bg-tag-blue",
+      accentDot: "bg-g-blue",
+    },
+    {
+      id: "events",
+      matches: ["events", "events-list", "calendar", "certificates"],
+      label: "Events",
+      description: "Workshops, calendar & certs",
+      icon: CalendarDays,
+      tint: "bg-tag-green",
+      accentDot: "bg-g-green",
+    },
+    {
+      id: "mailer",
+      matches: ["mailer", "newsletter"],
+      label: "Mail Studio",
+      description: "Templates & broadcasts",
+      icon: Send,
+      tint: "bg-tag-yellow",
+      accentDot: "bg-g-yellow",
+    },
+    {
+      id: "execom",
+      matches: ["execom", "applications"],
+      label: "Execom",
+      description: "Leads & applications",
+      icon: ShieldCheck,
+      tint: "bg-tag-red",
+      accentDot: "bg-g-red",
+      badge: pendingApplicationsCount || undefined,
+    },
+    {
+      id: "users",
+      matches: ["users"],
+      label: "Directory",
+      description: "Members & roles",
+      icon: Users,
+      tint: "bg-tag-lilac",
+      accentDot: "bg-g-blue",
+      adminOnly: true,
+    },
+    {
+      id: "website",
+      matches: ["website"],
+      label: "Website",
+      description: "Pages & visibility",
+      icon: Globe,
+      tint: "bg-tag-blue",
+      accentDot: "bg-g-blue",
+    },
+    {
+      id: "audit",
+      matches: ["audit"],
+      label: "Audit Trail",
+      description: "Security & logs",
+      icon: History,
+      tint: "bg-tag-red",
+      accentDot: "bg-g-red",
+      adminOnly: true,
+    },
+  ];
 
-  const NAV: NavItem[] = useMemo(
-    () => [
-      {
-        id: "overview",
-        label: "Home",
-        icon: RiDashboardLine,
-        keywords: ["dashboard", "stats", "overview", "finance", "funds", "money", "treasury", "budget", "analytics", "metrics"],
-        children: [
-          { id: "overview", label: "Overview", icon: RiDashboardLine, keywords: ["dashboard", "stats", "analytics", "metrics"] },
-          { id: "funds", label: "Finance", icon: RiWalletLine, adminOnly: true, keywords: ["funds", "money", "treasury", "budget"] },
-        ],
-      },
-      {
-        id: "events",
-        label: "Manage Events",
-        icon: RiCalendarLine,
-        keywords: ["events", "calendar", "workshops", "roster", "hackathon", "attendees", "certificates", "credentials", "qr code", "badges"],
-        children: [
-          { id: "events", label: "Manage Events", icon: RiLayoutGridLine, keywords: ["cards", "posters", "rosters", "details"] },
-          { id: "events-list", label: "Events Data Table", icon: RiListUnordered, keywords: ["table", "list", "sorting", "pagination"] },
-          { id: "calendar", label: "Calendar", icon: RiCalendarLine, keywords: ["schedule", "dates"] },
-          { id: "certificates", label: "Issue Certificates", icon: RiAwardLine, keywords: ["credentials", "qr code", "verify", "badges"] },
-        ],
-      },
-      { id: "mailer", label: "Mail Studio", icon: RiSendPlaneLine, keywords: ["mail", "email", "broadcast", "newsletter", "dispatch"] },
-      {
-        id: "execom",
-        label: "Execom",
-        icon: RiShieldUserLine,
-        badge: pendingApplicationsCount || undefined,
-        keywords: ["leads", "officers", "core", "team", "applications", "recruitment", "candidates", "interviews"],
-        children: [
-          { id: "execom", label: "Execom Leads", icon: RiShieldUserLine, keywords: ["leads", "officers", "core", "team"] },
-          {
-            id: "applications",
-            label: "Applications",
-            icon: RiFileTextLine,
-            badge: pendingApplicationsCount || undefined,
-            keywords: ["recruitment", "interview", "candidates"],
-          },
-        ],
-      },
-      { id: "users", label: "Directory", icon: RiGroupLine, adminOnly: true, keywords: ["members", "students", "users"] },
-      { id: "audit", label: "Audit Trail", icon: RiHistoryLine, adminOnly: true, keywords: ["logs", "history", "security"] },
-    ],
-    [pendingApplicationsCount],
-  );
-
-  // Keep the active tab's branch open.
-  useEffect(() => {
-    const branchFor: Partial<Record<AdminTab, string>> = {
-      overview: "branch-overview",
-      funds: "branch-overview",
-      analytics: "branch-overview",
-      events: "branch-events",
-      "events-list": "branch-events",
-      calendar: "branch-events",
-      certificates: "branch-events",
-      execom: "branch-execom",
-      applications: "branch-execom",
-    };
-    const key = branchFor[activeTab];
-    if (key) setExpanded((prev) => new Set([...prev, key]));
-  }, [activeTab]);
-
-  useEffect(() => {
-    if (query.trim()) setExpanded(new Set(BRANCH_KEYS));
-  }, [query]);
-
-  const items = useMemo(() => {
-    const q = query.toLowerCase().trim();
-    if (!q) return NAV;
-    const hit = (label: string, keywords?: string[]) =>
-      label.toLowerCase().includes(q) || Boolean(keywords?.some((k) => k.toLowerCase().includes(q)));
-    return NAV.filter((i) => hit(i.label, i.keywords) || i.children?.some((c) => hit(c.label, c.keywords)));
-  }, [NAV, query]);
-
-  const name = user?.displayName || user?.email?.split("@")[0] || "Chapter Organizer";
-
-  const onTreeSelect = (keys: unknown) => {
-    if (keys === "all") return;
-    const key = Array.from(keys as Set<Key>)[0] as string | undefined;
-    if (!key) return;
-    if (key === "branch-overview") onSelectTab("overview");
-    else if (key === "branch-events") onSelectTab("events");
-    else if (key === "branch-execom") onSelectTab("execom");
-    else onSelectTab(key as AdminTab);
-  };
-
-  // Selected row: solid in the main button colour, instead of BoardUI's faint wash.
-  const rowClass = (extra?: string) => (state: { isSelected: boolean }) =>
-    cx(
-      "rounded-full text-body-medium transition-colors",
-      state.isSelected &&
-        "!bg-play-blue !text-white [&_svg]:!text-white [&_bdi]:!text-white",
-      extra,
-    );
+  const isSectionActive = (sec: NavSection) => sec.matches.includes(activeTab);
 
   return (
-    <aside
-      aria-label="Admin navigation"
-      className={cx(
-        "admin-surface flex w-full shrink-0 select-none flex-col gap-3",
-        "lg:sticky lg:top-8 lg:h-[calc(100vh-4rem)] lg:self-start",
-        collapsed ? "p-2.5 lg:w-[68px]" : "p-3 lg:w-64",
-      )}
-    >
-      <div className="flex min-h-0 flex-1 flex-col gap-3">
-        {/* Brand */}
-        <div
-          className={cx(
-            "-mx-3 -mt-3 flex shrink-0 items-center gap-2 border-b border-site-line px-4 py-3.5 dark:border-white/10",
-            collapsed && "-mx-2.5 -mt-2.5 justify-center px-2",
-          )}
-        >
-          <GDGLogoMark width={collapsed ? 32 : 38} height={collapsed ? 19 : 22} />
-          {!collapsed && (
-            <div className="min-w-0 leading-tight">
-              <p className="truncate text-[15px] tracking-tight text-text-primary">
-                <span className="font-bold">GDG</span>
-                <span className="font-medium">AJCE</span>
-              </p>
-              <p className="site-kicker truncate !text-[10px] !leading-4 text-text-tertiary">Admin console</p>
-            </div>
-          )}
-        </div>
-
-        {/* Search + collapse */}
-        <div className={cx("flex shrink-0 items-center gap-2", collapsed && "justify-center")}>
-          {!collapsed && (
-            <div className="min-w-0 flex-1">
-              <InputBase
-                aria-label="Search admin sections"
-                placeholder="Quick search"
-                size="small"
-                leadingIcon={RiSearchLine}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                trailingAddon={
-                  query ? (
-                    <button type="button" onClick={() => setQuery("")} className="px-1 text-caption-2-semibold text-text-secondary hover:text-text-primary">
-                      Esc
-                    </button>
-                  ) : (
-                    <span className="inline-flex items-center gap-0.5 bg-kbd-background px-1 text-caption-2-medium text-kbd-foreground">
-                      <RiCommandLine className="size-3" aria-hidden />L
-                    </span>
-                  )
-                }
-              />
-            </div>
-          )}
-          <div className="hidden lg:block">
-            <IconButton
-              size="small"
-              icon={collapsed ? RiMenuUnfoldLine : RiMenuFoldLine}
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              onClick={() => setCollapsed((c) => !c)}
-            />
-          </div>
-        </div>
-
-        {/* Navigation */}
-        {items.length === 0 ? (
-          <div className="space-y-2 py-6 text-center">
-            <p className="text-body-regular text-text-secondary">No matching sections</p>
-            <button type="button" onClick={() => setQuery("")} className="text-caption-1-semibold text-text-primary underline-offset-2 hover:underline">
-              Clear search
-            </button>
-          </div>
-        ) : collapsed ? (
-          <nav aria-label="Sections" className="flex min-h-0 flex-1 flex-col items-center gap-1.5 overflow-y-auto pt-1">
-            {items.map((item) => {
-              const active = activeTab === item.id || Boolean(item.children?.some((c) => c.id === activeTab));
-              const locked = item.adminOnly && !isSuperAdmin;
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  disabled={locked}
-                  title={locked ? `${item.label} (Admin only)` : item.label}
-                  aria-label={item.label}
-                  aria-current={active ? "page" : undefined}
-                  onClick={() => onSelectTab(item.id)}
-                  className={cx(
-                    "relative flex size-10 items-center justify-center rounded-site-control transition outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
-                    "disabled:cursor-not-allowed disabled:opacity-40",
-                    active ? "bg-play-blue text-white" : "text-foreground-icon-secondary hover:bg-background-secondary-default hover:text-text-primary",
-                  )}
-                >
-                  <Icon className="size-5" aria-hidden />
-                  {item.badge ? <span aria-hidden className="absolute right-1.5 top-1.5 size-2 rounded-full bg-g-red" /> : null}
-                </button>
-              );
-            })}
-          </nav>
-        ) : (
-          <nav aria-label="Sections" className="min-h-0 flex-1 overflow-y-auto pr-0.5 [scrollbar-width:thin]">
-            <p className="site-kicker mb-1.5 px-2 !text-[10px] !leading-4 text-text-tertiary">Menu</p>
-            <TreeView
-              aria-label="Admin navigation"
-              size="sm"
-              showGuides
-              selectionMode="single"
-              selectedKeys={new Set<Key>([activeTab === "analytics" ? "overview" : activeTab])}
-              onSelectionChange={onTreeSelect}
-              expandedKeys={expanded}
-              onExpandedChange={(keys) => setExpanded(keys as Set<Key>)}
-              className="w-full gap-0.5 border-0 bg-transparent p-0 shadow-none"
+    <>
+      {/* Mobile / Tablet horizontal pill nav */}
+      <nav aria-label="Admin sections" className="flex gap-2 overflow-x-auto pb-1 lg:hidden">
+        {sections.map((sec) => {
+          const locked = Boolean(sec.adminOnly && !isSuperAdmin);
+          const active = isSectionActive(sec);
+          const Icon = sec.icon;
+          return (
+            <button
+              key={sec.id}
+              type="button"
+              disabled={locked}
+              onClick={() => !locked && onSelectTab(sec.id)}
+              className={cn(
+                "inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-semibold transition-all",
+                active
+                  ? "border-g-blue/30 bg-site-wash text-site-ink shadow-xs"
+                  : "border-site-line bg-white text-site-body hover:bg-site-wash",
+                locked && "cursor-not-allowed opacity-50"
+              )}
             >
-              {items.map((item) => {
-                const locked = item.adminOnly && !isSuperAdmin;
-                if (!item.children?.length) {
-                  return (
-                    <TreeViewItem
-                      key={item.id}
-                      id={item.id}
-                      label={item.label}
-                      icon={item.icon}
-                      isDisabled={locked}
-                      trailingContent={<RowBadge badge={item.badge} locked={locked} />}
-                      className={rowClass()}
-                    />
-                  );
-                }
-                return (
-                  <TreeViewItem
-                    key={item.id}
-                    id={`branch-${item.id}`}
-                    label={item.label}
-                    icon={item.icon}
-                    trailingContent={<RowBadge badge={item.badge} />}
-                    className={rowClass()}
-                  >
-                    {item.children.map((child) => {
-                      const childLocked = child.adminOnly && !isSuperAdmin;
-                      return (
-                        <TreeViewItem
-                          key={child.id}
-                          id={child.id}
-                          label={child.label}
-                          icon={child.icon}
-                          isDisabled={childLocked}
-                          trailingContent={<RowBadge badge={child.badge} locked={childLocked} />}
-                          className={rowClass()}
-                        />
-                      );
-                    })}
-                  </TreeViewItem>
-                );
-              })}
-            </TreeView>
-          </nav>
-        )}
-      </div>
+              <Icon className="h-4 w-4" aria-hidden />
+              {sec.label}
+              {sec.badge ? (
+                <span className="rounded-full bg-g-red px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                  {sec.badge}
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
+      </nav>
 
-      {/* Footer: appearance, settings, account */}
-      <div className="shrink-0 space-y-2 border-t border-site-line pt-3 dark:border-white/10">
-        <div className={cx("flex items-center gap-2", collapsed ? "flex-col" : "justify-between")}>
-          <button
-            type="button"
-            onClick={() => onSelectTab("website")}
-            aria-current={activeTab === "website" ? "page" : undefined}
-            title="Website and pages"
-            className={cx(
-              "flex items-center rounded-full text-body-medium transition outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
-              collapsed ? "size-10 justify-center" : "min-w-0 flex-1 gap-2.5 px-3 py-2 text-left",
-              activeTab === "website" ? "bg-play-blue text-white" : "text-text-secondary hover:bg-background-secondary-default hover:text-text-primary",
-            )}
-          >
-            <RiSettings3Line className="size-5 shrink-0" aria-hidden />
-            {!collapsed && "Website & pages"}
-          </button>
-
-          {collapsed ? (
-            <IconButton size="small" icon={isDark ? RiMoonLine : RiSunLine} aria-label={`Switch to ${isDark ? "light" : "dark"} mode`} onClick={onToggleTheme} />
-          ) : (
-            <div role="group" aria-label="Appearance" className="inline-flex shrink-0 gap-0.5 rounded-full border border-site-line bg-theme-toggle-sidebar-background p-0.5 dark:border-white/10">
-              {(["light", "dark"] as const).map((mode) => {
-                const selected = (mode === "dark") === isDark;
-                const Icon = mode === "dark" ? RiMoonLine : RiSunLine;
-                return (
-                  <button
-                    key={mode}
-                    type="button"
-                    aria-pressed={selected}
-                    aria-label={`${mode} mode`}
-                    onClick={() => !selected && onToggleTheme?.()}
-                    className={cx(
-                      "flex size-7 items-center justify-center rounded-[50%] transition outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
-                      selected ? "bg-play-blue text-white" : "text-foreground-icon-tertiary hover:text-text-primary",
-                    )}
-                  >
-                    <Icon className="size-4" aria-hidden />
-                  </button>
-                );
-              })}
+      {/* Desktop Campus Sky sidebar matching /profile */}
+      <aside className="hidden space-y-4 lg:block">
+        {stats && (
+          <div className="site-card p-5">
+            <p className="text-[14px] font-semibold text-site-ink">Chapter pulse</p>
+            <div className="mt-3 flex gap-1.5" aria-hidden>
+              <span className="h-2.5 flex-1 rounded-full bg-g-blue" />
+              <span className="h-2.5 flex-1 rounded-full bg-g-red" />
+              <span className="h-2.5 flex-1 rounded-full bg-g-yellow" />
+              <span className="h-2.5 flex-1 rounded-full bg-g-green" />
             </div>
-          )}
-        </div>
-
-        <div className={cx("flex items-center gap-2.5 rounded-site-media border border-site-line bg-background-secondary-default p-2 dark:border-white/10", collapsed && "justify-center")}>
-          <UserAvatar size="md" src={user?.photoURL} name={name} />
-          {!collapsed && (
-            <>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-body-semibold text-text-primary">{name}</p>
-                <p className="truncate text-caption-1-regular text-text-secondary">{user?.email || "Chapter admin"}</p>
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-site-control bg-site-wash px-2 py-2">
+                <p className="text-[16px] font-bold text-site-ink tabular-nums">{stats.eventsCount}</p>
+                <p className="text-[11px] font-medium text-site-muted">Events</p>
               </div>
-              <IconButton size="small" icon={RiLogoutBoxRLine} aria-label="Sign out" onClick={() => void logOut()} />
-            </>
-          )}
-        </div>
-      </div>
-    </aside>
+              <div className="rounded-site-control bg-site-wash px-2 py-2">
+                <p className="text-[16px] font-bold text-site-ink tabular-nums">{stats.membersCount}</p>
+                <p className="text-[11px] font-medium text-site-muted">Members</p>
+              </div>
+              <div className="rounded-site-control bg-site-wash px-2 py-2">
+                <p className="text-[16px] font-bold text-site-ink tabular-nums">{stats.execomCount}</p>
+                <p className="text-[11px] font-medium text-site-muted">Execom</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <nav aria-label="Admin navigation" className="space-y-2.5">
+          {sections.map((sec) => {
+            const locked = Boolean(sec.adminOnly && !isSuperAdmin);
+            const active = isSectionActive(sec);
+            const Icon = sec.icon;
+            return (
+              <button
+                key={sec.id}
+                type="button"
+                disabled={locked}
+                onClick={() => !locked && onSelectTab(sec.id)}
+                className={cn(
+                  "site-card group flex w-full items-center gap-3.5 p-3.5 text-left transition-all duration-200",
+                  active
+                    ? "border-g-blue/35 bg-site-wash/90 ring-2 ring-g-blue/20"
+                    : "hover:bg-site-wash/50",
+                  locked && "cursor-not-allowed opacity-55"
+                )}
+              >
+                <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-site-control", sec.tint)}>
+                  <Icon className="h-5 w-5 text-site-ink" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2">
+                    <span className={cn("truncate text-[15px] text-site-ink", active ? "font-bold" : "font-semibold")}>
+                      {sec.label}
+                    </span>
+                    {sec.badge ? <Badge variant="tag-red">{sec.badge}</Badge> : null}
+                  </span>
+                  <span className="block truncate text-[12px] text-site-muted">{sec.description}</span>
+                </span>
+                {locked ? (
+                  <Lock className="h-4 w-4 shrink-0 text-site-muted" aria-hidden />
+                ) : (
+                  <ArrowUpRight
+                    className={cn(
+                      "h-4 w-4 shrink-0 transition-transform duration-200",
+                      active
+                        ? "text-site-ink"
+                        : "text-site-muted group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-site-ink"
+                    )}
+                    aria-hidden
+                  />
+                )}
+              </button>
+            );
+          })}
+        </nav>
+      </aside>
+    </>
   );
 }
