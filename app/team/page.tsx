@@ -15,7 +15,6 @@ import PageHero, { DEFAULT_HERO_PHOTOS } from "@/components/site/PageHero";
 import { Button } from "@/components/ui/Button";
 import { useTeamRoster } from "@/components/team/useTeamRoster";
 import { isChapterLead, isCoordinatorOrMentor } from "@/components/team/teamHelpers";
-import TeamLeadRow from "@/components/team/TeamLeadRow";
 import TeamCoreGrid from "@/components/team/TeamCoreGrid";
 import TeamCoordinators from "@/components/team/TeamCoordinators";
 import TeamRolesGrid from "@/components/team/TeamRolesGrid";
@@ -59,8 +58,6 @@ export default function TeamPage() {
     () => coreMembers.filter((m) => (m.year || "2026") === currentCohort),
     [coreMembers, currentCohort]
   );
-
-  const chapterLeads = useMemo(() => currentMembers.filter(isChapterLead), [currentMembers]);
 
   const coordinatorsAndMentors = useMemo(
     () => currentMembers.filter(isCoordinatorOrMentor),
@@ -116,16 +113,6 @@ export default function TeamPage() {
         </VisibleSection>
 
         <VisibleSection page="team" id="members">
-          <TeamLeadRow
-            leads={chapterLeads}
-            cohortRangeLabel={currentRange}
-            stats={[
-              { label: "Members", value: currentMembers.length },
-              { label: "Leads", value: coordinatorsAndMentors.length },
-              { label: "Teams", value: Math.max(teamFilterOptions.length - 1, 0) },
-            ]}
-          />
-
           <TeamCoreGrid
             members={filteredCoreMembers}
             filterOptions={teamFilterOptions}
