@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { collection, collectionGroup, doc, getDoc, getDocs, query, where } from "firebase/firestore";
-import { Award, CalendarDays, ExternalLink, QrCode, Ticket } from "lucide-react";
+import { CalendarDays, ExternalLink, QrCode } from "lucide-react";
 import { SiteEmpty } from "@/components/site/States";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -191,7 +191,6 @@ export default function ProfileActivity({ uid, email, mode, onCountsChange }: Pr
       return (
         <div className="site-card p-6 sm:p-8">
           <SiteEmpty
-            icon={Ticket}
             title="No event tickets yet"
             description="Register for a workshop, hackathon, or meetup to get your verifiable entry pass here."
             action={
@@ -284,7 +283,6 @@ export default function ProfileActivity({ uid, email, mode, onCountsChange }: Pr
     return (
       <div className="site-card p-6 sm:p-8">
         <SiteEmpty
-          icon={Award}
           title="No certificates yet"
           description="Certificates issued for events and workshops you attend will appear here."
           action={
