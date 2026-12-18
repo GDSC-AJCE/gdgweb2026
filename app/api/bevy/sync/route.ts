@@ -7,14 +7,14 @@ const BEVY_BASE = "https://gdg.community.dev/api";
 function stripHtml(html?: string | null): string {
   if (!html) return "";
   return html
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/p>/gi, "\n\n")
     .replace(/<[^>]+>/g, "")
     .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
