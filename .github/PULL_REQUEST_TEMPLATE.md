@@ -1,16 +1,18 @@
-## Summary
+## What & When
 
-<!-- Briefly describe what this PR changes and why. -->
+<!-- 1-line summary of what changed and why. -->
 
+Changed: <!-- YYYY-MM-DD — e.g. UI polish, bugfix, feature -->
 Closes #
 
-## Branch / Fork Check
+## Before & After
+
+| Before | After |
+| --- | --- |
+| <!-- Paste image/GIF --> | <!-- Paste image/GIF --> |
+
+## Checks
 
 - [ ] Worked on a feature branch or fork, not directly on `main`
-
-## Moderation & Quality Checklist
-
-- [ ] TypeScript & lint pass (`npx tsc --noEmit` & `pnpm lint`)
-- [ ] 100% Google Stack only (Firebase Auth, Firestore, Storage, `@google/genai`)
-- [ ] Screenshots attached for UI changes
-- [ ] No secrets or API keys committed
+- [ ] `npx tsc --noEmit` & `pnpm lint` pass
+- [ ] 100% Google Stack only (Firebase Auth, Firestore, Storage, `@google/genai`) and no secrets committed

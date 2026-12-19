@@ -34,7 +34,12 @@ jobs:
         run: npx tsc --noEmit
 
       - name: ESLint Check
-        run: pnpm lint
+        run: |
+          if [ -f eslint.config.js ] || [ -f eslint.config.mjs ] || [ -f eslint.config.cjs ] || compgen -G ".eslintrc*" > /dev/null; then
+            npx eslint .
+          else
+            echo "No ESLint config found; skipping ESLint (next lint is removed in Next.js 16)."
+          fi
 
       - name: Verify Firestore Security Rules
         run: |
