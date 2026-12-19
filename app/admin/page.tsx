@@ -16,9 +16,12 @@ import { db } from "@/lib/firebase";
 import { motion, AnimatePresence } from "framer-motion";
 import { StatusDot } from "@/components/base/badges/status-dot";
 import { LinkButton } from "@/components/base/buttons/link-button";
-import GDGLogoMark from "@/components/ui/GDGLogoMark";
-import AdminSidebar, { AdminTab } from "@/components/admin/AdminSidebar";
+import AdminSidebar, { AdminTab, getSubTabsForActiveTab } from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
+import PageStage from "@/components/site/PageStage";
+import CloudBank from "@/components/site/play/CloudBank";
+import SkyClouds from "@/components/site/play/SkyClouds";
+import { cn } from "@/lib/utils";
 import { buildAdminNotifications } from "@/components/admin/adminNotifications";
 import OverviewTab from "@/components/admin/tabs/OverviewTab";
 import ExecomManagementTab from "@/components/admin/tabs/ExecomManagementTab";
@@ -450,34 +453,77 @@ export default function AdminPage() {
   const pendingCount = applications.filter((a) => (a.status || "pending") === "pending").length;
   const adminName = user?.displayName || user?.email || "Chapter Organizer";
   const headerNotifications = buildAdminNotifications({ applications, auditLogs });
+  const subTabs = getSubTabsForActiveTab(activeTab, {
+    isSuperAdmin,
+    pendingApplicationsCount: pendingCount,
+  });
 
   return (
-    <main className="admin-canvas min-h-screen select-none p-3 text-text-primary transition-colors duration-200 sm:p-5 lg:p-8">
-      <div className="admin-frame mx-auto max-w-[1560px]">
-        {/* SIDEBAR (LEFT) + CONTENT PANEL (RIGHT) */}
-        <div className="flex flex-col items-start gap-4 lg:flex-row">
+    <main className="min-h-screen select-none bg-white text-site-ink">
+      <PageStage className="hero-sky px-5 pb-20 pt-10 sm:pb-24 sm:pt-12">
+        <SkyClouds layout="page" />
+        <div className="relative mx-auto max-w-[1440px]" />
+        <CloudBank />
+      </PageStage>
+
+      <AdminHeader
+        notifications={headerNotifications}
+        title={TAB_METADATA[activeTab].title}
+        subtitle={TAB_METADATA[activeTab].subtitle}
+        activeTab={activeTab}
+        theme={adminTheme}
+        onNavigateTab={setActiveTab}
+      />
+
+      <div className="mx-auto max-w-[1440px] px-4 pb-24 pt-6 sm:px-6">
+        <div className="grid items-start gap-5 lg:grid-cols-[290px_1fr]">
           <AdminSidebar
             activeTab={activeTab}
             onSelectTab={setActiveTab}
             pendingApplicationsCount={pendingCount}
             isSuperAdmin={isSuperAdmin}
+            stats={{
+              eventsCount: events.length,
+              membersCount: totalUsersCount || usersList.length,
+              execomCount: execomMembers.length,
+            }}
             theme={adminTheme}
             onToggleTheme={toggleAdminTheme}
           />
 
-          {/* CONTENT PANEL */}
-          <div className="admin-panel w-full min-w-0 flex-1 space-y-6 p-5 sm:p-7">
-            <AdminHeader
-              notifications={headerNotifications}
-              title={TAB_METADATA[activeTab].title}
-              subtitle={TAB_METADATA[activeTab].subtitle}
-              activeTab={activeTab}
-              theme={adminTheme}
-              onNavigateTab={setActiveTab}
-            />
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeTab}
+          <div className="w-full min-w-0 space-y-4">
+            {subTabs.length > 0 && (
+              <div className="inline-flex flex-wrap items-center gap-1 rounded-full border border-site-line bg-site-wash p-1.5">
+                {subTabs.map((sub) => {
+                  const isActiveSub = activeTab === sub.id || (sub.id === "overview" && activeTab === "analytics");
+                  return (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onClick={() => setActiveTab(sub.id)}
+                      className={cn(
+                        "inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold transition-all",
+                        isActiveSub
+                          ? "bg-white text-site-ink shadow-xs"
+                          : "text-site-muted hover:text-site-ink"
+                      )}
+                    >
+                      {sub.label}
+                      {sub.badge ? (
+                        <span className="rounded-full bg-g-red px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                          {sub.badge}
+                        </span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="site-card w-full min-w-0 p-5 sm:p-7">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeTab}
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
@@ -506,6 +552,7 @@ export default function AdminPage() {
                       setIsPromotingToExecom(false);
                       setIsAddExecomOpen(true);
                     }}
+                    onRefreshEvents={fetchEvents}
                     recentLogs={auditLogs}
                     isSuperAdmin={isSuperAdmin}
                     adminName={adminName}
@@ -625,11 +672,12 @@ export default function AdminPage() {
                 )}
               </motion.div>
             </AnimatePresence>
+            </div>
           </div>
         </div>
 
         {/* CONSOLE FOOTER */}
-        <footer className="mt-4 flex flex-col items-center justify-between gap-4 border-t border-site-line px-1 pb-1 pt-4 text-caption-1-regular text-text-secondary dark:border-white/10 sm:flex-row">
+        <footer className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-site-line px-1 pb-1 pt-5 text-caption-1-regular text-site-muted sm:flex-row">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="text-caption-1-semibold text-text-primary">GDG on Campus AJCE Console</span>
             <span aria-hidden className="text-text-tertiary">•</span>

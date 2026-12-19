@@ -29,7 +29,10 @@ import {
   Link2,
   Video,
   Award,
+  RefreshCw,
 } from "lucide-react";
+import { toast } from "sonner";
+import { syncFromGDGCommunity } from "@/lib/bevySync";
 import { doc, getDoc, deleteDoc, addDoc, collection, Timestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import * as XLSX from "xlsx";
@@ -372,9 +375,27 @@ export default function EventsManagementTab({
   const [notifySuccessMsg, setNotifySuccessMsg] = useState<string | null>(null);
 
   const [isGCalModalOpen, setIsGCalModalOpen] = useState(false);
+  const [isSyncingBevy, setIsSyncingBevy] = useState(false);
   const [isNotificationBellOpen, setIsNotificationBellOpen] = useState(false);
   const [copiedIcsUrl, setCopiedIcsUrl] = useState(false);
   const bellRef = React.useRef<HTMLDivElement>(null);
+
+  const handleBevySync = async () => {
+    if (isSyncingBevy) return;
+    setIsSyncingBevy(true);
+    try {
+      const summary = await syncFromGDGCommunity();
+      toast.success(
+        `Synced ${summary.totalEvents} events from GDG Community (${summary.created} new, ${summary.updated} updated).`
+      );
+      onRefresh();
+    } catch (error: any) {
+      console.error("GDG Community sync failed:", error);
+      toast.error(error?.message || "Failed to sync from gdg.community.dev.");
+    } finally {
+      setIsSyncingBevy(false);
+    }
+  };
 
   // Close event notification bell on outside click
   useEffect(() => {
@@ -777,6 +798,20 @@ export default function EventsManagementTab({
                 setNotifyTargetEvent(upcoming || events[0] || null);
                 setIsNotifyCoreOpen(true);
               }} title="Send Notification to Core Members" />
+
+            {/* GDG Community (Bevy) Sync Button */}
+            <Button
+              type="button"
+              variant="secondary"
+              size="small"
+              leadingIcon={RefreshCw}
+              className="whitespace-nowrap"
+              disabled={isSyncingBevy}
+              onClick={handleBevySync}
+              title="Sync public events, chapter overview, and sponsors from gdg.community.dev"
+            >
+              {isSyncingBevy ? "Syncing..." : "Sync Bevy"}
+            </Button>
 
             {/* Google Calendar Sync Button */}
             <Button type="button" variant="secondary" size="small" leadingIcon={CalendarPlus} className="whitespace-nowrap" onClick={() => setIsGCalModalOpen(true)} title="Sync & Connect Google Calendar">

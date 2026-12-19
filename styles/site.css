@@ -380,6 +380,112 @@
   70% { transform: translateY(1px) scale(0.98); }
 }
 
+@keyframes nav-pill-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-28px) scaleX(0.66) scaleY(0.52);
+  }
+  58% {
+    opacity: 1;
+    transform: translateY(3px) scaleX(1.032) scaleY(0.955);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(-1px) scaleX(0.992) scaleY(1.012);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scaleX(1) scaleY(1);
+  }
+}
+
+@keyframes nav-pill-out {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scaleX(1) scaleY(1);
+  }
+  26% {
+    opacity: 0.96;
+    transform: translateY(2px) scaleX(1.028) scaleY(0.945);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scaleX(0.66) scaleY(0.52);
+  }
+}
+
+.nav-pill {
+  transform-origin: top center;
+  will-change: transform, opacity;
+}
+
+.nav-pill[data-state="in"] {
+  animation: nav-pill-in 620ms var(--ease-site-out) both;
+}
+
+.nav-pill[data-state="out"] {
+  animation: nav-pill-out 420ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes mobile-menu-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.96);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0) scale(1.006);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mobile-menu-out {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.96);
+  }
+}
+
+@keyframes mobile-menu-item-in {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.mobile-menu-panel {
+  transform-origin: top center;
+  will-change: transform, opacity;
+}
+
+.mobile-menu-panel[data-state="open"] {
+  animation: mobile-menu-in 520ms var(--ease-site-out) both;
+}
+
+.mobile-menu-panel[data-state="closed"] {
+  animation: mobile-menu-out 260ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.mobile-menu-item {
+  will-change: transform, opacity;
+  animation: mobile-menu-item-in 460ms var(--ease-site-out) both;
+}
+
 @media (hover: hover) {
   .site-hop:hover,
   .site-hop-group:hover > * {
@@ -395,8 +501,17 @@
   .mascot-bubble,
   .mascot-burst,
   .site-hop:hover,
-  .site-hop-group:hover > * {
+  .site-hop-group:hover > *,
+  .nav-pill[data-state="in"],
+  .nav-pill[data-state="out"],
+  .mobile-menu-panel[data-state="open"],
+  .mobile-menu-panel[data-state="closed"],
+  .mobile-menu-item {
     animation: none;
+  }
+
+  .nav-pill[data-state="out"] {
+    opacity: 0;
   }
 
   .site-nudge:hover > svg {
