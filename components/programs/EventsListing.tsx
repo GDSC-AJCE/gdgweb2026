@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ArrowUpRight, Award } from "lucide-react";
 import PageVisibilityGuard from "@/components/PageVisibilityGuard";
 import VisibleSection from "@/components/site/VisibleSection";
-import PageHero, { DEFAULT_HERO_PHOTOS } from "@/components/site/PageHero";
+import PageHero from "@/components/site/PageHero";
 import SiteSection from "@/components/site/SiteSection";
 import { CardGridSkeleton, SiteEmpty, SiteError } from "@/components/site/States";
 import { Button } from "@/components/ui/Button";
@@ -164,7 +164,6 @@ export default function EventsListing({ mode }: { mode: ListingMode }) {
             title={copy.title}
             tone="red"
             description={copy.description}
-            photos={mode === "all" ? DEFAULT_HERO_PHOTOS : false}
           >
             <HeroActions mode={mode} />
             <Button asChild variant="frame" size="square" className="bg-white">

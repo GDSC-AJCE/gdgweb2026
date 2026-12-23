@@ -11,7 +11,8 @@ import {
 } from "@/lib/execom-cohorts";
 import PageVisibilityGuard from "@/components/PageVisibilityGuard";
 import VisibleSection from "@/components/site/VisibleSection";
-import PageHero, { DEFAULT_HERO_PHOTOS } from "@/components/site/PageHero";
+import PageHero from "@/components/site/PageHero";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useTeamRoster } from "@/components/team/useTeamRoster";
 import { isChapterLead, isCoordinatorOrMentor } from "@/components/team/teamHelpers";
@@ -99,7 +100,6 @@ export default function TeamPage() {
             title={"The builders behind\nGDG AJCE."}
             tone="green"
             description="Student organisers, track leads, designers and community operators running workshops, study jams and open-source projects across Amal Jyothi College of Engineering."
-            photos={DEFAULT_HERO_PHOTOS}
           >
             <Button asChild variant="blue" size="square">
               <Link href="#core-team">
@@ -109,6 +109,11 @@ export default function TeamPage() {
             <Button asChild variant="frame" size="square" className="bg-white">
               <Link href="#roles">How we&apos;re organised</Link>
             </Button>
+            <div className="mt-4 flex w-full flex-wrap items-center justify-center gap-2">
+              <Badge variant="tag-blue">{currentMembers.length} Members</Badge>
+              <Badge variant="tag-green">{Math.max(teamFilterOptions.length - 1, 0)} Teams</Badge>
+              <Badge variant="tag-yellow">{previousCohorts.length + 1} Cohorts</Badge>
+            </div>
           </PageHero>
         </VisibleSection>
 
@@ -122,8 +127,6 @@ export default function TeamPage() {
           />
 
           <TeamCoordinators members={coordinatorsList} />
-
-          <TeamRolesGrid members={currentMembers} />
         </VisibleSection>
 
         <VisibleSection page="team" id="archive">
@@ -134,6 +137,10 @@ export default function TeamPage() {
             members={archiveMembers}
             cohortStatuses={cohortStatuses}
           />
+        </VisibleSection>
+
+        <VisibleSection page="team" id="members">
+          <TeamRolesGrid members={currentMembers} />
         </VisibleSection>
 
         <VisibleSection page="team" id="join">

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import PageVisibilityGuard from "@/components/PageVisibilityGuard";
 import VisibleSection from "@/components/site/VisibleSection";
-import PageHero, { DEFAULT_HERO_PHOTOS } from "@/components/site/PageHero";
+import PageHero from "@/components/site/PageHero";
+import { Badge } from "@/components/ui/Badge";
 import AboutIntro from "@/components/about/AboutIntro";
 import AboutValues from "@/components/about/AboutValues";
 import AboutHowItWorks from "@/components/about/AboutHowItWorks";
@@ -23,8 +24,12 @@ export default function AboutPage() {
             title={"Students who\nbuild together."}
             tone="yellow"
             description="GDG on Campus AJCE is a student-run developer community at Amal Jyothi College of Engineering: study jams, workshops, and hackathons on Google technologies, open to every department."
-            photos={DEFAULT_HERO_PHOTOS}
-          />
+          >
+            <Badge variant="tag-blue">Gemini &amp; AI</Badge>
+            <Badge variant="tag-red">Cloud &amp; Firebase</Badge>
+            <Badge variant="tag-yellow">Android &amp; Web</Badge>
+            <Badge variant="tag-green">Open Source</Badge>
+          </PageHero>
         </VisibleSection>
         <VisibleSection page="about" id="intro">
           <AboutIntro />
