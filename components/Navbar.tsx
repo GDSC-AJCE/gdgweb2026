@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
-import { Award, LogOut, PanelRight, Shield, User } from "lucide-react";
+import { ArrowUpRight, Award, LogOut, Shield, User, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useSiteVisibility } from "@/context/SiteVisibilityContext";
 import { db } from "@/lib/firebase";
@@ -53,6 +53,8 @@ const PRIMARY_LINKS: NavLink[] = [
 ];
 
 const SCROLL_THRESHOLD = 12;
+const HIDE_AFTER_Y = 80;
+const SCROLL_DELTA = 6;
 
 function isActive(pathname: string, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -65,6 +67,10 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [driveOpen, setDriveOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const hasToggled = useRef(false);
+  const lastScrollY = useRef(0);
+  const rafId = useRef<number | null>(null);
   const isAdminRoute = pathname.startsWith("/admin");
 
   useEffect(() => {
@@ -74,13 +80,41 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > SCROLL_THRESHOLD);
-    onScroll();
+    const updateScroll = () => {
+      rafId.current = null;
+      const y = Math.max(0, window.scrollY);
+      setScrolled(y > SCROLL_THRESHOLD);
+
+      const delta = y - lastScrollY.current;
+      if (y <= HIDE_AFTER_Y) {
+        setVisible(true);
+      } else if (delta > SCROLL_DELTA) {
+        hasToggled.current = true;
+        setVisible(false);
+      } else if (delta < -SCROLL_DELTA) {
+        setVisible(true);
+      }
+      lastScrollY.current = y;
+    };
+
+    const onScroll = () => {
+      if (rafId.current !== null) return;
+      rafId.current = window.requestAnimationFrame(updateScroll);
+    };
+
+    lastScrollY.current = Math.max(0, window.scrollY);
+    updateScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId.current !== null) window.cancelAnimationFrame(rafId.current);
+    };
   }, []);
 
-  useEffect(() => setMenuOpen(false), [pathname]);
+  useEffect(() => {
+    setMenuOpen(false);
+    setVisible(true);
+  }, [pathname]);
 
   const handleLogin = async () => {
     try {
@@ -114,26 +148,37 @@ export default function Navbar() {
 
   if (isAdminRoute) return null;
 
+  const isShown = visible || menuOpen;
+  const pillState = !hasToggled.current ? "idle" : isShown ? "in" : "out";
+
   return (
     <>
       <header
         className={cn(
-          "sticky top-0 z-40 h-[72px] w-full transition-[background-color,border-color] duration-300",
-          scrolled ? "border-b border-site-line bg-white/85 backdrop-blur-xl" : "border-b border-transparent bg-transparent"
+          "pointer-events-none sticky top-0 z-40 h-[72px] w-full transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+          scrolled ? "px-3 pt-5 sm:px-6 sm:pt-6" : "px-0 pt-0"
         )}
       >
-        <div className="site-gdg-bar absolute inset-x-0 top-0 h-[2.5px] rounded-none" aria-hidden />
-        <div className="mx-auto flex h-full max-w-[1180px] items-center justify-between px-4 sm:px-6">
+        <div
+          data-state={pillState}
+          className={cn(
+            "nav-pill mx-auto flex items-center justify-between border transition-[max-width,height,padding,border-radius,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+            isShown ? "pointer-events-auto" : "pointer-events-none",
+            scrolled
+              ? "h-[56px] max-w-[1160px] rounded-full border-white/80 bg-gradient-to-b from-white/75 via-white/60 to-white/50 px-3 pl-4 shadow-[0_12px_36px_-10px_rgb(15_23_42/0.22),0_0_0_1px_rgb(20_20_20/0.07),inset_0_1.5px_0_rgb(255_255_255/0.95)] backdrop-blur-2xl backdrop-saturate-[180%] sm:px-3.5 sm:pl-5"
+              : "h-[72px] max-w-[1180px] rounded-none border-transparent bg-transparent px-4 shadow-none sm:px-6"
+          )}
+        >
           <Link href="/" className="flex items-center gap-2" aria-label="GDG AJCE home">
             <GDGLogoMark width={38} height={22} className="site-hop" />
             <span className="text-[15px] tracking-tight text-site-ink">
               <span className="font-bold">GDG</span>
-              <span className="font-medium">AJCE</span>
+              <span className="font-semibold">AJCE</span>
             </span>
           </Link>
 
           <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
-            {PRIMARY_LINKS.slice(1).map((link, i) => {
+            {PRIMARY_LINKS.map((link, i) => {
               if (!isLinkEnabled(link.href)) return null;
               const accent = NAV_ACCENTS[i % NAV_ACCENTS.length];
               const active = isActive(pathname, link.href);
@@ -143,14 +188,14 @@ export default function Navbar() {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[15px] font-medium text-site-ink/70 transition-colors hover:text-site-ink focus-visible:outline-2 focus-visible:outline-g-blue",
+                    "group flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[15px] font-semibold text-site-ink/85 transition-colors hover:text-site-ink focus-visible:outline-2 focus-visible:outline-g-blue",
                     accent.hoverBg,
-                    active && `${accent.activeBg} text-site-ink`
+                    active && `${accent.activeBg} font-bold text-site-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.75)]`
                   )}
                 >
                   <span
                     className={cn(
-                      "h-1.5 w-1.5 rounded-full transition-transform duration-200",
+                      "h-2 w-2 rounded-full transition-transform duration-200",
                       accent.dot,
                       active ? "scale-100 opacity-100" : "scale-0 opacity-0 group-hover:scale-100 group-hover:opacity-100"
                     )}
@@ -166,7 +211,7 @@ export default function Navbar() {
             {driveOpen && isLinkEnabled("/execom") && (
               <Link
                 href="/execom"
-                className="hidden rounded-full bg-tag-green px-3 py-1.5 text-[13px] font-medium text-site-ink sm:inline-block"
+                className="hidden rounded-full bg-tag-green px-3 py-1.5 text-[13px] font-semibold text-site-ink sm:inline-block"
               >
                 Execom hiring
               </Link>
@@ -187,7 +232,7 @@ export default function Navbar() {
                     aria-label="Account menu"
                   >
                     <CreativeProfileAvatar src={user.photoURL} name={user.displayName || user.email} size="custom" className="h-8 w-8" />
-                    <span className="hidden max-w-[90px] truncate text-[13px] font-medium text-site-ink sm:inline">
+                    <span className="hidden max-w-[90px] truncate text-[13px] font-semibold text-site-ink sm:inline">
                       {user.displayName?.split(" ")[0]}
                     </span>
                   </button>
@@ -220,12 +265,32 @@ export default function Navbar() {
             <SoundToggle />
             <button
               type="button"
-              onClick={() => setMenuOpen(true)}
-              className="grid h-10 w-10 place-items-center rounded-full text-site-ink transition-colors hover:bg-site-ink/5 focus-visible:outline-2 focus-visible:outline-g-blue"
-              aria-label="Open menu"
+              onClick={() => setMenuOpen((open) => !open)}
+              className="grid h-10 w-10 touch-manipulation place-items-center rounded-full text-site-ink transition-colors hover:bg-site-ink/10 focus-visible:outline-2 focus-visible:outline-g-blue lg:hidden"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
+              aria-controls="mobile-site-menu"
             >
-              <PanelRight className="h-5 w-5" strokeWidth={1.75} />
+              <span className="relative h-5 w-5" aria-hidden>
+                <span
+                  className={cn(
+                    "absolute left-1/2 top-1/2 h-[2px] w-[18px] -translate-x-1/2 rounded-full bg-site-ink transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                    menuOpen ? "-translate-y-1/2 rotate-45" : "-translate-y-[6px]"
+                  )}
+                />
+                <span
+                  className={cn(
+                    "absolute left-1/2 top-1/2 h-[2px] w-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-site-ink transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                    menuOpen ? "scale-x-0 opacity-0" : "scale-x-100 opacity-100"
+                  )}
+                />
+                <span
+                  className={cn(
+                    "absolute left-1/2 top-1/2 h-[2px] w-[18px] -translate-x-1/2 rounded-full bg-site-ink transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                    menuOpen ? "-translate-y-1/2 -rotate-45" : "translate-y-[4px]"
+                  )}
+                />
+              </span>
             </button>
           </div>
         </div>
@@ -233,51 +298,94 @@ export default function Navbar() {
 
       <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
         <DialogContent
+          id="mobile-site-menu"
           className={cn(
-            "left-0 top-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col items-stretch gap-0 rounded-none border-0 bg-white p-0 shadow-none",
-            "data-[state=closed]:slide-out-to-top-0 data-[state=open]:slide-in-from-top-2 data-[state=closed]:slide-out-to-left-0 data-[state=open]:slide-in-from-left-0 data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100",
+            "mobile-menu-panel left-0 top-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-0 bg-gradient-to-b from-sky-top/45 via-white/88 to-white/96 p-0 shadow-none backdrop-blur-3xl backdrop-saturate-[180%]",
+            "data-[state=open]:animate-none data-[state=closed]:animate-none",
             "[&>button:last-child]:hidden"
           )}
         >
           <DialogTitle className="sr-only">Site menu</DialogTitle>
           <DialogDescription className="sr-only">Navigate the GDG AJCE website</DialogDescription>
 
-          <div className="flex flex-1 flex-col justify-center overflow-y-auto py-12">
-            <p className="mb-8 text-center text-[15px] tracking-tight text-site-ink">
-              <span className="font-bold">GDG</span>
-              <span className="font-medium">AJCE</span>
-            </p>
-            <nav aria-label="Site menu">
-              <ul className="flex flex-col items-center gap-1">
+          <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-g-blue/20 blur-3xl" aria-hidden />
+          <div className="pointer-events-none absolute -right-20 top-1/3 h-64 w-64 rounded-full bg-sky-glow/55 blur-3xl" aria-hidden />
+
+          <div className="relative z-10 mx-auto flex w-full max-w-[540px] items-center justify-between px-6 pt-5">
+            <div className="flex items-center gap-2 rounded-full border border-white/80 bg-white/75 px-3.5 py-1.5 shadow-[0_4px_16px_-6px_rgb(15_23_42/0.12),inset_0_1px_0_rgb(255_255_255/0.95)] backdrop-blur-md">
+              <GDGLogoMark width={28} height={16} />
+              <span className="text-[13px] tracking-tight text-site-ink">
+                <span className="font-bold">GDG</span>
+                <span className="font-semibold">AJCE</span>
+              </span>
+            </div>
+            <DialogClose asChild>
+              <button
+                type="button"
+                className="grid h-10 w-10 touch-manipulation place-items-center rounded-full border border-white/80 bg-white/75 text-site-ink shadow-[0_4px_16px_-6px_rgb(15_23_42/0.12),inset_0_1px_0_rgb(255_255_255/0.95)] backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-white active:scale-95 focus-visible:outline-2 focus-visible:outline-g-blue"
+                aria-label="Close menu"
+              >
+                <X className="h-4 w-4" strokeWidth={2.25} />
+              </button>
+            </DialogClose>
+          </div>
+
+          <div className="relative z-10 mx-auto flex w-full max-w-[540px] flex-1 flex-col justify-between overflow-y-auto px-6 pb-8 pt-6">
+            <nav aria-label="Site menu" className="my-auto">
+              <ul className="flex flex-col gap-1">
                 {menuLinks.map((link, i) => {
                   const accent = NAV_ACCENTS[i % NAV_ACCENTS.length];
                   const active = isActive(pathname, link.href);
                   return (
-                    <li key={link.href}>
+                    <li
+                      key={link.href}
+                      className="mobile-menu-item"
+                      style={{ animationDelay: `${60 + i * 45}ms` }}
+                    >
                       <Link
                         href={link.href}
                         onClick={() => setMenuOpen(false)}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "group flex items-center justify-center gap-3 rounded-full px-6 py-2.5 transition-colors focus-visible:outline-none",
-                          accent.hoverBg,
-                          active && accent.activeBg
+                          "group flex touch-manipulation items-center justify-between rounded-2xl px-2 py-2.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-g-blue"
                         )}
                       >
-                        <span
-                          className={cn(
-                            "h-2.5 w-2.5 rounded-full transition-transform duration-200",
-                            accent.dot,
-                            active ? "scale-100" : "scale-75 opacity-60 group-hover:scale-100 group-hover:opacity-100"
-                          )}
-                          aria-hidden
-                        />
-                        <span className="site-title text-[34px] leading-none sm:text-[44px]">{link.label}</span>
-                        {link.badge && (
-                          <span className="rounded-full bg-tag-green px-2.5 py-1 text-[12px] font-medium text-site-ink">
-                            {link.badge}
+                        <span className="flex items-center gap-3.5">
+                          <span className="w-5 font-mono text-[11px] font-medium text-site-muted/80">
+                            {String(i + 1).padStart(2, "0")}
                           </span>
-                        )}
+                          <span
+                            className={cn(
+                              "h-2 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                              accent.dot,
+                              active
+                                ? "w-6 opacity-100"
+                                : "w-2 opacity-60 group-hover:w-5 group-hover:opacity-100"
+                            )}
+                            aria-hidden
+                          />
+                          <span
+                            className={cn(
+                              "site-title text-[32px] leading-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 sm:text-[38px]",
+                              active ? "font-semibold text-site-ink" : "font-medium text-site-ink/75 group-hover:text-site-ink"
+                            )}
+                          >
+                            {link.label}
+                          </span>
+                          {link.badge && (
+                            <span className="rounded-full bg-tag-green px-2.5 py-0.5 text-[11px] font-semibold text-site-ink">
+                              {link.badge}
+                            </span>
+                          )}
+                        </span>
+                        <ArrowUpRight
+                          className={cn(
+                            "h-5 w-5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                            active
+                              ? "translate-x-0 translate-y-0 text-site-ink opacity-100"
+                              : "-translate-x-1 translate-y-1 text-site-ink/35 opacity-0 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:text-site-ink group-hover:opacity-100"
+                          )}
+                        />
                       </Link>
                     </li>
                   );
@@ -285,17 +393,27 @@ export default function Navbar() {
               </ul>
             </nav>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 px-4">
-              {!user && (
+            <div
+              className="mobile-menu-item mt-6 flex items-center gap-2.5 pt-4"
+              style={{ animationDelay: `${80 + menuLinks.length * 45}ms` }}
+            >
+              {!user ? (
                 <Button
                   variant="blue"
                   size="square"
+                  className="flex-1"
                   onClick={() => {
                     setMenuOpen(false);
                     handleLogin();
                   }}
                 >
                   Sign in with Google
+                </Button>
+              ) : (
+                <Button variant="blue" size="square" className="flex-1" asChild>
+                  <Link href="/profile" onClick={() => setMenuOpen(false)}>
+                    My Profile
+                  </Link>
                 </Button>
               )}
               <DialogClose asChild>

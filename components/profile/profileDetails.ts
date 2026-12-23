@@ -24,5 +24,5 @@ export const EMPTY_DETAILS: ProfileDetails = {
 /** How many of the details are filled in, and out of how many. */
 export function countFilled(details: ProfileDetails): { filled: number; total: number } {
   const values = Object.values(details);
-  return { filled: values.filter((value) => value.trim()).length, total: values.length };
+  return { filled: values.filter((value) => String(value ?? "").trim().length > 0).length, total: values.length };
 }

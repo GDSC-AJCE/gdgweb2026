@@ -1,6 +1,6 @@
 "use client";
 
-import { RiAddLine, RiCalendarEventLine, RiFileTextLine, RiGroupLine, RiSendPlaneLine, RiShieldUserLine, RiUserAddLine } from "@remixicon/react";
+import { RiAddLine, RiCalendarEventLine, RiFileTextLine, RiGroupLine, RiRefreshLine, RiSendPlaneLine, RiShieldUserLine, RiUserAddLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
 import { RoundArrow, type IconComponent } from "@/components/admin/mail-studio/ui";
 import Mascot from "@/components/site/mascot/Mascot";
@@ -20,6 +20,8 @@ interface OverviewHeroProps {
   onNavigate: (tab: AdminTab) => void;
   onCreateEvent: () => void;
   onAddExecom: () => void;
+  onSyncBevy?: () => void;
+  isSyncingBevy?: boolean;
 }
 
 function firstName(raw: string): string {
@@ -89,6 +91,16 @@ export function OverviewHero(props: OverviewHeroProps) {
               <Button variant="primary" leadingIcon={RiAddLine} onClick={props.onCreateEvent}>
                 Create event
               </Button>
+              {props.onSyncBevy && (
+                <Button
+                  variant="secondary"
+                  leadingIcon={RiRefreshLine}
+                  disabled={props.isSyncingBevy}
+                  onClick={props.onSyncBevy}
+                >
+                  {props.isSyncingBevy ? "Syncing..." : "Sync Bevy"}
+                </Button>
+              )}
               {props.isSuperAdmin && (
                 <Button variant="secondary" leadingIcon={RiUserAddLine} onClick={props.onAddExecom}>
                   Add execom

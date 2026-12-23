@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
+import { toast } from "sonner";
 import { OverviewHero } from "@/components/admin/OverviewHero";
 import { EmptyState } from "@/components/admin/EmptyState";
+import { syncFromGDGCommunity } from "@/lib/bevySync";
 import {
   Users,
   Calendar,
@@ -84,6 +86,7 @@ interface OverviewTabProps {
   onNavigateTab: (tab: AdminTab) => void;
   onOpenCreateEvent: () => void;
   onOpenAddExecom: () => void;
+  onRefreshEvents?: () => void;
   recentLogs: any[];
   isSuperAdmin?: boolean;
   theme?: "light" | "dark";
@@ -202,6 +205,7 @@ export default function OverviewTab({
   onNavigateTab,
   onOpenCreateEvent,
   onOpenAddExecom,
+  onRefreshEvents,
   recentLogs = [],
   isSuperAdmin = true,
   adminName = "Chapter Organizer",
@@ -213,6 +217,24 @@ export default function OverviewTab({
   // Component & Mount states
   const [mounted, setMounted] = useState(false);
   const [timeRange, setTimeRange] = useState<"all" | "2026" | "90d" | "30d">("all");
+  const [isSyncingBevy, setIsSyncingBevy] = useState(false);
+
+  const handleBevySync = async () => {
+    if (isSyncingBevy) return;
+    setIsSyncingBevy(true);
+    try {
+      const summary = await syncFromGDGCommunity();
+      toast.success(
+        `Synced ${summary.totalEvents} events from GDG Community (${summary.created} new, ${summary.updated} updated).`
+      );
+      onRefreshEvents?.();
+    } catch (error: any) {
+      console.error("GDG Community sync failed:", error);
+      toast.error(error?.message || "Failed to sync from gdg.community.dev.");
+    } finally {
+      setIsSyncingBevy(false);
+    }
+  };
 
   const gridStroke = isDark ? "#27272a" : "#f1f5f9";
   const axisStroke = isDark ? "#71717a" : "#94a3b8";
@@ -732,6 +754,8 @@ export default function OverviewTab({
         onNavigate={onNavigateTab}
         onCreateEvent={onOpenCreateEvent}
         onAddExecom={onOpenAddExecom}
+        onSyncBevy={handleBevySync}
+        isSyncingBevy={isSyncingBevy}
       />
 
       {/* 2. EXECUTIVE ANALYTICS TOOLBAR */}

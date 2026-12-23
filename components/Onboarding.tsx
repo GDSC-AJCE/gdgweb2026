@@ -1,74 +1,73 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { doc, setDoc, collectionGroup, query, where, getDocs, updateDoc } from "firebase/firestore";
+import { useState, type KeyboardEvent } from "react";
+import { doc, setDoc, collectionGroup, query, where, getDocs, updateDoc, serverTimestamp } from "firebase/firestore";
 import { db, auth } from "@/lib/firebase";
 import { User, updateProfile, signOut } from "firebase/auth";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
-import { normalizeUrl, toTitleCase } from "@/lib/utils";
+import { normalizeUrl, toTitleCase, cn } from "@/lib/utils";
 import { isAdminEmail } from "@/lib/constants";
 import { FaGithub, FaLinkedin, FaInstagram, FaGlobe } from "react-icons/fa6";
-import { 
-  Sparkles, 
-  User as UserIcon, 
-  Phone, 
-  Building2, 
-  GraduationCap, 
-  Link2, 
-  CheckCircle2,
-  ArrowRight,
+import {
   ArrowLeft,
-  ChevronDown,
+  ArrowRight,
+  Building2,
   Check,
-  Calendar,
-  School,
-  Code,
-  Laptop,
-  Layers,
-  ShieldCheck,
-  LogOut
+  GraduationCap,
+  LogOut,
+  Phone,
+  Sparkles,
 } from "lucide-react";
 import GDGLogoMark from "./ui/GDGLogoMark";
 import { useAuth } from "@/context/AuthContext";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
-import { Label } from "@/components/ui/label";
-import { 
-  YellowHexagon, 
-  BlueWavyRosette, 
-  LimeClover, 
-  CoralDonut, 
-  DaisyStarburst, 
-  PaperCutCloud, 
-  SmallCloud 
-} from "./shapes/GoogleLabsShapes";
+import { Badge } from "@/components/ui/Badge";
+import Portrait from "@/components/site/Portrait";
+import SkyClouds from "@/components/site/play/SkyClouds";
+import CloudBank from "@/components/site/play/CloudBank";
+import Mascot from "@/components/site/mascot/Mascot";
 
-type OnboardingStep = "welcome" | "name" | "contact" | "college" | "academic" | "presence" | "review";
+type OnboardingStep = "welcome" | "campus" | "academic" | "links" | "review";
+
+const STEPS: { id: OnboardingStep; label: string; color: string }[] = [
+  { id: "welcome", label: "Identity", color: "bg-g-blue" },
+  { id: "campus", label: "Campus", color: "bg-g-red" },
+  { id: "academic", label: "Academics", color: "bg-g-yellow" },
+  { id: "links", label: "Links", color: "bg-g-green" },
+  { id: "review", label: "Launch", color: "bg-g-blue" },
+];
 
 const DEPARTMENTS = [
-  "Computer Science & Engineering",
-  "Information Technology",
-  "Artificial Intelligence and Data Science",
-  "Electronics and Communication Engineering",
-  "Electrical and Electronics Engineering",
-  "Mechanical Engineering",
-  "Civil Engineering",
-  "Chemical Engineering",
-  "BCA / MCA",
-  "Other"
+  { value: "Computer Science & Engineering", short: "CSE" },
+  { value: "Information Technology", short: "IT" },
+  { value: "Artificial Intelligence and Data Science", short: "AI & DS" },
+  { value: "Electronics and Communication Engineering", short: "ECE" },
+  { value: "Electrical and Electronics Engineering", short: "EEE" },
+  { value: "Mechanical Engineering", short: "ME" },
+  { value: "Civil Engineering", short: "CE" },
+  { value: "Chemical Engineering", short: "CHE" },
+  { value: "BCA / MCA", short: "BCA / MCA" },
+  { value: "Other", short: "Other" },
 ];
 
-const COLLEGES = [
-  "Amal Jyothi College of Engineering",
-  "Other"
-];
+const GRAD_YEARS = ["2025", "2026", "2027", "2028", "2029", "2030"];
+
+const MASCOT_TIPS: Record<OnboardingStep, string[]> = {
+  welcome: ["Welcome to GDG AJCE!", "Let's set up your chapter pass."],
+  campus: ["Amal Jyothi represent!", "We use WhatsApp for event alerts."],
+  academic: ["Pick your branch & batch.", "Almost ready for liftoff!"],
+  links: ["Optional — skip if you want.", "Great for team & event profiles!"],
+  review: ["Looking sharp!", "Hit launch to enter the chapter."],
+};
 
 export default function Onboarding({ user }: { user: User }) {
   const [step, setStep] = useState<OnboardingStep>("welcome");
+  const [direction, setDirection] = useState(1);
   const [fullName, setFullName] = useState(() => {
     const rawName = user.displayName || "";
-    return rawName.split(/\s+/).filter(word => !/[0-9-]/.test(word)).join(" ").trim();
+    return rawName.split(/\s+/).filter((w) => !/[0-9-]/.test(w)).join(" ").trim();
   });
   const [countryCode, setCountryCode] = useState("91");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -82,96 +81,87 @@ export default function Onboarding({ user }: { user: User }) {
   const [instagram, setInstagram] = useState("");
   const [portfolio, setPortfolio] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [showDeptDropdown, setShowDeptDropdown] = useState(false);
-
-  const deptDropdownRef = useRef<HTMLDivElement>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [exiting, setExiting] = useState(false);
 
   const { logOut } = useAuth();
-  const [exiting, setExiting] = useState(false);
+  const currentIndex = STEPS.findIndex((s) => s.id === step);
+
+  const cleanPhone = phoneNumber.replace(/\D/g, "");
+  const finalCollege = college === "Other" ? otherCollege.trim() : college;
+  const finalDept = dept === "Other" ? otherDept.trim() : dept;
+
+  const canProceed = (() => {
+    if (step === "welcome") return fullName.trim().length >= 2;
+    if (step === "campus") return Boolean(finalCollege) && cleanPhone.length >= 10;
+    if (step === "academic") return Boolean(finalDept) && Boolean(gradYear);
+    return true;
+  })();
+
+  const goTo = (nextIdx: number) => {
+    if (nextIdx < 0 || nextIdx >= STEPS.length) return;
+    setErrorMsg(null);
+    setDirection(nextIdx > currentIndex ? 1 : -1);
+    setStep(STEPS[nextIdx].id);
+  };
+
+  const nextStep = () => {
+    if (!canProceed) {
+      if (step === "welcome") setErrorMsg("Please enter your full name.");
+      else if (step === "campus") setErrorMsg("Enter your college and a valid 10-digit phone number.");
+      else if (step === "academic") setErrorMsg("Select your department and graduation year.");
+      return;
+    }
+    goTo(currentIndex + 1);
+  };
+
+  const prevStep = () => goTo(currentIndex - 1);
+
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Enter" && step !== "review" && canProceed) {
+      e.preventDefault();
+      nextStep();
+    }
+  };
 
   const handleExitAndSwitchAccount = async () => {
     if (exiting) return;
     setExiting(true);
     try {
-      if (logOut) {
-        await logOut();
-      }
+      await logOut?.();
       await signOut(auth);
-    } catch (err) {
-      console.error("Sign out error:", err);
-      try {
-        await signOut(auth);
-      } catch (fallbackErr) {
-        console.error("Direct signOut error:", fallbackErr);
-      }
+    } catch {
+      await signOut(auth).catch(() => {});
     } finally {
       window.location.href = "/";
     }
   };
 
-  const steps: OnboardingStep[] = ["welcome", "name", "contact", "college", "academic", "presence", "review"];
-  const currentStepIndex = steps.indexOf(step);
-  const progressRatio = Math.max(0.14, (currentStepIndex + 1) / steps.length);
-
-  // Close department dropdown on outside click
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (deptDropdownRef.current && !deptDropdownRef.current.contains(event.target as Node)) {
-        setShowDeptDropdown(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const nextStep = () => {
-    if (step === "name" && !fullName.trim()) return;
-    if (step === "contact" && (!phoneNumber.trim() || phoneNumber.length < 10)) return;
-    if (step === "college" && college === "Other" && !otherCollege.trim()) return;
-    if (step === "academic" && (!dept || !gradYear || (dept === "Other" && !otherDept.trim()))) return;
-
-    if (currentStepIndex < steps.length - 1) {
-      setStep(steps[currentStepIndex + 1]);
-    }
-  };
-
-  const prevStep = () => {
-    if (currentStepIndex > 0) {
-      setStep(steps[currentStepIndex - 1]);
-    }
-  };
-
-  const skipPresence = () => {
-    setStep("review");
-  };
-
   const handleSubmit = async () => {
     if (submitting) return;
     setSubmitting(true);
+    setErrorMsg(null);
 
-    const finalCollege = college === "Other" ? otherCollege : college;
-    const finalDept = dept === "Other" ? otherDept : dept;
-    const fullPhone = `+${countryCode} ${phoneNumber.trim()}`;
-
+    const fullPhone = `+${countryCode.replace(/\D/g, "") || "91"} ${cleanPhone}`;
     const socialLinks = {
       github: normalizeUrl(github),
       linkedin: normalizeUrl(linkedin),
       instagram: normalizeUrl(instagram),
-      portfolio: normalizeUrl(portfolio)
+      portfolio: normalizeUrl(portfolio),
     };
 
     confetti({
-      particleCount: 130,
-      spread: 85,
+      particleCount: 120,
+      spread: 80,
       origin: { y: 0.55 },
-      colors: ["#4285F4", "#EA4335", "#FBBC04", "#34A853"]
+      colors: ["#4285F4", "#EA4335", "#FBBC04", "#34A853"],
     });
 
     try {
-      const titleCaseName = toTitleCase(fullName);
+      const titleCaseName = toTitleCase(fullName.trim());
       await updateProfile(user, { displayName: titleCaseName });
-
       const userEmail = user.email ? user.email.toLowerCase() : "";
+      const isMaster = isAdminEmail(userEmail);
 
       await setDoc(
         doc(db, "users", user.uid),
@@ -180,888 +170,417 @@ export default function Onboarding({ user }: { user: User }) {
           displayName: titleCaseName,
           name: titleCaseName,
           department: finalDept,
-          graduationYear: parseInt(gradYear) || 2026,
+          graduationYear: parseInt(gradYear, 10) || 2026,
           phoneNumber: fullPhone,
           college: finalCollege,
           email: user.email,
           uid: user.uid,
           photoURL: user.photoURL,
-          role: isAdminEmail(userEmail) ? "admin" : "member",
-          is_admin: isAdminEmail(userEmail),
-          isAdmin: isAdminEmail(userEmail),
+          role: isMaster ? "admin" : "member",
+          is_admin: isMaster,
+          isAdmin: isMaster,
           socialLinks,
           onboardingCompleted: true,
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
         },
         { merge: true }
       );
 
-      // Link any prior manual event registrations
       if (userEmail) {
-        const partsQ = query(
-          collectionGroup(db, "participants"),
-          where("email", "==", userEmail),
-          where("userId", "==", "manual")
-        );
-        const partsSnap = await getDocs(partsQ);
-        await Promise.all(
-          partsSnap.docs.map(docSnap => updateDoc(docSnap.ref, { userId: user.uid }))
-        );
-
-        // Link any prior manual certificates
-        const certsQ = query(
-          collectionGroup(db, "issuedCertificates"),
-          where("recipientEmail", "==", userEmail),
-          where("userId", "==", "manual")
-        );
-        const certsSnap = await getDocs(certsQ);
-        await Promise.all(
-          certsSnap.docs.map(docSnap => updateDoc(docSnap.ref, { userId: user.uid }))
-        );
+        const [partsSnap, certsSnap] = await Promise.all([
+          getDocs(query(collectionGroup(db, "participants"), where("email", "==", userEmail), where("userId", "==", "manual"))),
+          getDocs(query(collectionGroup(db, "issuedCertificates"), where("recipientEmail", "==", userEmail), where("userId", "==", "manual"))),
+        ]);
+        await Promise.all([
+          ...partsSnap.docs.map((d) => updateDoc(d.ref, { userId: user.uid })),
+          ...certsSnap.docs.map((d) => updateDoc(d.ref, { userId: user.uid })),
+        ]);
       }
     } catch (error) {
       console.error("Onboarding error:", error);
+      setErrorMsg("Could not save your profile. Please check your connection and try again.");
       setSubmitting(false);
     }
   };
 
-  // Continuous organic horizontal wavy path across the canvas
-  const horizontalWavePath = "M -80,220 C 180,120 380,310 700,210 C 1020,110 1220,300 1680,190";
-  const horizontalWavePath2 = "M -80,250 C 200,160 400,340 720,240 C 1040,140 1240,330 1680,220";
+  const displayPreviewName = fullName.trim() || user.displayName || "GDG Member";
 
   return (
-    <div className="relative min-h-screen w-full bg-[#f5f1e4] text-[#2c2e2a] flex flex-col justify-between items-center py-6 sm:py-10 px-4 overflow-x-hidden overflow-y-auto">
-      
-      {/* 1. ATTRACTIVE STORYBOOK BACKGROUND ELEMENTS */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none">
-        {/* Soft Ambient Google Glows */}
-        <div className="absolute top-1/4 left-1/4 w-[480px] h-[480px] bg-[#4285F4]/6 rounded-full blur-[150px] -z-10" />
-        <div className="absolute bottom-1/4 right-1/4 w-[480px] h-[480px] bg-[#34A853]/6 rounded-full blur-[150px] -z-10" />
-        <div className="absolute top-2/3 left-1/3 w-[380px] h-[380px] bg-[#FBBC04]/5 rounded-full blur-[130px] -z-10" />
+    <div className="hero-sky relative flex min-h-dvh w-full flex-col justify-between overflow-x-hidden px-4 py-5 text-site-ink sm:px-6 sm:py-7">
+      <SkyClouds layout="page" />
 
-        {/* Floating Paper-Cut Storybook Clouds */}
-        <div className="absolute top-8 left-6 hidden lg:block opacity-65">
-          <PaperCutCloud scale={1} />
-        </div>
-        <div className="absolute bottom-12 right-8 hidden lg:block opacity-55">
-          <SmallCloud />
-        </div>
-
-        {/* Google Labs Organic Geometries framing the edges */}
-        <div className="absolute top-16 right-12 hidden md:block opacity-75">
-          <DaisyStarburst />
-        </div>
-        <div className="absolute bottom-20 left-12 hidden md:block opacity-70">
-          <BlueWavyRosette />
-        </div>
-        <div className="absolute top-1/2 left-8 -translate-y-1/2 hidden xl:block opacity-55">
-          <LimeClover />
-        </div>
-        <div className="absolute top-1/2 right-8 -translate-y-1/2 hidden xl:block opacity-60">
-          <CoralDonut />
-        </div>
-      </div>
-
-      {/* 2. CONTINUOUS HORIZONTAL LINE ANIMATION THROUGHOUT THE SECTIONS */}
-      <div className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden select-none">
-        <svg
-          className="w-full h-[420px] overflow-visible select-none opacity-90"
-          viewBox="0 0 1600 420"
-          preserveAspectRatio="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            {/* Brand continuous horizontal gradient */}
-            <linearGradient id="horizontalBrandGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#2ba0ff" />
-              <stop offset="30%" stopColor="#ff705d" />
-              <stop offset="68%" stopColor="#ffd600" />
-              <stop offset="100%" stopColor="#8ed462" />
-            </linearGradient>
-
-            {/* Soft glow filter for the horizontal stroke */}
-            <filter id="softHorizontalGlow" x="-20%" y="-30%" width="140%" height="160%">
-              <feGaussianBlur stdDeviation="7" result="blur" />
-              <feComposite in="SourceGraphic" in2="blur" operator="over" />
-            </filter>
-          </defs>
-
-          {/* Faint dashed secondary wave guide rail */}
-          <path
-            d={horizontalWavePath2}
-            fill="none"
-            stroke="#2c2e2a"
-            strokeWidth={3}
-            strokeDasharray="10 14"
-            strokeOpacity={0.06}
-            strokeLinecap="round"
-          />
-
-          {/* Faint dashed primary guide rail */}
-          <path
-            d={horizontalWavePath}
-            fill="none"
-            stroke="#2c2e2a"
-            strokeWidth={3}
-            strokeDasharray="10 14"
-            strokeOpacity={0.08}
-            strokeLinecap="round"
-          />
-
-          {/* Primary Continuous Horizontal Animated Line */}
-          <motion.path
-            d={horizontalWavePath}
-            fill="none"
-            stroke="url(#horizontalBrandGradient)"
-            strokeWidth={7.5}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            filter="url(#softHorizontalGlow)"
-            initial={{ pathLength: 0.14 }}
-            animate={{ pathLength: progressRatio }}
-            transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-          />
-
-          {/* Inner crisp stroke for definition */}
-          <motion.path
-            d={horizontalWavePath}
-            fill="none"
-            stroke="url(#horizontalBrandGradient)"
-            strokeWidth={4}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            initial={{ pathLength: 0.14 }}
-            animate={{ pathLength: progressRatio }}
-            transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-          />
-        </svg>
-      </div>
-
-      {/* Top Header Navigation Pill */}
-      <div className="relative z-10 w-full max-w-[480px] flex items-center justify-between pb-2 gap-2">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[50px] bg-[#ffffff] border border-[#d5d5d4] text-[13px] font-medium text-[#2c2e2a] shadow-xs">
-          <span className="w-2 h-2 rounded-full bg-[#8ed462]" />
-          <span>GDG on Campus</span>
-        </div>
-
+      {/* Top Glassmorphic Progress Header */}
+      <header className="relative z-10 mx-auto flex w-full max-w-[920px] flex-wrap items-center justify-between gap-3 rounded-full border border-white/80 bg-white/75 px-4 py-2.5 shadow-[0_10px_30px_-10px_rgb(15_23_42/0.15),inset_0_1px_0_rgb(255_255_255/0.95)] backdrop-blur-xl">
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-[50px] bg-[#ffffff] border border-[#d5d5d4] text-xs font-mono text-[#80827f] shadow-xs">
-            <span>{currentStepIndex + 1}</span>
-            <span className="text-[#d5d5d4]">/</span>
-            <span>{steps.length}</span>
-          </div>
-
-          {/* Exit & Switch Account Pill Button */}
-          <button
-            type="button"
-            onClick={handleExitAndSwitchAccount}
-            disabled={exiting}
-            className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[50px] bg-[#ffffff] hover:bg-[#eae5d7] text-xs font-medium text-[#80827f] hover:text-[#EA4335] border border-[#d5d5d4] transition-all shadow-xs cursor-pointer active:scale-95 disabled:opacity-50"
-            title={`Signed in as ${user.email}. Click to sign out.`}
-          >
-            <LogOut className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" />
-            <span>{exiting ? "Exiting..." : "Exit / Switch"}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* SINGLE CLEAN CARD (rounded-[36px], pure white #ffffff, border #e5e1d5) */}
-      <div className="relative z-10 w-full max-w-[480px] bg-[#ffffff] border border-[#e5e1d5] rounded-[36px] p-7 sm:p-9 shadow-xs my-auto">
-        
-        {/* Step Progress Dots in Card Header */}
-        <div className="flex items-center justify-between pb-5 mb-6 border-b border-[#e5e1d5]">
-          <div className="flex items-center gap-2.5">
-            <div className="p-1 rounded-[12px] bg-[#f5f1e4] border border-[#d5d5d4] flex items-center justify-center">
-              <GDGLogoMark size="sm" />
-            </div>
-            <span className="text-xs font-mono uppercase tracking-wider text-[#80827f]">Member Enrollment</span>
-          </div>
-          
-          <div className="flex items-center gap-1.5">
-            {steps.map((s, idx) => (
-              <span
-                key={s}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  idx === currentStepIndex
-                    ? "w-4 bg-[#ff705d]"
-                    : idx < currentStepIndex
-                    ? "w-1.5 bg-[#8ed462]"
-                    : "w-1.5 bg-[#d5d5d4]"
-                }`}
-              />
-            ))}
-          </div>
+          <GDGLogoMark width={30} height={18} />
+          <span className="text-[14px] tracking-tight text-site-ink">
+            <span className="font-bold">GDG</span>
+            <span className="font-semibold">AJCE</span>
+          </span>
         </div>
 
-        <AnimatePresence mode="wait">
-          
-          {/* 1. WELCOME STEP */}
-          {step === "welcome" && (
-            <motion.div
-              key="welcome"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.18 }}
-              className="space-y-6"
-            >
-              <div className="w-12 h-12 rounded-[20px] bg-[#f5f1e4] border border-[#d5d5d4] flex items-center justify-center text-[#ff705d]">
-                <Sparkles className="w-6 h-6" />
-              </div>
-
-              <div className="space-y-2">
-                <h2 className="text-2xl font-semibold text-[#2c2e2a] tracking-tight">
-                  Welcome to GDG AJCE
-                </h2>
-                <p className="text-[#80827f] text-sm leading-relaxed">
-                  Join our developer community at Amal Jyothi College of Engineering. Activate your official member credentials in under a minute.
-                </p>
-              </div>
-
-              {/* Feature Highlights with Proper Icons */}
-              <div className="p-4 rounded-[28px] bg-[#f5f1e4] border border-[#d5d5d4] space-y-2.5 text-xs text-[#80827f]">
-                <div className="flex items-center gap-2.5 text-[#2c2e2a] font-medium">
-                  <div className="w-6 h-6 rounded-full bg-white border border-[#d5d5d4] flex items-center justify-center text-[#2ba0ff] shrink-0">
-                    <Laptop className="w-3.5 h-3.5" />
-                  </div>
-                  <span>Hands-on workshops, hackathons & technical labs</span>
-                </div>
-                <div className="flex items-center gap-2.5 text-[#2c2e2a] font-medium">
-                  <div className="w-6 h-6 rounded-full bg-white border border-[#d5d5d4] flex items-center justify-center text-[#8ed462] shrink-0">
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                  </div>
-                  <span>Verified credentials & event participation badges</span>
-                </div>
-              </div>
-
-              <Button
-                onClick={nextStep}
+        {/* Interactive Step Pills */}
+        <div className="hidden items-center gap-1.5 sm:flex" aria-label="Onboarding progress">
+          {STEPS.map((s, i) => {
+            const done = i < currentIndex;
+            const active = i === currentIndex;
+            return (
+              <button
+                key={s.id}
                 type="button"
-                className="w-full h-12 rounded-xl bg-[#ff705d] hover:bg-[#ee6350] text-white text-sm font-semibold shadow-sm transition-all"
+                disabled={i > currentIndex}
+                onClick={() => i < currentIndex && goTo(i)}
+                className={cn(
+                  "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold transition-all",
+                  active && "bg-white text-site-ink shadow-xs",
+                  done && "text-site-ink/80 hover:bg-white/60 cursor-pointer",
+                  !active && !done && "text-site-muted/70 cursor-default"
+                )}
               >
-                <span>Get Started</span>
-                <ArrowRight className="w-4 h-4 ml-1.5" />
-              </Button>
-            </motion.div>
-          )}
+                <span
+                  className={cn(
+                    "h-2 w-2 rounded-full transition-all",
+                    active || done ? s.color : "bg-site-line",
+                    active && "w-4"
+                  )}
+                />
+                {s.label}
+              </button>
+            );
+          })}
+        </div>
 
-          {/* 2. NAME STEP */}
-          {step === "name" && (
-            <motion.div
-              key="name"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.18 }}
-              className="space-y-6"
-            >
-              <div className="w-12 h-12 rounded-2xl bg-[#f5f1e4] border border-[#d5d5d4] flex items-center justify-center text-[#2ba0ff]">
-                <UserIcon className="w-6 h-6" />
-              </div>
+        <button
+          type="button"
+          onClick={handleExitAndSwitchAccount}
+          disabled={exiting}
+          className="inline-flex items-center gap-1.5 rounded-full border border-site-line bg-white/80 px-3 py-1.5 text-[12px] font-semibold text-site-ink transition-colors hover:bg-white"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">{exiting ? "Signing out..." : "Switch account"}</span>
+        </button>
+      </header>
 
-              <div className="space-y-1.5">
-                <h2 className="text-2xl font-semibold text-[#2c2e2a] tracking-tight">
-                  What is your full name?
-                </h2>
-                <p className="text-[#80827f] text-xs">
-                  This will be printed on official event certificates and member records.
-                </p>
-              </div>
+      {/* Center Interactive Card + Mascot */}
+      <main className="relative z-10 mx-auto my-auto flex w-full max-w-[920px] flex-col items-center gap-6 py-6 lg:flex-row lg:items-center lg:justify-center">
+        <div className="w-full max-w-[560px]" onKeyDown={handleKeyDown}>
+          <div className="site-card relative overflow-hidden border border-white/90 bg-white/95 p-6 shadow-[0_24px_60px_-15px_rgb(15_23_42/0.18)] backdrop-blur-xl sm:p-8">
+            {/* Mobile Step Counter */}
+            <div className="mb-5 flex items-center justify-between sm:hidden">
+              <Badge variant="tag-blue">
+                Step {currentIndex + 1} of {STEPS.length}
+              </Badge>
+              <span className="text-[12px] font-semibold text-site-muted">{STEPS[currentIndex].label}</span>
+            </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="onboarding-fullname" className="text-xs font-medium text-[#80827f]">
-                  Full Name
-                </Label>
-                <div className="relative">
-                  <UserIcon className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#80827f] pointer-events-none" />
-                  <Input
-                    id="onboarding-fullname"
-                    type="text"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && fullName.trim() && nextStep()}
-                    placeholder="e.g. Alex Morgan"
-                    autoFocus
-                    className="pl-10 h-11 bg-white rounded-xl border-[#d5d5d4] text-sm text-[#2c2e2a]"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={prevStep}
-                  className="h-11 px-5 rounded-xl border-[#d5d5d4] bg-white hover:bg-[#f5f1e4] text-[#2c2e2a]"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                </Button>
-                <Button
-                  type="button"
-                  onClick={nextStep}
-                  disabled={!fullName.trim()}
-                  className="flex-1 h-11 rounded-xl bg-[#2c2e2a] hover:bg-[#1f201d] text-white text-sm font-semibold shadow-sm"
-                >
-                  <span>Continue</span>
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-              </div>
-            </motion.div>
-          )}
-
-          {/* 3. CONTACT STEP */}
-          {step === "contact" && (
-            <motion.div
-              key="contact"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.18 }}
-              className="space-y-6"
-            >
-              <div className="w-12 h-12 rounded-2xl bg-[#f5f1e4] border border-[#d5d5d4] flex items-center justify-center text-[#8ed462]">
-                <Phone className="w-6 h-6" />
-              </div>
-
-              <div className="space-y-1.5">
-                <h2 className="text-2xl font-semibold text-[#2c2e2a] tracking-tight">
-                  Your contact number
-                </h2>
-                <p className="text-[#80827f] text-xs">
-                  For WhatsApp community updates and event coordination.
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="onboarding-phone" className="text-xs font-medium text-[#80827f]">
-                  Phone Number
-                </Label>
-                <div className="flex items-center gap-2">
-                  <span className="h-11 px-3.5 rounded-xl bg-[#f5f1e4] border border-[#d5d5d4] text-xs font-mono font-bold text-[#2c2e2a] flex items-center shrink-0">
-                    +{countryCode}
-                  </span>
-                  <div className="relative flex-1">
-                    <Phone className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#80827f] pointer-events-none" />
-                    <Input
-                      id="onboarding-phone"
-                      type="tel"
-                      value={phoneNumber}
-                      onChange={(e) => setPhoneNumber(e.target.value.replace(/[^0-9]/g, ""))}
-                      onKeyDown={(e) => e.key === "Enter" && phoneNumber.length >= 10 && nextStep()}
-                      placeholder="9876543210"
-                      maxLength={10}
-                      autoFocus
-                      className="pl-10 h-11 bg-white rounded-xl border-[#d5d5d4] text-sm text-[#2c2e2a]"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={prevStep}
-                  className="h-11 px-5 rounded-xl border-[#d5d5d4] bg-white hover:bg-[#f5f1e4] text-[#2c2e2a]"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                </Button>
-                <Button
-                  type="button"
-                  onClick={nextStep}
-                  disabled={!phoneNumber.trim() || phoneNumber.length < 10}
-                  className="flex-1 h-11 rounded-xl bg-[#2c2e2a] hover:bg-[#1f201d] text-white text-sm font-semibold shadow-sm"
-                >
-                  <span>Continue</span>
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-              </div>
-            </motion.div>
-          )}
-
-          {/* 4. CAMPUS STEP */}
-          {step === "college" && (
-            <motion.div
-              key="college"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.18 }}
-              className="space-y-6"
-            >
-              <div className="w-12 h-12 rounded-2xl bg-[#f5f1e4] border border-[#d5d5d4] flex items-center justify-center text-[#ffd600]">
-                <Building2 className="w-6 h-6" />
-              </div>
-
-              <div className="space-y-1.5">
-                <h2 className="text-2xl font-semibold text-[#2c2e2a] tracking-tight">
-                  Your campus
-                </h2>
-                <p className="text-[#80827f] text-xs">
-                  Select your current educational institution.
-                </p>
-              </div>
-
-              <div className="space-y-2.5">
-                {COLLEGES.map((c) => {
-                  const isSelected = college === c;
-                  const isHost = c === "Amal Jyothi College of Engineering";
-                  return (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => setCollege(c)}
-                      className={`w-full p-3.5 rounded-2xl border text-left transition-all flex items-center justify-between cursor-pointer ${
-                        isSelected
-                          ? "bg-[#2c2e2a] text-[#ffffff] border-[#2c2e2a] shadow-xs"
-                          : "bg-[#ffffff] border-[#d5d5d4] hover:bg-[#f5f1e4] text-[#2c2e2a]"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                          isSelected ? "bg-white/10 text-white" : "bg-[#f5f1e4] text-[#2c2e2a]"
-                        }`}>
-                          {isHost ? <Building2 className="w-4 h-4" /> : <School className="w-4 h-4" />}
-                        </div>
-                        <div>
-                          <p className="text-sm font-semibold">{c}</p>
-                          <p className={`text-xs ${isSelected ? "text-gray-300" : "text-[#80827f]"}`}>
-                            {isHost ? "Host Chapter Campus" : "External Institution"}
-                          </p>
-                        </div>
+            <AnimatePresence mode="wait" custom={direction}>
+              <motion.div
+                key={step}
+                custom={direction}
+                initial={{ opacity: 0, x: direction * 24 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: direction * -24 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {step === "welcome" && (
+                  <div className="space-y-5">
+                    <div className="flex items-center gap-4">
+                      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-white bg-tag-yellow shadow-sm ring-4 ring-site-wash">
+                        <Portrait name={displayPreviewName} src={user.photoURL ?? undefined} alt="" initialsClassName="text-[22px]" />
                       </div>
-                      <div className={`w-5 h-5 rounded-full border flex items-center justify-center transition-all ${
-                        isSelected ? "border-white bg-[#8ed462] text-[#2c2e2a]" : "border-[#d5d5d4]"
-                      }`}>
-                        {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                      <div className="min-w-0">
+                        <Badge variant="tag-green" className="mb-1">
+                          <Sparkles className="mr-1 h-3 w-3" /> Welcome aboard
+                        </Badge>
+                        <h1 className="site-title text-[26px] leading-tight sm:text-[32px]">
+                          Let&apos;s set up your pass.
+                        </h1>
+                        <p className="truncate text-[13px] text-site-muted">{user.email}</p>
                       </div>
-                    </button>
-                  );
-                })}
+                    </div>
 
-                {college === "Other" && (
-                  <div className="pt-1">
-                    <Label htmlFor="onboarding-other-college" className="text-xs font-medium text-[#80827f] mb-1.5 block">
-                      College Name
-                    </Label>
-                    <div className="relative">
-                      <School className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#80827f] pointer-events-none" />
+                    <div className="space-y-2">
+                      <label htmlFor="onboarding-name" className="text-[14px] font-semibold text-site-ink">
+                        Your full name (printed on certificates)
+                      </label>
                       <Input
-                        id="onboarding-other-college"
-                        type="text"
+                        id="onboarding-name"
+                        autoFocus
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        placeholder="e.g. Karthik Sambhu"
+                        className="h-12 border-site-line bg-site-wash/50 text-[16px] font-medium focus-visible:border-g-blue focus-visible:bg-white"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {step === "campus" && (
+                  <div className="space-y-5">
+                    <div>
+                      <Badge variant="tag-red" className="mb-2">Campus &amp; Contact</Badge>
+                      <h2 className="site-title text-[26px] leading-tight sm:text-[30px]">Where are you studying?</h2>
+                      <p className="mt-1 text-[14px] text-site-body">Used for event check-ins and WhatsApp updates.</p>
+                    </div>
+
+                    <div className="grid gap-2.5 sm:grid-cols-2">
+                      {[
+                        { value: "Amal Jyothi College of Engineering", label: "Amal Jyothi (AJCE)", sub: "Home chapter" },
+                        { value: "Other", label: "Another College", sub: "Guest / external" },
+                      ].map((opt) => {
+                        const selected = college === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => setCollege(opt.value)}
+                            className={cn(
+                              "flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all",
+                              selected
+                                ? "border-g-blue bg-tag-blue/40 ring-2 ring-g-blue/20"
+                                : "border-site-line bg-site-wash/40 hover:bg-site-wash"
+                            )}
+                          >
+                            <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl", selected ? "bg-g-blue text-white" : "bg-white text-site-ink")}>
+                              <Building2 className="h-4 w-4" />
+                            </span>
+                            <span className="min-w-0">
+                              <span className="block truncate text-[14px] font-semibold text-site-ink">{opt.label}</span>
+                              <span className="block text-[12px] text-site-muted">{opt.sub}</span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {college === "Other" && (
+                      <Input
                         value={otherCollege}
                         onChange={(e) => setOtherCollege(e.target.value)}
-                        placeholder="Enter campus / college name"
-                        className="pl-10 h-11 bg-white rounded-xl border-[#d5d5d4] text-sm text-[#2c2e2a]"
-                        autoFocus
+                        placeholder="Enter your college name"
+                        className="h-11 border-site-line bg-site-wash/50 text-[15px]"
                       />
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex items-center gap-3 pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={prevStep}
-                  className="h-11 px-5 rounded-xl border-[#d5d5d4] bg-white hover:bg-[#f5f1e4] text-[#2c2e2a]"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                </Button>
-                <Button
-                  type="button"
-                  onClick={nextStep}
-                  disabled={college === "Other" && !otherCollege.trim()}
-                  className="flex-1 h-11 rounded-xl bg-[#2c2e2a] hover:bg-[#1f201d] text-white text-sm font-semibold shadow-sm"
-                >
-                  <span>Continue</span>
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-              </div>
-            </motion.div>
-          )}
-
-          {/* 5. ACADEMIC STEP */}
-          {step === "academic" && (
-            <motion.div
-              key="academic"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.18 }}
-              className="space-y-6"
-            >
-              <div className="w-12 h-12 rounded-2xl bg-[#f5f1e4] border border-[#d5d5d4] flex items-center justify-center text-[#ff705d]">
-                <GraduationCap className="w-6 h-6" />
-              </div>
-
-              <div className="space-y-1.5">
-                <h2 className="text-2xl font-semibold text-[#2c2e2a] tracking-tight">
-                  Academic details
-                </h2>
-                <p className="text-[#80827f] text-xs">
-                  Your engineering discipline and expected graduation year.
-                </p>
-              </div>
-
-              <div className="space-y-3">
-                {/* Department dropdown */}
-                <div className="space-y-1.5" ref={deptDropdownRef}>
-                  <Label className="text-xs font-medium text-[#80827f]">Department / Major</Label>
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() => setShowDeptDropdown(!showDeptDropdown)}
-                      className="w-full flex items-center justify-between bg-white border border-[#d5d5d4] hover:border-[#2c2e2a]/40 rounded-xl px-4 py-2.5 text-left text-sm font-medium text-[#2c2e2a] transition-all cursor-pointer shadow-xs focus:ring-2 focus:ring-[#4285F4]/30"
-                    >
-                      <div className="flex items-center gap-2.5 truncate">
-                        <GraduationCap className="w-4 h-4 text-[#80827f] shrink-0" />
-                        <span className={dept ? "text-[#2c2e2a] font-medium" : "text-[#80827f]"}>
-                          {dept || "Select Department Track"}
-                        </span>
-                      </div>
-                      <ChevronDown className={`w-4 h-4 text-[#80827f] shrink-0 transition-transform duration-200 ${showDeptDropdown ? "rotate-180" : ""}`} />
-                    </button>
-
-                    {showDeptDropdown && (
-                      <div 
-                        data-lenis-prevent="true"
-                        onWheel={(e) => e.stopPropagation()}
-                        onTouchMove={(e) => e.stopPropagation()}
-                        className="absolute top-full mt-2 left-0 right-0 max-h-60 overflow-y-auto overscroll-contain bg-white border border-[#d5d5d4] rounded-2xl p-1.5 z-50 shadow-xl space-y-1 touch-pan-y"
-                        style={{ 
-                          scrollbarWidth: "thin", 
-                          scrollbarColor: "#d5d5d4 transparent",
-                          WebkitOverflowScrolling: "touch"
-                        }}
-                      >
-                        {DEPARTMENTS.map((d) => (
-                          <button
-                            key={d}
-                            type="button"
-                            onClick={() => {
-                              setDept(d);
-                              setShowDeptDropdown(false);
-                            }}
-                            className={`w-full px-3 py-2 rounded-xl text-left text-xs font-medium transition cursor-pointer flex items-center justify-between ${
-                              dept === d ? "bg-[#2c2e2a] text-white" : "text-[#2c2e2a] hover:bg-[#f5f1e4]"
-                            }`}
-                          >
-                            <span>{d}</span>
-                            {dept === d && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                          </button>
-                        ))}
-                      </div>
                     )}
-                  </div>
-                </div>
 
-                {dept === "Other" && (
-                  <div className="space-y-1.5">
-                    <Label htmlFor="onboarding-other-dept" className="text-xs font-medium text-[#80827f]">Specify Department</Label>
-                    <div className="relative">
-                      <Code className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#80827f] pointer-events-none" />
-                      <Input
-                        id="onboarding-other-dept"
-                        type="text"
-                        value={otherDept}
-                        onChange={(e) => setOtherDept(e.target.value)}
-                        placeholder="Specify department name"
-                        className="pl-10 h-11 bg-white rounded-xl border-[#d5d5d4] text-sm text-[#2c2e2a]"
-                        autoFocus
-                      />
+                    <div className="space-y-2">
+                      <label htmlFor="onboarding-phone" className="text-[14px] font-semibold text-site-ink">
+                        WhatsApp / Phone number
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <div className="flex h-12 items-center gap-1 rounded-xl border border-site-line bg-site-wash px-3 text-[14px] font-semibold text-site-ink">
+                          <Phone className="h-3.5 w-3.5 text-site-muted" />
+                          <span>+</span>
+                          <input
+                            aria-label="Country code"
+                            value={countryCode}
+                            onChange={(e) => setCountryCode(e.target.value.replace(/\D/g, "").slice(0, 3))}
+                            className="w-7 bg-transparent text-center outline-none"
+                          />
+                        </div>
+                        <Input
+                          id="onboarding-phone"
+                          type="tel"
+                          value={phoneNumber}
+                          onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, "").slice(0, 12))}
+                          placeholder="98765 43210"
+                          className="h-12 flex-1 border-site-line bg-site-wash/50 text-[16px] font-medium focus-visible:border-g-blue focus-visible:bg-white"
+                        />
+                        {cleanPhone.length >= 10 && (
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-tag-green text-play-green">
+                            <Check className="h-4 w-4" />
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
                 )}
 
-                {/* Graduation Year */}
-                <div className="space-y-1.5">
-                  <Label htmlFor="onboarding-gradyear" className="text-xs font-medium text-[#80827f]">Graduation Year</Label>
-                  <div className="relative">
-                    <Calendar className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#80827f] pointer-events-none" />
-                    <Input
-                      id="onboarding-gradyear"
-                      type="number"
-                      value={gradYear}
-                      onChange={(e) => setGradYear(e.target.value)}
-                      placeholder="e.g. 2027"
-                      min={2020}
-                      max={2035}
-                      className="pl-10 h-11 bg-white rounded-xl border-[#d5d5d4] text-sm text-[#2c2e2a]"
-                    />
-                  </div>
-                </div>
-              </div>
+                {step === "academic" && (
+                  <div className="space-y-5">
+                    <div>
+                      <Badge variant="tag-yellow" className="mb-2">Academics</Badge>
+                      <h2 className="site-title text-[26px] leading-tight sm:text-[30px]">Branch &amp; batch</h2>
+                      <p className="mt-1 text-[14px] text-site-body">Tap to pick your department and graduation year.</p>
+                    </div>
 
-              <div className="flex items-center gap-3 pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={prevStep}
-                  className="h-11 px-5 rounded-xl border-[#d5d5d4] bg-white hover:bg-[#f5f1e4] text-[#2c2e2a]"
-                >
-                  <ArrowLeft className="w-4 h-4" />
+                    <div className="space-y-2">
+                      <span className="text-[13px] font-semibold text-site-ink">Department</span>
+                      <div className="flex flex-wrap gap-2">
+                        {DEPARTMENTS.map((d) => {
+                          const selected = dept === d.value;
+                          return (
+                            <button
+                              key={d.value}
+                              type="button"
+                              onClick={() => setDept(d.value)}
+                              className={cn(
+                                "rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition-all",
+                                selected
+                                  ? "border-g-blue bg-g-blue text-white shadow-xs"
+                                  : "border-site-line bg-site-wash/60 text-site-ink hover:bg-site-fill"
+                              )}
+                            >
+                              {d.short}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {dept === "Other" && (
+                        <Input
+                          value={otherDept}
+                          onChange={(e) => setOtherDept(e.target.value)}
+                          placeholder="Enter your department"
+                          className="mt-2 h-11 border-site-line bg-site-wash/50 text-[14px]"
+                        />
+                      )}
+                    </div>
+
+                    <div className="space-y-2">
+                      <span className="text-[13px] font-semibold text-site-ink">Graduation year</span>
+                      <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                        {GRAD_YEARS.map((yr) => {
+                          const selected = gradYear === yr;
+                          return (
+                            <button
+                              key={yr}
+                              type="button"
+                              onClick={() => setGradYear(yr)}
+                              className={cn(
+                                "rounded-xl border py-2.5 text-[14px] font-bold tabular-nums transition-all",
+                                selected
+                                  ? "border-g-green bg-tag-green text-site-ink ring-2 ring-g-green/30"
+                                  : "border-site-line bg-site-wash/60 text-site-ink hover:bg-site-fill"
+                              )}
+                            >
+                              {yr}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {step === "links" && (
+                  <div className="space-y-4">
+                    <div>
+                      <Badge variant="tag-green" className="mb-2">Optional</Badge>
+                      <h2 className="site-title text-[26px] leading-tight sm:text-[30px]">Developer links</h2>
+                      <p className="mt-1 text-[14px] text-site-body">Connect your profiles or skip and add them later.</p>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {[
+                        { icon: FaGithub, label: "GitHub", value: github, set: setGithub, placeholder: "github.com/you" },
+                        { icon: FaLinkedin, label: "LinkedIn", value: linkedin, set: setLinkedin, placeholder: "linkedin.com/in/you" },
+                        { icon: FaInstagram, label: "Instagram", value: instagram, set: setInstagram, placeholder: "instagram.com/you" },
+                        { icon: FaGlobe, label: "Portfolio", value: portfolio, set: setPortfolio, placeholder: "yoursite.dev" },
+                      ].map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <div key={item.label} className="space-y-1.5">
+                            <label className="flex items-center gap-1.5 text-[13px] font-semibold text-site-ink">
+                              <Icon className="h-3.5 w-3.5 text-site-muted" /> {item.label}
+                            </label>
+                            <Input
+                              value={item.value}
+                              onChange={(e) => item.set(e.target.value)}
+                              placeholder={item.placeholder}
+                              className="h-11 border-site-line bg-site-wash/50 text-[14px] focus-visible:border-g-blue focus-visible:bg-white"
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {step === "review" && (
+                  <div className="space-y-5">
+                    <div>
+                      <Badge variant="tag-blue" className="mb-2">Ready to launch</Badge>
+                      <h2 className="site-title text-[26px] leading-tight sm:text-[30px]">Your GDG Member Pass</h2>
+                    </div>
+
+                    <div className="rounded-site-card border border-site-line bg-gradient-to-br from-site-wash via-white to-tag-blue/35 p-5 shadow-xs">
+                      <div className="flex items-center gap-4">
+                        <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-white bg-tag-yellow shadow-sm">
+                          <Portrait name={displayPreviewName} src={user.photoURL ?? undefined} alt="" initialsClassName="text-[20px]" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[18px] font-bold text-site-ink">{toTitleCase(displayPreviewName)}</p>
+                          <p className="truncate text-[13px] text-site-muted">{user.email}</p>
+                        </div>
+                        <Badge variant="tag-green">Member</Badge>
+                      </div>
+
+                      <div className="mt-4 grid gap-2 border-t border-site-line pt-4 text-[13px] sm:grid-cols-2">
+                        <div className="flex items-center gap-2 text-site-body">
+                          <Building2 className="h-4 w-4 shrink-0 text-g-blue" />
+                          <span className="truncate font-medium text-site-ink">{finalCollege}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-site-body">
+                          <GraduationCap className="h-4 w-4 shrink-0 text-g-green" />
+                          <span className="truncate font-medium text-site-ink">{finalDept} · {gradYear}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+
+            {errorMsg && (
+              <p role="alert" className="mt-4 text-[13px] font-semibold text-g-red">
+                {errorMsg}
+              </p>
+            )}
+
+            {/* Footer Controls */}
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-site-line pt-5">
+              {currentIndex > 0 ? (
+                <Button type="button" variant="frame" size="square" onClick={prevStep} disabled={submitting}>
+                  <ArrowLeft className="h-4 w-4" /> Back
                 </Button>
-                <Button
-                  type="button"
-                  onClick={nextStep}
-                  disabled={!dept || !gradYear || (dept === "Other" && !otherDept.trim())}
-                  className="flex-1 h-11 rounded-xl bg-[#2c2e2a] hover:bg-[#1f201d] text-white text-sm font-semibold shadow-sm"
-                >
-                  <span>Continue</span>
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-              </div>
-            </motion.div>
-          )}
+              ) : (
+                <span className="text-[12px] font-medium text-site-muted">Takes ~30 seconds</span>
+              )}
 
-          {/* 6. ONLINE PRESENCE STEP */}
-          {step === "presence" && (
-            <motion.div
-              key="presence"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.18 }}
-              className="space-y-5"
-            >
-              <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-2xl bg-[#f5f1e4] border border-[#d5d5d4] flex items-center justify-center text-[#2ba0ff]">
-                  <Link2 className="w-6 h-6" />
-                </div>
-
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={skipPresence}
-                  className="text-xs font-medium text-[#80827f] hover:text-[#2c2e2a] h-8 px-3 rounded-lg"
-                >
-                  <span>Skip for now</span>
-                  <ArrowRight className="w-3.5 h-3.5 ml-1" />
-                </Button>
-              </div>
-
-              <div className="space-y-1">
-                <h2 className="text-2xl font-semibold text-[#2c2e2a] tracking-tight">
-                  Developer links
-                </h2>
-                <p className="text-[#80827f] text-xs">
-                  Optional · Showcase your GitHub, LinkedIn, or portfolio.
-                </p>
-              </div>
-
-              <div className="space-y-2.5 pt-1">
-                {/* GitHub */}
-                <div className="relative">
-                  <div className="w-6 h-6 rounded-lg bg-[#2c2e2a] flex items-center justify-center text-white absolute left-3 top-1/2 -translate-y-1/2">
-                    <FaGithub className="w-3.5 h-3.5" />
-                  </div>
-                  <Input
-                    type="text"
-                    value={github}
-                    onChange={(e) => setGithub(e.target.value)}
-                    placeholder="GitHub username or profile URL"
-                    className="pl-12 h-11 bg-white rounded-xl border-[#d5d5d4] text-sm text-[#2c2e2a]"
-                  />
-                </div>
-
-                {/* LinkedIn */}
-                <div className="relative">
-                  <div className="w-6 h-6 rounded-lg bg-[#0A66C2] flex items-center justify-center text-white absolute left-3 top-1/2 -translate-y-1/2">
-                    <FaLinkedin className="w-3.5 h-3.5" />
-                  </div>
-                  <Input
-                    type="text"
-                    value={linkedin}
-                    onChange={(e) => setLinkedin(e.target.value)}
-                    placeholder="LinkedIn profile or handle"
-                    className="pl-12 h-11 bg-white rounded-xl border-[#d5d5d4] text-sm text-[#2c2e2a]"
-                  />
-                </div>
-
-                {/* Instagram */}
-                <div className="relative">
-                  <div className="w-6 h-6 rounded-lg bg-[#E4405F] flex items-center justify-center text-white absolute left-3 top-1/2 -translate-y-1/2">
-                    <FaInstagram className="w-3.5 h-3.5" />
-                  </div>
-                  <Input
-                    type="text"
-                    value={instagram}
-                    onChange={(e) => setInstagram(e.target.value)}
-                    placeholder="Instagram handle"
-                    className="pl-12 h-11 bg-white rounded-xl border-[#d5d5d4] text-sm text-[#2c2e2a]"
-                  />
-                </div>
-
-                {/* Portfolio */}
-                <div className="relative">
-                  <div className="w-6 h-6 rounded-lg bg-[#2ba0ff] flex items-center justify-center text-white absolute left-3 top-1/2 -translate-y-1/2">
-                    <FaGlobe className="w-3.5 h-3.5" />
-                  </div>
-                  <Input
-                    type="text"
-                    value={portfolio}
-                    onChange={(e) => setPortfolio(e.target.value)}
-                    placeholder="Portfolio or personal website URL"
-                    className="pl-12 h-11 bg-white rounded-xl border-[#d5d5d4] text-sm text-[#2c2e2a]"
-                  />
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="space-y-2 pt-2">
-                <div className="flex items-center gap-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={prevStep}
-                    className="h-11 px-5 rounded-xl border-[#d5d5d4] bg-white hover:bg-[#f5f1e4] text-[#2c2e2a]"
-                  >
-                    <ArrowLeft className="w-4 h-4" />
+              <div className="flex items-center gap-2">
+                {step === "links" && (
+                  <Button type="button" variant="frame" size="square" onClick={() => goTo(currentIndex + 1)}>
+                    Skip
                   </Button>
-                  <Button
-                    type="button"
-                    onClick={nextStep}
-                    className="flex-1 h-11 rounded-xl bg-[#2c2e2a] hover:bg-[#1f201d] text-white text-sm font-semibold shadow-sm"
-                  >
-                    <span>Save & Review</span>
-                    <ArrowRight className="w-4 h-4 ml-2" />
+                )}
+
+                {step !== "review" ? (
+                  <Button type="button" variant="blue" size="square" onClick={nextStep} disabled={!canProceed}>
+                    Continue <ArrowRight className="h-4 w-4" />
                   </Button>
-                </div>
-
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={skipPresence}
-                  className="w-full h-8 text-xs text-[#80827f] hover:text-[#2c2e2a] font-medium"
-                >
-                  <span>Skip for now · I&apos;ll link these later</span>
-                </Button>
+                ) : (
+                  <Button type="button" variant="green" size="square" onClick={handleSubmit} disabled={submitting}>
+                    {submitting ? "Launching..." : "Complete & Enter"} <Sparkles className="h-4 w-4" />
+                  </Button>
+                )}
               </div>
-            </motion.div>
-          )}
-
-          {/* 7. REVIEW STEP */}
-          {step === "review" && (
-            <motion.div
-              key="review"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.18 }}
-              className="space-y-6"
-            >
-              <div className="w-12 h-12 rounded-2xl bg-[#f5f1e4] border border-[#d5d5d4] flex items-center justify-center text-[#8ed462]">
-                <CheckCircle2 className="w-6 h-6" />
-              </div>
-
-              <div className="space-y-1.5">
-                <h2 className="text-2xl font-semibold text-[#2c2e2a] tracking-tight">
-                  Confirm credentials
-                </h2>
-                <p className="text-[#80827f] text-xs">
-                  Review your information to complete chapter activation.
-                </p>
-              </div>
-
-              {/* Review summary box */}
-              <div className="p-4 rounded-2xl bg-[#faf9f6] border border-[#d5d5d4] space-y-2.5 text-xs">
-                <div className="flex items-center justify-between border-b border-[#e5e1d5] pb-2">
-                  <div className="flex items-center gap-2 text-[#80827f]">
-                    <UserIcon className="w-3.5 h-3.5" />
-                    <span>Member Name</span>
-                  </div>
-                  <span className="font-semibold text-[#2c2e2a]">{toTitleCase(fullName)}</span>
-                </div>
-
-                <div className="flex items-center justify-between border-b border-[#e5e1d5] pb-2">
-                  <div className="flex items-center gap-2 text-[#80827f]">
-                    <Phone className="w-3.5 h-3.5" />
-                    <span>Phone</span>
-                  </div>
-                  <span className="font-mono font-semibold text-[#2c2e2a]">+{countryCode} {phoneNumber}</span>
-                </div>
-
-                <div className="flex items-center justify-between border-b border-[#e5e1d5] pb-2">
-                  <div className="flex items-center gap-2 text-[#80827f]">
-                    <Building2 className="w-3.5 h-3.5" />
-                    <span>Campus</span>
-                  </div>
-                  <span className="font-semibold text-[#2c2e2a] truncate max-w-[200px]">
-                    {college === "Other" ? otherCollege : college}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between border-b border-[#e5e1d5] pb-2">
-                  <div className="flex items-center gap-2 text-[#80827f]">
-                    <GraduationCap className="w-3.5 h-3.5" />
-                    <span>Academic</span>
-                  </div>
-                  <span className="font-semibold text-[#2c2e2a] truncate max-w-[200px]">
-                    {dept === "Other" ? otherDept : dept} ({gradYear})
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-[#80827f]">
-                    <Link2 className="w-3.5 h-3.5" />
-                    <span>Profiles</span>
-                  </div>
-                  <span className="font-semibold text-[#2c2e2a]">
-                    {(github || linkedin || instagram || portfolio) ? "Linked" : "None (can add later)"}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={prevStep}
-                  disabled={submitting}
-                  className="h-11 px-5 rounded-xl border-[#d5d5d4] bg-white hover:bg-[#f5f1e4] text-[#2c2e2a]"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                </Button>
-                <Button
-                  type="button"
-                  onClick={handleSubmit}
-                  disabled={submitting}
-                  className="flex-1 h-11 rounded-xl bg-[#ff705d] hover:bg-[#ee6350] text-white text-sm font-semibold shadow-sm"
-                >
-                  <span>{submitting ? "Activating..." : "Complete Setup"}</span>
-                  <Check className="w-4 h-4 ml-2" />
-                </Button>
-              </div>
-            </motion.div>
-          )}
-
-        </AnimatePresence>
-      </div>
-
-      {/* Bottom Subtle Footer Brand & Account Switch Link */}
-      <div className="relative z-10 w-full max-w-[480px] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#80827f] font-mono pt-4 text-center sm:text-left">
-        <div className="flex items-center gap-1.5">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#8ed462] shrink-0" />
-          <span>Amal Jyothi College of Engineering</span>
+            </div>
+          </div>
         </div>
 
-        <div className="flex items-center gap-1.5 text-[11px]">
-          <span className="truncate max-w-[150px] text-[#2c2e2a] font-medium">{user.email}</span>
-          <span className="text-[#d5d5d4]">•</span>
-          <button
-            type="button"
-            onClick={handleExitAndSwitchAccount}
-            disabled={exiting}
-            className="text-[#EA4335] hover:underline cursor-pointer font-sans font-medium disabled:opacity-50"
-          >
-            {exiting ? "Signing out..." : "Sign out & Exit"}
-          </button>
+        {/* Mascot Guide on Desktop */}
+        <div className="hidden lg:block">
+          <Mascot
+            mood={step === "review" ? "love" : "wave"}
+            lines={MASCOT_TIPS[step]}
+            className="w-[230px]"
+          />
         </div>
-      </div>
+      </main>
 
+      <div className="pointer-events-none relative z-0 h-10" aria-hidden>
+        <CloudBank />
+      </div>
     </div>
   );
 }
