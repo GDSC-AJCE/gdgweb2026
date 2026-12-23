@@ -25,8 +25,13 @@ import {
 
 const COLLECTION_PREVIEW = 4;
 const COLLECTIONS = [
-  { key: "workshop", kicker: "Collection", title: "Workshops & study jams", tag: "tag-green" as const },
-  { key: "hackathon", kicker: "Collection", title: "Hackathons & sprints", tag: "tag-red" as const },
+  {
+    key: "events-hackathons",
+    keywords: ["workshop", "study jam", "hackathon", "sprint", "event"],
+    kicker: "Collection",
+    title: "Workshops, hackathons & events",
+    tag: "tag-green" as const,
+  },
 ];
 
 interface LightboxState {
@@ -68,9 +73,15 @@ export default function GalleryPage() {
   );
   const collections = useMemo(
     () =>
-      COLLECTIONS.map((c) => ({ ...c, items: matchCollection(galleryImages, c.key) })).filter(
-        (c) => c.items.length > 0
-      ),
+      COLLECTIONS.map((c) => {
+        const matched = new Map<string, GalleryMemory>();
+        for (const kw of c.keywords) {
+          for (const item of matchCollection(galleryImages, kw)) {
+            matched.set(item.id, item);
+          }
+        }
+        return { ...c, items: Array.from(matched.values()) };
+      }).filter((c) => c.items.length > 0),
     [galleryImages]
   );
 
