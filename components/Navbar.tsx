@@ -153,15 +153,20 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="pointer-events-none sticky top-0 z-40 h-[72px] w-full px-3 pt-2.5 sm:px-6">
+      <header
+        className={cn(
+          "pointer-events-none sticky top-0 z-40 h-[72px] w-full transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+          scrolled ? "px-3 pt-2.5 sm:px-6" : "px-0 pt-0"
+        )}
+      >
         <div
           data-state={pillState}
           className={cn(
-            "nav-pill mx-auto flex h-[56px] max-w-[1160px] items-center justify-between rounded-full border border-white/80 bg-gradient-to-b from-white/75 via-white/60 to-white/50 px-3 pl-4 backdrop-blur-2xl backdrop-saturate-[180%] transition-[background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:px-3.5 sm:pl-5",
+            "nav-pill mx-auto flex items-center justify-between border transition-[max-width,height,padding,border-radius,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
             isShown ? "pointer-events-auto" : "pointer-events-none",
             scrolled
-              ? "shadow-[0_12px_36px_-10px_rgb(15_23_42/0.22),0_0_0_1px_rgb(20_20_20/0.07),inset_0_1.5px_0_rgb(255_255_255/0.95)]"
-              : "shadow-[0_8px_28px_-10px_rgb(15_23_42/0.16),0_0_0_1px_rgb(20_20_20/0.06),inset_0_1.5px_0_rgb(255_255_255/0.95)]"
+              ? "h-[56px] max-w-[1160px] rounded-full border-white/80 bg-gradient-to-b from-white/75 via-white/60 to-white/50 px-3 pl-4 shadow-[0_12px_36px_-10px_rgb(15_23_42/0.22),0_0_0_1px_rgb(20_20_20/0.07),inset_0_1.5px_0_rgb(255_255_255/0.95)] backdrop-blur-2xl backdrop-saturate-[180%] sm:px-3.5 sm:pl-5"
+              : "h-[72px] max-w-[1180px] rounded-none border-transparent bg-transparent px-4 shadow-none sm:px-6"
           )}
         >
           <Link href="/" className="flex items-center gap-2" aria-label="GDG AJCE home">
