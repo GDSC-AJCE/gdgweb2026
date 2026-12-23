@@ -156,7 +156,7 @@ export default function Navbar() {
       <header
         className={cn(
           "pointer-events-none sticky top-0 z-40 h-[72px] w-full transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-          scrolled ? "px-3 pt-2.5 sm:px-6" : "px-0 pt-0"
+          scrolled ? "px-3 pt-5 sm:px-6 sm:pt-6" : "px-0 pt-0"
         )}
       >
         <div
