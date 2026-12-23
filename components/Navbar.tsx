@@ -173,7 +173,7 @@ export default function Navbar() {
           </Link>
 
           <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
-            {PRIMARY_LINKS.slice(1).map((link, i) => {
+            {PRIMARY_LINKS.map((link, i) => {
               if (!isLinkEnabled(link.href)) return null;
               const accent = NAV_ACCENTS[i % NAV_ACCENTS.length];
               const active = isActive(pathname, link.href);
