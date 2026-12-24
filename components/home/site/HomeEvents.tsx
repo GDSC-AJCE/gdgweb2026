@@ -26,7 +26,8 @@ function FeaturedEvent({ event }: { event: PublicEvent }) {
         category={event.category}
         posterUrl={event.posterUrl}
         sizes="(min-width: 768px) 55vw, 100vw"
-        className="min-h-[240px] rounded-site-media md:min-h-[400px]"
+        className="self-start rounded-site-media"
+        fallbackClassName="min-h-[240px] md:min-h-[400px]"
       />
       <div className="flex flex-col justify-between gap-8 p-4 pt-6 sm:p-8">
         <div className="flex flex-col gap-4">

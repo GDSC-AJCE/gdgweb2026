@@ -376,6 +376,8 @@ export interface CreativeEventPosterProps {
   variant?: number;
   /** Aspect ratio preset */
   aspectRatio?: "video" | "square" | "banner" | "wide" | "auto";
+  /** How loaded poster images should size: natural (full uncropped poster) or contain (inside fixed-size thumbnails) */
+  fit?: "natural" | "contain";
   /** Additional container classes */
   className?: string;
   /** Whether to show status chips on top */
@@ -399,6 +401,7 @@ export default function CreativeEventPoster({
   seed,
   variant,
   aspectRatio = "video",
+  fit = "natural",
   className = "",
   showBadges = true,
 }: CreativeEventPosterProps) {
@@ -421,10 +424,11 @@ export default function CreativeEventPoster({
   const aspectClass = ASPECT_CLASSES[aspectRatio];
 
   const hasValidImage = Boolean(posterUrl && !imgError && posterUrl.trim().length > 0);
+  const containerSizeClass = hasValidImage && fit === "natural" ? "h-auto" : aspectClass;
 
   return (
     <div
-      className={`relative w-full overflow-hidden border-b border-[#d5d5d4] select-none ${aspectClass} ${className}`}
+      className={`relative w-full overflow-hidden border-b border-[#d5d5d4] select-none ${containerSizeClass} ${className}`}
     >
       {/* Top Status & Category Badges */}
       {showBadges && (
@@ -458,7 +462,11 @@ export default function CreativeEventPoster({
           alt={title}
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className={
+            fit === "contain"
+              ? "w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
+              : "block w-full h-auto transition-transform duration-500 group-hover:scale-105"
+          }
         />
       ) : (
         <div className="w-full h-full transition-transform duration-500 group-hover:scale-[1.02]">

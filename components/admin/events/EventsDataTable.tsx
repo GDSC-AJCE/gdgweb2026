@@ -260,6 +260,8 @@ export default function EventsDataTable({
                   seed={item.slug || item.title}
                   showBadges={false}
                   aspectRatio="auto"
+                  fit="contain"
+                  className="border-b-0"
                 />
               </div>
               <div className="min-w-0 flex-1">

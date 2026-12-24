@@ -1157,7 +1157,11 @@ Certificates
                     className="group cursor-pointer rounded-3xl border shadow-xs transition flex flex-col overflow-hidden bg-background-primary-default border-separator-border hover:border-text-tertiary hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
                   >
                     {/* Poster Thumbnail - Edge-to-edge full width */}
-                    <div className="w-full h-40 shrink-0 overflow-hidden border-b border-separator-border">
+                    <div
+                      className={`w-full shrink-0 overflow-hidden border-b border-separator-border ${
+                        resolvedPosterUrl ? "" : "h-40"
+                      }`}
+                    >
                       <CreativeEventPoster
                         posterUrl={resolvedPosterUrl}
                         title={event.title}
@@ -1165,7 +1169,7 @@ Certificates
                         isClosed={isPast}
                         seed={event.slug || event.title}
                         showBadges={false}
-                        aspectRatio="auto"
+                        aspectRatio={resolvedPosterUrl ? "wide" : "auto"}
                         className="border-b-0"
                       />
                     </div>
