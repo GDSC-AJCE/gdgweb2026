@@ -63,7 +63,8 @@ export async function syncFromGDGCommunity(createdByUid?: string): Promise<BevyS
       tagline: ev.tagline,
       posterUrl: ev.posterUrl,
       externalRegistrationUrl: ev.externalRegistrationUrl,
-      speakers: ev.speakers,
+      speakers: Array.isArray(ev.speakers) ? ev.speakers : [],
+      tags: Array.isArray(ev.tags) ? ev.tags : [],
       isOngoing: ev.isOngoing,
       isClosed: ev.isClosed,
       status: ev.status,
@@ -76,11 +77,29 @@ export async function syncFromGDGCommunity(createdByUid?: string): Promise<BevyS
     };
 
     if (match) {
-      // Preserve local-only fields (custom poster, description overrides, local flags) if already customized.
+      // Preserve local-only fields (custom poster, description, tagline, speakers, tags) only when non-empty.
+      const existingPoster =
+        typeof match.data.posterUrl === "string" ? match.data.posterUrl.trim() : "";
+      const existingDesc =
+        typeof match.data.description === "string" ? match.data.description.trim() : "";
+      const existingTagline =
+        typeof match.data.tagline === "string" ? match.data.tagline.trim() : "";
+      const existingSpeakers =
+        Array.isArray(match.data.speakers) && match.data.speakers.length > 0
+          ? match.data.speakers
+          : null;
+      const existingTags =
+        Array.isArray(match.data.tags) && match.data.tags.length > 0
+          ? match.data.tags
+          : null;
+
       const patch: Record<string, any> = {
         ...baseFields,
-        posterUrl: match.data.posterUrl || baseFields.posterUrl,
-        description: match.data.description || baseFields.description,
+        posterUrl: existingPoster || baseFields.posterUrl,
+        description: existingDesc || baseFields.description,
+        tagline: existingTagline || baseFields.tagline,
+        speakers: existingSpeakers || baseFields.speakers,
+        tags: existingTags || baseFields.tags,
       };
       await setDoc(doc(db, "events", match.id), patch, { merge: true });
       updated += 1;

@@ -218,23 +218,35 @@ export default function AdminPage() {
     }
   }, []);
 
-  // Fetch Events
+  // Fetch Events (including participant subcollection counts for accurate rosters)
   const fetchEvents = useCallback(async () => {
     try {
+      let rawList: any[] = [];
       try {
         const q = query(collection(db, "events"), orderBy("createdAt", "desc"));
         const snap = await getDocs(q);
-        setEvents(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      } catch (err) {
+        rawList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } catch {
         const snap = await getDocs(collection(db, "events"));
-        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        list.sort((a: any, b: any) => {
+        rawList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        rawList.sort((a: any, b: any) => {
           const tA = a.createdAt?.seconds || (a.createdAt ? new Date(a.createdAt).getTime() : 0);
           const tB = b.createdAt?.seconds || (b.createdAt ? new Date(b.createdAt).getTime() : 0);
           return tB - tA;
         });
-        setEvents(list);
       }
+
+      const enriched = await Promise.all(
+        rawList.map(async (ev) => {
+          try {
+            const countSnap = await getCountFromServer(collection(db, "events", ev.id, "participants"));
+            return { ...ev, participantsCount: countSnap.data().count };
+          } catch {
+            return ev;
+          }
+        })
+      );
+      setEvents(enriched);
     } catch (e) {
       console.error("Error fetching events:", e);
     }
@@ -459,7 +471,7 @@ export default function AdminPage() {
   });
 
   return (
-    <main className="min-h-screen select-none bg-white text-site-ink">
+    <main className="min-h-screen select-none overflow-x-clip bg-white text-site-ink">
       <PageStage className="hero-sky px-5 pb-20 pt-10 sm:pb-24 sm:pt-12">
         <SkyClouds layout="page" />
         <div className="relative mx-auto max-w-[1440px]" />
@@ -475,7 +487,7 @@ export default function AdminPage() {
         onNavigateTab={setActiveTab}
       />
 
-      <div className="mx-auto max-w-[1440px] px-4 pb-24 pt-6 sm:px-6">
+      <div className="mx-auto w-full max-w-[1440px] px-4 pb-16 pt-6 sm:px-6">
         <div className="grid items-start gap-5 lg:grid-cols-[290px_1fr]">
           <AdminSidebar
             activeTab={activeTab}
@@ -673,27 +685,27 @@ export default function AdminPage() {
               </motion.div>
             </AnimatePresence>
             </div>
+
+            {/* CONSOLE FOOTER */}
+            <footer className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-site-line px-1 pb-1 pt-5 text-caption-1-regular text-site-muted sm:flex-row">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="text-caption-1-semibold text-text-primary">GDG on Campus AJCE Console</span>
+                <span aria-hidden className="text-text-tertiary">•</span>
+                <span>Academic Year 2026</span>
+                <span aria-hidden className="text-text-tertiary">•</span>
+                <span className="inline-flex items-center gap-1.5 text-state-success-text">
+                  <StatusDot color="green" />
+                  Connected to Cloud Firestore
+                </span>
+              </div>
+              <nav aria-label="Console links" className="flex items-center gap-4">
+                <LinkButton href="/" variant="secondary" size="xs">Live chapter portal</LinkButton>
+                <LinkButton href="/about" variant="secondary" size="xs">About</LinkButton>
+                <LinkButton href="/contact" variant="secondary" size="xs">Organizer support</LinkButton>
+              </nav>
+            </footer>
           </div>
         </div>
-
-        {/* CONSOLE FOOTER */}
-        <footer className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-site-line px-1 pb-1 pt-5 text-caption-1-regular text-site-muted sm:flex-row">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="text-caption-1-semibold text-text-primary">GDG on Campus AJCE Console</span>
-            <span aria-hidden className="text-text-tertiary">•</span>
-            <span>Academic Year 2026</span>
-            <span aria-hidden className="text-text-tertiary">•</span>
-            <span className="inline-flex items-center gap-1.5 text-state-success-text">
-              <StatusDot color="green" />
-              Connected to Cloud Firestore
-            </span>
-          </div>
-          <nav aria-label="Console links" className="flex items-center gap-4">
-            <LinkButton href="/" variant="secondary" size="xs">Live chapter portal</LinkButton>
-            <LinkButton href="/about" variant="secondary" size="xs">About</LinkButton>
-            <LinkButton href="/contact" variant="secondary" size="xs">Organizer support</LinkButton>
-          </nav>
-        </footer>
       </div>
 
       {/* CREATE / EDIT EVENT MODAL */}

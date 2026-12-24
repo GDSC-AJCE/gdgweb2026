@@ -32,6 +32,7 @@ import { Tabs, TabList, Tab, TabPanel } from "@/components/base/tabs/tabs";
 import { Skeleton, SkeletonText } from "@/components/base/skeleton/skeleton";
 import { LinkButton } from "@/components/base/buttons/link-button";
 import { DateRangePicker, type DateRangeValue } from "@/components/base/date-picker/date-range-picker";
+import { UserAvatar } from "@/components/admin/UserAvatar";
 import { getLocalTimeZone } from "@internationalized/date";
 import {
   RiUserSearchLine,
@@ -492,20 +493,12 @@ Form & Deadline Settings
 
                   {/* Candidate Profile Avatar & Header */}
                   <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-2xl bg-[#0f172a] text-white border border-separator-border overflow-hidden flex items-center justify-center font-bold text-sm shrink-0 shadow-2xs">
-                      {app.photoURL ? (
-                        <img
-                          src={app.photoURL}
-                          alt={candidateName}
-                          className="w-full h-full object-cover"
-                          onError={(e) => {
-                            e.currentTarget.style.display = "none";
-                          }}
-                        />
-                      ) : (
-                        (candidateName.substring(0, 2)).toUpperCase()
-                      )}
-                    </div>
+                    <UserAvatar
+                      src={app.photoURL}
+                      name={candidateName}
+                      size="md"
+                      className="size-12 rounded-2xl border border-separator-border shadow-2xs"
+                    />
                     <div className="min-w-0 flex-1">
                       <h4 className="text-[15px] font-bold text-text-primary truncate group-hover:text-[#2563EB] transition-colors">
                         {candidateName}
@@ -676,20 +669,12 @@ Form & Deadline Settings
                     <tr key={app.id} className="hover:bg-background-primary-hover transition-colors">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-background-secondary-default border border-separator-border overflow-hidden flex items-center justify-center font-bold text-xs text-text-primary shrink-0">
-                            {app.photoURL ? (
-                              <img
-                                src={app.photoURL}
-                                alt={candidateName}
-                                className="w-full h-full object-cover"
-                                onError={(e) => {
-                                  e.currentTarget.style.display = "none";
-                                }}
-                              />
-                            ) : (
-                              (candidateName.substring(0, 2)).toUpperCase()
-                            )}
-                          </div>
+                          <UserAvatar
+                            src={app.photoURL}
+                            name={candidateName}
+                            size="md"
+                            className="size-9 border border-separator-border"
+                          />
                           <div className="min-w-0">
                             <p className="font-bold text-sm text-text-primary truncate">
                               {candidateName}

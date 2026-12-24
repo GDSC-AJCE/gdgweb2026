@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { syncFromGDGCommunity } from "@/lib/bevySync";
-import { doc, getDoc, deleteDoc, addDoc, collection, Timestamp } from "firebase/firestore";
+import { doc, getDoc, getDocs, deleteDoc, addDoc, collection, Timestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import * as XLSX from "xlsx";
 import Link from "next/link";
@@ -622,10 +622,18 @@ export default function EventsManagementTab({
     }
   };
 
-  const exportAttendees = (event: any) => {
-    const attendees = event.attendees || event.rsvps || [];
+  const exportAttendees = async (event: any) => {
+    let attendees = event.attendees || event.rsvps || [];
+    if (attendees.length === 0 && event.id) {
+      try {
+        const snap = await getDocs(collection(db, "events", event.id, "participants"));
+        attendees = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } catch (err) {
+        console.error("Failed to fetch participants for export:", err);
+      }
+    }
     if (attendees.length === 0) {
-      alert("No registered attendees for this event yet.");
+      toast.info("No registered attendees for this event yet.");
       return;
     }
 
@@ -635,7 +643,9 @@ export default function EventsManagementTab({
       Email: a.email || "",
       Department: a.department || a.dept || "",
       "Phone / WhatsApp": a.phone || a.phoneNumber || "",
-      "Registered At": a.registeredAt || "",
+      "Registered At": a.registeredAt?.toDate
+        ? a.registeredAt.toDate().toISOString()
+        : a.registeredAt || "",
     }));
 
     const ws = XLSX.utils.json_to_sheet(data);
@@ -1114,9 +1124,19 @@ Certificates
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredEvents.map((event) => {
-                const attendeeCount = (event.attendees || event.rsvps || []).length;
+                const attendeeCount = Math.max(
+                  (event.attendees || event.rsvps || []).length,
+                  event.participantsCount || 0
+                );
                 const isPast = event.date && new Date(event.date) < new Date();
                 const gcalUrl = getGoogleCalendarUrl(event);
+                const resolvedPosterUrl =
+                  event.posterUrl ||
+                  event.bannerUrl ||
+                  event.imageUrl ||
+                  event.image ||
+                  event.coverImage ||
+                  null;
 
                 return (
                   <div
@@ -1134,22 +1154,28 @@ Certificates
                         router.push(`/core/events/${event.id}`);
                       }
                     }}
-                    className={`cursor-pointer rounded-3xl border p-6 shadow-xs transition flex flex-col justify-between space-y-4 overflow-hidden bg-background-primary-default border-separator-border hover:border-text-tertiary hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary`}
+                    className="group cursor-pointer rounded-3xl border shadow-xs transition flex flex-col overflow-hidden bg-background-primary-default border-separator-border hover:border-text-tertiary hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
                   >
-                    {/* Poster Thumbnail */}
-                    <div className={`w-full h-36 -mx-6 -mt-6 mb-2 rounded-t-3xl overflow-hidden border-b border-separator-border`}>
+                    {/* Poster Thumbnail - Edge-to-edge full width */}
+                    <div
+                      className={`w-full shrink-0 overflow-hidden border-b border-separator-border ${
+                        resolvedPosterUrl ? "" : "h-40"
+                      }`}
+                    >
                       <CreativeEventPoster
-                        posterUrl={event.posterUrl}
+                        posterUrl={resolvedPosterUrl}
                         title={event.title}
                         category={event.category || "Event"}
                         isClosed={isPast}
                         seed={event.slug || event.title}
                         showBadges={false}
-                        aspectRatio="auto"
+                        aspectRatio={resolvedPosterUrl ? "wide" : "auto"}
+                        className="border-b-0"
                       />
                     </div>
 
-                    <div className="space-y-3">
+                    <div className="flex flex-1 flex-col justify-between gap-4 p-5 sm:p-6">
+                      <div className="space-y-3">
                       {/* Top Bar: Category & Status */}
                       <div className="flex items-center justify-between">
                         <span className={`px-3 py-1 rounded-full border text-[10px] font-mono font-bold bg-background-secondary-default border-separator-border text-text-secondary`}>
@@ -1203,14 +1229,14 @@ Certificates
                     </div>
 
                     {/* Card Actions */}
-                    <div className={`pt-4 border-t flex items-center justify-between flex-wrap gap-2 border-separator-border`}>
-                      <div className="flex items-center gap-1">
+                    <div className="pt-4 border-t flex items-center justify-between flex-wrap gap-2 border-separator-border">
+                      <div className="flex flex-wrap items-center gap-1">
                         {/* Add to Google Calendar */}
                         <a
                           href={gcalUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`p-2 rounded-xl transition bg-background-secondary-default hover:bg-background-tertiary-hover text-[#4285F4] dark:text-[#4285F4]`}
+                          className="grid h-8 w-8 place-items-center rounded-lg transition bg-background-secondary-default hover:bg-background-tertiary-hover text-[#4285F4]"
                           title="Add to Google Calendar"
                         >
                           <CalendarPlus className="w-3.5 h-3.5" />
@@ -1219,44 +1245,45 @@ Certificates
                         {/* Issue Certificates */}
                         <Link
                           href={`/core/events/${event.id}?tab=certificates`}
-                          className={`p-2 rounded-xl transition bg-blue-50 hover:bg-blue-100 text-[#2563EB] border border-blue-200 dark:bg-blue-950/40 dark:hover:bg-blue-900/60 dark:text-blue-400 dark:border dark:border-blue-900/50`}
+                          className="grid h-8 w-8 place-items-center rounded-lg transition bg-blue-50 hover:bg-blue-100 text-[#2563EB] border border-blue-200 dark:bg-blue-950/40 dark:hover:bg-blue-900/60 dark:text-blue-400 dark:border-blue-900/50"
                           title="Issue Certificates"
                         >
                           <Award className="w-3.5 h-3.5" />
                         </Link>
 
                         {/* Export .ICS */}
-                        <IconButton type="button" icon={Download} size="medium" aria-label="Download .ICS file" onClick={() => downloadIcsFile(event)} title="Download .ICS file" />
+                        <IconButton type="button" icon={Download} size="small" aria-label="Download .ICS file" onClick={() => downloadIcsFile(event)} title="Download .ICS file" />
 
                         {/* Notify Core Members */}
-                        <IconButton type="button" icon={Mail} size="medium" aria-label="Send Core Notification" onClick={() => {
+                        <IconButton type="button" icon={Mail} size="small" aria-label="Send Core Notification" onClick={() => {
                             setNotifyTargetEvent(event);
                             setIsNotifyCoreOpen(true);
                           }} title="Send Core Notification" />
 
                         {/* Edit */}
-                        <IconButton type="button" icon={Edit2} size="medium" aria-label="Edit Event" onClick={() => onOpenEditModal(event)} title="Edit Event" />
+                        <IconButton type="button" icon={Edit2} size="small" aria-label="Edit Event" onClick={() => onOpenEditModal(event)} title="Edit Event" />
+
+                        {/* View Registrations */}
+                        <IconButton type="button" icon={Eye} size="small" aria-label="View registrations" onClick={() => setRegistrationsEvent(event)} title="View registrations" />
 
                         {/* Export XLSX */}
-                        <IconButton type="button" icon={Eye} size="medium" aria-label="View registrations" onClick={() => setRegistrationsEvent(event)} title="View registrations" />
-
-                        {/* Export XLSX */}
-                        <IconButton type="button" icon={Users} size="medium" aria-label="Export XLSX Attendee List" onClick={() => exportAttendees(event)} title="Export XLSX Attendee List" />
+                        <IconButton type="button" icon={Users} size="small" aria-label="Export XLSX Attendee List" onClick={() => exportAttendees(event)} title="Export XLSX Attendee List" />
 
                         {/* Delete */}
-                        <IconButton type="button" icon={Trash2} size="medium" aria-label="Delete Event" onClick={() => handleDelete(event)} disabled={deletingId === event.id} title="Delete Event" />
+                        <IconButton type="button" icon={Trash2} size="small" aria-label="Delete Event" onClick={() => handleDelete(event)} disabled={deletingId === event.id} title="Delete Event" />
                       </div>
 
                       {event.slug && (
                         <Link
                           href={`/programs/${event.slug}`}
                           target="_blank"
-                          className={`inline-flex items-center gap-1 text-xs font-semibold transition text-text-secondary hover:text-text-primary`}
+                          className="inline-flex items-center gap-1 text-xs font-semibold transition text-text-secondary hover:text-text-primary shrink-0"
                         >
                           <span>Public Page</span>
                           <ExternalLink className="w-3 h-3" />
                         </Link>
                       )}
+                    </div>
                     </div>
                   </div>
                 );

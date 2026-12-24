@@ -365,14 +365,19 @@ export default function OngoingEventsSection() {
                     </div>
 
                     {/* Bottom Poster / Illustration Block */}
-                    <div className="w-full h-[205px] sm:h-[220px] rounded-[1.5rem] overflow-hidden border border-[#010203]/10 relative">
+                    <div
+                      className={`w-full rounded-[1.5rem] overflow-hidden border border-[#010203]/10 relative ${
+                        event.posterUrl ? "" : "h-[205px] sm:h-[220px]"
+                      }`}
+                    >
                       <CreativeEventPoster
                         posterUrl={event.posterUrl}
                         title={event.title}
                         seed={event.slug || event.title}
                         variant={event.artIndex}
                         showBadges={false}
-                        aspectRatio="auto"
+                        aspectRatio={event.posterUrl ? "wide" : "auto"}
+                        className="border-b-0"
                       />
                     </div>
                   </div>

@@ -2,8 +2,8 @@
 
 import type { ElementType } from "react";
 import {
-  ArrowUpRight,
   CalendarDays,
+  ChevronRight,
   Globe,
   History,
   LayoutDashboard,
@@ -204,7 +204,7 @@ export default function AdminSidebar({
       </nav>
 
       {/* Desktop Campus Sky sidebar matching /profile */}
-      <aside className="hidden space-y-4 lg:block">
+      <aside className="hidden w-full self-start space-y-4 lg:sticky lg:top-6 lg:block lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:pr-1">
         {stats && (
           <div className="site-card p-5">
             <p className="text-[14px] font-semibold text-site-ink">Chapter pulse</p>
@@ -265,12 +265,12 @@ export default function AdminSidebar({
                 {locked ? (
                   <Lock className="h-4 w-4 shrink-0 text-site-muted" aria-hidden />
                 ) : (
-                  <ArrowUpRight
+                  <ChevronRight
                     className={cn(
-                      "h-4 w-4 shrink-0 transition-transform duration-200",
+                      "h-4 w-4 shrink-0 transition-all duration-200",
                       active
-                        ? "text-site-ink"
-                        : "text-site-muted group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-site-ink"
+                        ? "translate-x-0 text-g-blue opacity-100"
+                        : "text-site-muted opacity-0 group-hover:translate-x-0.5 group-hover:opacity-70"
                     )}
                     aria-hidden
                   />

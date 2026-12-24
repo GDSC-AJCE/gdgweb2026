@@ -4,6 +4,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import { toast } from "sonner";
 import { OverviewHero } from "@/components/admin/OverviewHero";
 import { EmptyState } from "@/components/admin/EmptyState";
+import { UserAvatar } from "@/components/admin/UserAvatar";
 import { syncFromGDGCommunity } from "@/lib/bevySync";
 import {
   Users,
@@ -1672,17 +1673,12 @@ Export
                     {/* Member Column */}
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-3">
-                        {item.avatar ? (
-                          <img
-                            src={item.avatar}
-                            alt={item.name}
-                            className="size-8 rounded-full object-cover border border-separator-border shrink-0"
-                          />
-                        ) : (
-                          <div className="size-8 rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 text-white font-bold text-xs flex items-center justify-center shrink-0">
-                            {item.name.charAt(0)}
-                          </div>
-                        )}
+                        <UserAvatar
+                          src={item.avatar}
+                          name={item.name}
+                          size="md"
+                          className="border border-separator-border"
+                        />
                         <div>
                           <p className="font-bold text-text-primary leading-tight">{item.name}</p>
                           <p className="text-[11px] font-mono text-text-tertiary mt-0.5">{item.email}</p>

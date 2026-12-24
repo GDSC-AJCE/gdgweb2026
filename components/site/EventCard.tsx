@@ -33,7 +33,8 @@ export default function EventCard({ event, className }: EventCardProps) {
         category={event.category}
         posterUrl={event.posterUrl}
         sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-        className="aspect-[16/10] rounded-site-media"
+        className="rounded-site-media"
+        fallbackClassName="aspect-[16/10]"
       />
       <div className="flex flex-1 flex-col p-3 pt-5">
         <div className="flex items-center justify-between gap-3">
