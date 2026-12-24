@@ -169,11 +169,11 @@ export default function EventsDataTable({
         date: event.date || "",
         time: event.time || "10:00 AM",
         location: event.location || "Amal Jyothi Campus",
-        attendeesCount: attendees.length,
+        attendeesCount: Math.max(attendees.length, event.participantsCount || 0),
         maxAttendees: event.maxAttendees || event.capacity,
         status,
         slug: event.slug,
-        posterUrl: event.posterUrl,
+        posterUrl: event.posterUrl || event.bannerUrl || event.imageUrl || event.image || event.coverImage,
         rawEvent: event,
       };
     });

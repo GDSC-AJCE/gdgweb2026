@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { Calendar, Sparkles } from "lucide-react";
 
 // Deterministic string hasher
@@ -404,6 +404,10 @@ export default function CreativeEventPoster({
 }: CreativeEventPosterProps) {
   const [imgError, setImgError] = useState(false);
 
+  useEffect(() => {
+    setImgError(false);
+  }, [posterUrl]);
+
   // Deterministically select artwork if no poster uploaded
   const artIndex = useMemo(() => {
     if (typeof variant === "number") {
@@ -452,6 +456,7 @@ export default function CreativeEventPoster({
         <img
           src={posterUrl!}
           alt={title}
+          referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
