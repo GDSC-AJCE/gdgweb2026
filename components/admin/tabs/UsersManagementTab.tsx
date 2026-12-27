@@ -7,6 +7,7 @@ import CreativeProfileAvatar from "@/components/ui/CreativeProfileAvatar";
 import { resolveName } from "@/lib/utils";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/base/buttons/button";
+import { Badge } from "@/components/ui/Badge";
 
 interface UsersManagementTabProps {
   users: any[];
@@ -128,28 +129,32 @@ export default function UsersManagementTab({
                         </div>
                       </td>
 
-                      <td className="px-6 py-4">
-                        <span className="px-2.5 py-0.5 rounded-full bg-background-secondary-default border border-separator-border font-mono text-[10px] font-bold">
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <Badge
+                          variant="tag-outline"
+                          className="whitespace-nowrap bg-background-secondary-default border-separator-border font-mono text-[10px] font-bold text-text-primary px-2.5 py-0.5"
+                        >
                           {u.department || u.dept || "Campus Member"}
-                        </span>
+                        </Badge>
                       </td>
 
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span
-                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
-                              isAdminUser
-                                ? "bg-[#EA4335]/15 text-[#EA4335]"
-                                : isCore
-                                ? "bg-[#4285F4]/15 text-[#4285F4]"
-                                : u.role === "ex-core"
-                                ? "bg-[#FBBC04]/15 text-[#b08000]"
-                                : "bg-background-secondary-default text-text-secondary"
-                            }`}
-                          >
-                            {isAdminUser ? "Super Admin" : u.role || "Member"}
-                          </span>
-                        </div>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <Badge
+                          variant={
+                            isAdminUser
+                              ? "coral"
+                              : isCore
+                              ? "sky"
+                              : u.role === "ex-core"
+                              ? "warning"
+                              : "secondary"
+                          }
+                          className={`whitespace-nowrap font-mono text-[10px] font-bold capitalize px-2.5 py-0.5 ${
+                            u.role === "ex-core" && !isAdminUser && !isCore ? "text-[#b08000]" : ""
+                          }`}
+                        >
+                          {isAdminUser ? "Super Admin" : u.role || "Member"}
+                        </Badge>
                       </td>
 
                       <td className="px-6 py-4 font-mono text-xs text-text-primary">
