@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   Plus,
   Edit2,
   Trash2,
-  Sparkles,
+  ArrowUpRight,
   LayoutGrid,
   List,
   UploadCloud,
@@ -19,7 +20,9 @@ import {
 } from "lucide-react";
 import { doc, deleteDoc, writeBatch, collection, Timestamp, addDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import GoogleLabsMemberCard from "@/components/cards/GoogleLabsMemberCard";
+import Portrait from "@/components/site/Portrait";
+import { Badge } from "@/components/ui/Badge";
+import { cn } from "@/lib/utils";
 import CreativeProfileAvatar from "@/components/ui/CreativeProfileAvatar";
 import { FaLinkedin, FaGithub } from "react-icons/fa";
 import { GDG_EXECOM_2026, ExecomMember } from "@/lib/data/TeamData";
@@ -374,35 +377,114 @@ Upload Past Execom
         </div>
       ) : viewMode === "grid" ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {displayedMembers.map((member, idx) => (
-            <div key={member.id || member.username || idx} className="relative group/card">
-              <GoogleLabsMemberCard member={member} index={idx} />
+          {displayedMembers.map((member, idx) => {
+            const TINTS = ["bg-tag-blue", "bg-tag-red", "bg-tag-yellow", "bg-tag-green"];
+            const profileUrl = member.username
+              ? `/team/${member.username}`
+              : `/team/${encodeURIComponent(member.name.toLowerCase().replace(/\s+/g, "-"))}`;
+            const linkedinUrl = member.linkedin || (member.username ? `https://www.linkedin.com/in/${member.username}` : undefined);
+            const githubUrl = member.github || (member.username ? `https://github.com/${member.username}` : undefined);
 
-              {/* Admin Action Overlay on Top-Right */}
-              {isSuperAdmin && (
-                <div className="absolute top-3 right-3 z-20 flex items-center gap-1 opacity-90 group-hover/card:opacity-100 transition">
-                  <button type="button"
-                    onClick={() => {
-                      setEditingMember(member);
-                      setIsModalOpen(true);
-                    }}
-                    className="w-7 h-7 rounded-full bg-background-primary-default/90 hover:bg-background-primary-default text-text-primary shadow-md flex items-center justify-center transition hover:scale-105"
-                    title="Edit Member"
-                  >
-                    <Edit2 className="w-3.5 h-3.5" />
-                  </button>
-                  <button type="button"
-                    onClick={() => handleDelete(member)}
-                    disabled={deletingId === (member.id || member.username)}
-                    className="w-7 h-7 rounded-full bg-background-primary-default/90 hover:bg-[#ff705d] hover:text-white text-[#ff705d] shadow-md flex items-center justify-center transition hover:scale-105"
-                    title="Delete Member"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+            return (
+              <div
+                key={member.id || member.username || idx}
+                className="site-card group flex h-full flex-col p-2.5 sm:p-3"
+                data-interactive="true"
+              >
+                <div className={cn("relative aspect-[4/5] overflow-hidden rounded-site-media", TINTS[idx % TINTS.length])}>
+                  <Portrait
+                    name={member.name}
+                    src={member.image}
+                    initialsClassName="text-[48px]"
+                    imageClassName="transition-transform duration-700 ease-site-out group-hover:scale-[1.04]"
+                  />
+                  {member.dept && (
+                    <Badge
+                      variant="tag-outline"
+                      className="pointer-events-none absolute left-2.5 top-2.5 whitespace-nowrap px-2.5 py-0.5 font-mono text-[10px] font-semibold shadow-xs"
+                    >
+                      {member.dept}
+                    </Badge>
+                  )}
                 </div>
-              )}
-            </div>
-          ))}
+
+                <div className="flex flex-1 flex-col justify-between px-1.5 pb-1.5 pt-3.5">
+                  <div className="min-w-0">
+                    <h3 className="site-title truncate text-[19px] leading-[1.15]">{member.name}</h3>
+                    <p className="mt-1 line-clamp-1 text-[13px] leading-5 text-site-body">{member.role}</p>
+                    {member.track && (
+                      <p className="mt-0.5 line-clamp-1 text-[12px] leading-4 text-site-muted">{member.track}</p>
+                    )}
+                  </div>
+
+                  <div className="mt-3 space-y-2 border-t border-site-line pt-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <Link
+                        href={profileUrl}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-site-ink hover:text-g-blue transition-colors"
+                      >
+                        <span>View Profile</span>
+                        <ArrowUpRight className="site-card-arrow h-3.5 w-3.5 shrink-0" aria-hidden />
+                      </Link>
+                      <div className="flex items-center gap-1.5">
+                        {linkedinUrl && (
+                          <a
+                            href={linkedinUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={`${member.name} on LinkedIn`}
+                            aria-label={`${member.name} on LinkedIn`}
+                            className="flex h-7 w-7 items-center justify-center rounded-full border border-site-line bg-white text-site-body hover:border-site-ink hover:text-site-ink transition-colors"
+                          >
+                            <FaLinkedin className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                        {githubUrl && (
+                          <a
+                            href={githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={`${member.name} on GitHub`}
+                            aria-label={`${member.name} on GitHub`}
+                            className="flex h-7 w-7 items-center justify-center rounded-full border border-site-line bg-white text-site-body hover:border-site-ink hover:text-site-ink transition-colors"
+                          >
+                            <FaGithub className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+
+                    {isSuperAdmin && (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingMember(member);
+                            setIsModalOpen(true);
+                          }}
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-site-line bg-white px-2.5 py-1.5 text-[11px] font-semibold text-site-ink hover:bg-site-fill transition-colors"
+                          title="Edit Member"
+                        >
+                          <Edit2 className="h-3 w-3" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(member)}
+                          disabled={deletingId === (member.id || member.username)}
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-red-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#d93025] hover:bg-tag-red disabled:opacity-50 transition-colors"
+                          title="Delete Member"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                          <span>Delete</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       ) : (
         /* CONTENT: TABLE VIEW */
