@@ -3,92 +3,150 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Camera, Maximize2 } from "lucide-react";
+import { ArrowRight, Camera, FolderOpen, Maximize2, X } from "lucide-react";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import PageHero, { type HeroPhoto } from "@/components/site/PageHero";
 import PageVisibilityGuard from "@/components/PageVisibilityGuard";
 import VisibleSection from "@/components/site/VisibleSection";
 import SiteSection from "@/components/site/SiteSection";
-import { SiteEmpty } from "@/components/site/States";
+import { CardGridSkeleton, SiteEmpty } from "@/components/site/States";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import GalleryGrid from "@/components/gallery/GalleryGrid";
 import GalleryLightbox from "@/components/gallery/GalleryLightbox";
 import {
   ALL_CATEGORY,
-  FALLBACK_MEMORIES,
-  deriveCategories,
-  matchCollection,
+  toGalleryAlbum,
   toGalleryMemory,
+  type GalleryAlbum,
   type GalleryMemory,
 } from "@/components/gallery/galleryData";
-
-const COLLECTION_PREVIEW = 4;
-const COLLECTIONS = [
-  {
-    key: "events-hackathons",
-    keywords: ["workshop", "study jam", "hackathon", "sprint", "event"],
-    kicker: "Collection",
-    title: "Workshops, hackathons & events",
-    tag: "tag-green" as const,
-  },
-];
+import { cn } from "@/lib/utils";
 
 interface LightboxState {
   items: GalleryMemory[];
   index: number | null;
 }
 
+interface VisibleAlbum extends GalleryAlbum {
+  cover: string;
+  photoCount: number;
+}
+
 export default function GalleryPage() {
-  const [galleryImages, setGalleryImages] = useState<GalleryMemory[]>(FALLBACK_MEMORIES);
-  const [selectedCategory, setSelectedCategory] = useState<string>(ALL_CATEGORY);
+  const [galleryImages, setGalleryImages] = useState<GalleryMemory[]>([]);
+  const [albums, setAlbums] = useState<GalleryAlbum[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<LightboxState>({ items: [], index: null });
+
   // Pause smooth scrolling (Lenis) while the lightbox is open.
   useBodyScrollLock(lightbox.index !== null);
 
   useEffect(() => {
-    // Query Firestore gallery collection; keep local memories when empty or offline.
-    import("@/lib/firebase").then(({ db }) => {
-      import("firebase/firestore").then(({ collection, getDocs, query, orderBy }) => {
-        getDocs(query(collection(db, "gallery"), orderBy("createdAt", "desc")))
-          .then((snap) => {
-            if (snap.empty) return;
-            const items = snap.docs
-              .map((d) => toGalleryMemory(d.id, d.data()))
-              .filter((item): item is GalleryMemory => item !== null);
-            if (items.length > 0) setGalleryImages(items);
-          })
-          .catch((err) => console.warn("Using local gallery memories:", err));
-      });
-    });
+    let cancelled = false;
+
+    async function loadGallery() {
+      try {
+        const [{ db }, { collection, getDocs, query, orderBy }] = await Promise.all([
+          import("@/lib/firebase"),
+          import("firebase/firestore"),
+        ]);
+
+        const [photosRes, albumsRes] = await Promise.allSettled([
+          getDocs(query(collection(db, "gallery"), orderBy("createdAt", "desc"))),
+          getDocs(query(collection(db, "galleryAlbums"), orderBy("order", "asc"))),
+        ]);
+
+        if (cancelled) return;
+
+        if (photosRes.status === "fulfilled") {
+          const items = photosRes.value.docs
+            .map((d) => toGalleryMemory(d.id, d.data()))
+            .filter((item): item is GalleryMemory => item !== null);
+          setGalleryImages(items);
+        } else {
+          console.warn("Failed to load gallery photos:", photosRes.reason);
+        }
+
+        if (albumsRes.status === "fulfilled") {
+          const loadedAlbums = albumsRes.value.docs
+            .map((d) => toGalleryAlbum(d.id, d.data()))
+            .filter((album): album is GalleryAlbum => album !== null);
+          setAlbums(loadedAlbums);
+        } else {
+          console.warn("Failed to load gallery albums:", albumsRes.reason);
+        }
+      } catch (err) {
+        console.warn("Failed to initialize gallery query:", err);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    loadGallery();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const categories = useMemo(() => deriveCategories(galleryImages), [galleryImages]);
+  const albumMap = useMemo(() => {
+    const map = new Map<string, GalleryAlbum>();
+    for (const album of albums) {
+      map.set(album.id, album);
+    }
+    return map;
+  }, [albums]);
+
+  const enrichedImages = useMemo(
+    () =>
+      galleryImages.map((item) => {
+        const album = item.albumId ? albumMap.get(item.albumId) : undefined;
+        return album ? { ...item, category: album.title } : item;
+      }),
+    [galleryImages, albumMap]
+  );
+
+  const visibleAlbums: VisibleAlbum[] = useMemo(() => {
+    return albums
+      .filter((album) => !album.hidden)
+      .map((album) => {
+        const albumPhotos = enrichedImages.filter((photo) => photo.albumId === album.id);
+        if (albumPhotos.length === 0) return null;
+        return {
+          ...album,
+          cover: album.coverUrl || albumPhotos[0].src,
+          photoCount: albumPhotos.length,
+        };
+      })
+      .filter((album): album is VisibleAlbum => album !== null);
+  }, [albums, enrichedImages]);
+
+  const activeAlbum = useMemo(
+    () => (selectedAlbumId ? visibleAlbums.find((a) => a.id === selectedAlbumId) ?? null : null),
+    [selectedAlbumId, visibleAlbums]
+  );
+
   const filteredImages = useMemo(
     () =>
-      selectedCategory === ALL_CATEGORY
-        ? galleryImages
-        : galleryImages.filter((item) => item.category === selectedCategory),
-    [galleryImages, selectedCategory]
-  );
-  const collections = useMemo(
-    () =>
-      COLLECTIONS.map((c) => {
-        const matched = new Map<string, GalleryMemory>();
-        for (const kw of c.keywords) {
-          for (const item of matchCollection(galleryImages, kw)) {
-            matched.set(item.id, item);
-          }
-        }
-        return { ...c, items: Array.from(matched.values()) };
-      }).filter((c) => c.items.length > 0),
-    [galleryImages]
+      selectedAlbumId === null
+        ? enrichedImages
+        : enrichedImages.filter((item) => item.albumId === selectedAlbumId),
+    [enrichedImages, selectedAlbumId]
   );
 
-  const featuredImage = galleryImages[0] ?? null;
-  const heroPhotos: HeroPhoto[] = galleryImages.slice(0, 5).map((m) => ({ src: m.src, alt: m.caption }));
+  const featuredImage = enrichedImages[0] ?? null;
+  const heroPhotos: HeroPhoto[] = enrichedImages.slice(0, 5).map((m) => ({ src: m.src, alt: m.caption }));
 
   const openLightbox = (items: GalleryMemory[], index: number) => setLightbox({ items, index });
+
+  const handleSelectAlbum = (albumId: string | null) => {
+    setSelectedAlbumId(albumId);
+    if (albumId !== null) {
+      const archiveEl = document.getElementById("archive");
+      archiveEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   return (
     <PageVisibilityGuard pageId="gallery">
@@ -118,7 +176,7 @@ export default function GalleryPage() {
               <div className="grid gap-3 sm:gap-4 lg:grid-cols-[1.6fr_1fr]">
                 <button
                   type="button"
-                  onClick={() => openLightbox(galleryImages, 0)}
+                  onClick={() => openLightbox(enrichedImages, 0)}
                   aria-label={`Open featured photo: ${featuredImage.caption}`}
                   className="site-card group relative aspect-[16/10] overflow-hidden"
                   data-interactive="true"
@@ -142,7 +200,7 @@ export default function GalleryPage() {
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <Button variant="blue" size="square" onClick={() => openLightbox(galleryImages, 0)}>
+                    <Button variant="blue" size="square" onClick={() => openLightbox(enrichedImages, 0)}>
                       <Maximize2 /> View photo
                     </Button>
                     <Button asChild variant="frame" size="square">
@@ -158,68 +216,131 @@ export default function GalleryPage() {
         </VisibleSection>
 
         <VisibleSection page="gallery" id="masonryGrid">
+          {visibleAlbums.length > 0 && (
+            <SiteSection
+              id="albums"
+              kicker="Albums"
+              title="Browse by event."
+              description="Select an album to filter the archive in place."
+            >
+              <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+                {visibleAlbums.map((album) => {
+                  const isSelected = selectedAlbumId === album.id;
+                  return (
+                    <button
+                      key={album.id}
+                      type="button"
+                      onClick={() => handleSelectAlbum(isSelected ? null : album.id)}
+                      aria-pressed={isSelected}
+                      data-interactive="true"
+                      className={cn(
+                        "site-card group flex flex-col overflow-hidden text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-g-blue",
+                        isSelected && "ring-2 ring-g-blue border-g-blue/40"
+                      )}
+                    >
+                      <span className="relative aspect-[16/10] w-full overflow-hidden bg-site-fill">
+                        <Image
+                          src={album.cover}
+                          alt={album.title}
+                          fill
+                          sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
+                          className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                        />
+                      </span>
+                      <span className="flex flex-1 flex-col justify-between gap-3 border-t border-site-line bg-white p-5">
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="site-title text-[20px] leading-tight text-site-ink">{album.title}</span>
+                            <Badge variant={isSelected ? "tag-blue" : "tag-outline"} className="shrink-0">
+                              {album.photoCount} {album.photoCount === 1 ? "photo" : "photos"}
+                            </Badge>
+                          </div>
+                          {album.description && (
+                            <p className="mt-2 line-clamp-2 text-[14px] leading-6 text-site-body">{album.description}</p>
+                          )}
+                        </div>
+                        <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-g-blue">
+                          <FolderOpen className="h-3.5 w-3.5" aria-hidden />
+                          {isSelected ? "Showing album · click to clear" : "Open album"}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </SiteSection>
+          )}
+
           <SiteSection
             id="archive"
             kicker="Archive"
-            title="Every album, one grid."
-            description="Filter by album. Select any photo to open it full size."
+            title={activeAlbum ? activeAlbum.title : "Every album, one grid."}
+            description={
+              activeAlbum?.description || "Filter by album. Select any photo to open it full size."
+            }
           >
-            <div role="group" aria-label="Filter photos by album" className="mb-8 flex flex-wrap gap-2">
-              {categories.map((category) => {
-                const isSelected = selectedCategory === category;
+            <div role="group" aria-label="Filter photos by album" className="mb-8 flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant={selectedAlbumId === null ? "blue" : "frame"}
+                size="square"
+                aria-pressed={selectedAlbumId === null}
+                onClick={() => setSelectedAlbumId(null)}
+                className="h-10 px-4 text-[14px]"
+              >
+                {ALL_CATEGORY}
+              </Button>
+              {visibleAlbums.map((album) => {
+                const isSelected = selectedAlbumId === album.id;
                 return (
                   <Button
-                    key={category}
+                    key={album.id}
                     type="button"
                     variant={isSelected ? "blue" : "frame"}
                     size="square"
                     aria-pressed={isSelected}
-                    onClick={() => setSelectedCategory(category)}
+                    onClick={() => setSelectedAlbumId(album.id)}
                     className="h-10 px-4 text-[14px]"
                   >
-                    {category}
+                    {album.title}
                   </Button>
                 );
               })}
+              {selectedAlbumId !== null && (
+                <Button
+                  type="button"
+                  variant="frame"
+                  size="square"
+                  onClick={() => setSelectedAlbumId(null)}
+                  className="h-10 px-3 text-[13px] text-site-muted"
+                >
+                  <X className="h-3.5 w-3.5" /> Clear filter
+                </Button>
+              )}
             </div>
 
-            {filteredImages.length === 0 ? (
+            {loading ? (
+              <CardGridSkeleton count={6} cardClassName="min-h-[220px]" />
+            ) : filteredImages.length === 0 ? (
               <SiteEmpty
-                title={`No ${selectedCategory === ALL_CATEGORY ? "" : `${selectedCategory.toLowerCase()} `}photos yet`}
+                title={activeAlbum ? `No photos in ${activeAlbum.title} yet` : "No photos in the archive yet"}
                 description="Captured a great moment at a GDG AJCE workshop or hackathon? Send it to our media desk to be featured in the archive."
                 action={
-                  selectedCategory !== ALL_CATEGORY && (
-                    <Button variant="frame" size="square" onClick={() => setSelectedCategory(ALL_CATEGORY)}>
-                      View all albums
+                  selectedAlbumId !== null && (
+                    <Button variant="frame" size="square" onClick={() => setSelectedAlbumId(null)}>
+                      View all photos
                     </Button>
                   )
                 }
               />
             ) : (
               <GalleryGrid
-                label={`${selectedCategory} photos`}
+                label={`${activeAlbum ? activeAlbum.title : ALL_CATEGORY} photos`}
                 items={filteredImages}
                 onOpen={(i) => openLightbox(filteredImages, i)}
               />
             )}
           </SiteSection>
-
-          {collections.map((c) => (
-            <SiteSection
-              key={c.key}
-              id={`collection-${c.key}`}
-              kicker={c.kicker}
-              title={c.title}
-              action={<Badge variant={c.tag}>{c.items.length} photos</Badge>}
-            >
-              <GalleryGrid
-                uniform
-                label={c.title}
-                items={c.items.slice(0, COLLECTION_PREVIEW)}
-                onOpen={(i) => openLightbox(c.items, i)}
-              />
-            </SiteSection>
-          ))}
         </VisibleSection>
 
         <VisibleSection page="gallery" id="submit">
