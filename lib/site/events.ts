@@ -69,8 +69,8 @@ export function toPublicEvent(id: string, data: DocumentData, now: Date = new Da
   const attendees: unknown[] = Array.isArray(data.attendees)
     ? data.attendees
     : Array.isArray(data.rsvps)
-    ? data.rsvps
-    : [];
+      ? data.rsvps
+      : [];
   const attendeePhotos = attendees
     .map((a) => (a && typeof a === "object" && "photoURL" in a ? String((a as { photoURL: unknown }).photoURL || "") : ""))
     .filter(Boolean)
@@ -95,7 +95,12 @@ export function toPublicEvent(id: string, data: DocumentData, now: Date = new Da
   };
 }
 
-/** Fetches every visible (non-hidden, non-draft) event, newest first. */
+/** Timestamp of the event date for sorting; undated events sort last. */
+export function eventTime(event: PublicEvent): number {
+  return parseDate(event.date)?.getTime() ?? 0;
+}
+
+/** Fetches every visible (non-hidden, non-draft) event, latest event date first. */
 export async function fetchPublicEvents(): Promise<PublicEvent[]> {
   const snapshot = await getDocs(query(collection(db, "events"), orderBy("createdAt", "desc")));
   const now = new Date();
@@ -104,7 +109,8 @@ export async function fetchPublicEvents(): Promise<PublicEvent[]> {
       const data = d.data();
       return !data.isHidden && data.status !== "draft" && data.status !== "archived";
     })
-    .map((d) => toPublicEvent(d.id, d.data(), now));
+    .map((d) => toPublicEvent(d.id, d.data(), now))
+    .sort((a, b) => eventTime(b) - eventTime(a));
 }
 
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];

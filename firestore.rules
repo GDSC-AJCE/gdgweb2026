@@ -170,6 +170,11 @@ service cloud.firestore {
       allow write: if isCoreWriter();
     }
 
+    match /galleryAlbums/{albumId} {
+      allow read: if true;
+      allow write: if isCoreWriter();
+    }
+
     // ============================================
     // 8. LEADERBOARD & RANKINGS
     // ============================================

@@ -3,6 +3,7 @@
 import React, { useState, useRef } from "react";
 import { Upload, X, Image as ImageIcon, Link as LinkIcon, Loader2, Check } from "lucide-react";
 import { uploadCustomImage } from "@/lib/imageUpload";
+import { Input } from "@/components/ui/Input";
 
 interface CustomImageUploaderProps {
   value?: string;
@@ -70,23 +71,23 @@ export default function CustomImageUploader({
   return (
     <div className="space-y-2 select-none">
       <div className="flex items-center justify-between">
-        <label className="text-[11px] font-mono uppercase text-[#80827f] font-semibold block">
+        <label className="text-xs font-semibold text-site-ink block">
           {label}
         </label>
         {allowUrlToggle && (
           <button
             type="button"
             onClick={() => setMode(mode === "file" ? "url" : "file")}
-            className="text-[10px] font-mono text-[#2ba0ff] hover:underline flex items-center gap-1 cursor-pointer"
+            className="text-xs font-medium text-g-blue hover:underline flex items-center gap-1 cursor-pointer"
           >
             {mode === "file" ? (
               <>
-                <LinkIcon className="w-2.5 h-2.5" />
+                <LinkIcon className="w-3 h-3" />
                 <span>Or use image URL</span>
               </>
             ) : (
               <>
-                <Upload className="w-2.5 h-2.5" />
+                <Upload className="w-3 h-3" />
                 <span>Or upload file</span>
               </>
             )}
@@ -94,14 +95,16 @@ export default function CustomImageUploader({
         )}
       </div>
 
-      <div className="flex items-start gap-4 p-3 rounded-2xl bg-white border border-[#d5d5d4]">
+      <div className="flex items-start gap-4 p-3 rounded-site-media bg-white border border-site-line">
         {/* AVATAR PREVIEW */}
         <div className="relative shrink-0">
-          <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-[#d5d5d4] bg-[#f5f1e4] flex items-center justify-center shadow-xs">
+          <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-site-line bg-site-wash flex items-center justify-center shadow-xs">
             {displayImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={displayImage}
                 alt="Profile Preview"
+                referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
                 onError={(e) => {
                   if (fallbackUrl && e.currentTarget.src !== fallbackUrl) {
@@ -110,7 +113,7 @@ export default function CustomImageUploader({
                 }}
               />
             ) : (
-              <ImageIcon className="w-6 h-6 text-[#80827f]" />
+              <ImageIcon className="w-6 h-6 text-site-muted" />
             )}
           </div>
           {value && (
@@ -118,7 +121,7 @@ export default function CustomImageUploader({
               type="button"
               onClick={handleClear}
               title="Remove custom photo"
-              className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#EA4335] text-white flex items-center justify-center hover:bg-red-700 transition shadow-xs cursor-pointer"
+              className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-g-red text-white flex items-center justify-center hover:brightness-95 transition shadow-xs cursor-pointer"
             >
               <X className="w-3 h-3" />
             </button>
@@ -148,19 +151,19 @@ export default function CustomImageUploader({
                 onDragLeave={() => setIsDragOver(false)}
                 onDrop={handleDrop}
                 onClick={() => !uploading && fileInputRef.current?.click()}
-                className={`w-full py-2.5 px-3 rounded-xl border border-dashed transition flex items-center justify-between gap-2 cursor-pointer ${
+                className={`w-full py-2.5 px-3 rounded-site-control border border-dashed transition flex items-center justify-between gap-2 cursor-pointer ${
                   isDragOver
-                    ? "border-[#2ba0ff] bg-[#2ba0ff]/5"
-                    : "border-[#d5d5d4] hover:border-[#2ba0ff] hover:bg-[#f5f1e4]/50"
+                    ? "border-g-blue bg-g-blue/5"
+                    : "border-site-line hover:border-g-blue hover:bg-site-wash"
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
                   {uploading ? (
-                    <Loader2 className="w-4 h-4 text-[#2ba0ff] animate-spin shrink-0" />
+                    <Loader2 className="w-4 h-4 text-g-blue animate-spin shrink-0" />
                   ) : (
-                    <Upload className="w-4 h-4 text-[#80827f] shrink-0" />
+                    <Upload className="w-4 h-4 text-site-muted shrink-0" />
                   )}
-                  <span className="text-xs font-semibold text-[#2c2e2a] truncate">
+                  <span className="text-xs font-semibold text-site-ink truncate">
                     {uploading
                       ? "Optimizing & uploading..."
                       : value
@@ -168,31 +171,31 @@ export default function CustomImageUploader({
                       : "Choose or drop custom photo"}
                   </span>
                 </div>
-                <span className="px-2.5 py-1 rounded-[50px] bg-[#2c2e2a] text-white text-[10px] font-semibold shrink-0">
+                <span className="px-2.5 py-1 rounded-full bg-site-ink text-white text-[11px] font-semibold shrink-0">
                   Browse
                 </span>
               </div>
             </div>
           ) : (
             <div>
-              <input
+              <Input
                 type="url"
                 value={value || ""}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder="https://example.com/photo.jpg"
-                className="w-full px-3 py-2 rounded-xl bg-[#f5f1e4] border border-[#d5d5d4] text-xs font-medium text-[#2c2e2a] focus:outline-none focus:border-[#2ba0ff]"
+                className="w-full h-9 rounded-site-control bg-site-wash border-site-line text-xs font-mono text-site-ink focus-visible:border-g-blue"
               />
             </div>
           )}
 
-          <div className="mt-1 flex items-center justify-between gap-2">
-            <p className="text-[10px] text-[#80827f] truncate">
+          <div className="mt-1.5 flex items-center justify-between gap-2">
+            <p className="text-[11px] text-site-muted truncate">
               {value ? (
-                <span className="text-[#34A853] font-semibold flex items-center gap-1">
+                <span className="text-g-green font-semibold flex items-center gap-1">
                   <Check className="w-3 h-3 inline" /> Custom image attached
                 </span>
               ) : fallbackUrl ? (
-                "Using default Gmail / Google account photo"
+                "Using default Google account photo"
               ) : (
                 description
               )}
@@ -201,13 +204,13 @@ export default function CustomImageUploader({
               <button
                 type="button"
                 onClick={handleClear}
-                className="text-[10px] text-[#80827f] hover:text-[#2c2e2a] underline shrink-0 cursor-pointer"
+                className="text-[11px] text-site-muted hover:text-site-ink underline shrink-0 cursor-pointer"
               >
-                Use Gmail photo
+                Use Google photo
               </button>
             )}
           </div>
-          {error && <p className="text-[10px] text-[#EA4335] mt-1">{error}</p>}
+          {error && <p className="text-[11px] text-g-red mt-1">{error}</p>}
         </div>
       </div>
     </div>
