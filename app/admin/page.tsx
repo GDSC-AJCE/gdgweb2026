@@ -33,6 +33,7 @@ import AuditLogsTab from "@/components/admin/tabs/AuditLogsTab";
 import MailStudioTab from "@/components/admin/tabs/MailStudioTab";
 import CertificatesTab from "@/components/admin/tabs/CertificatesTab";
 import WebsiteManagementTab from "@/components/admin/tabs/WebsiteManagementTab";
+import GalleryTab from "@/components/admin/tabs/GalleryTab";
 import AddExecomMemberModal from "@/components/admin/modals/AddExecomMemberModal";
 import CreateEventModal from "@/components/core/CreateEventModal";
 import { AdminLoadingScreen, AdminRestrictedScreen, AdminSignInScreen } from "@/components/admin/AdminAuthScreens";
@@ -82,6 +83,10 @@ const TAB_METADATA: Record<AdminTab, { title: string; subtitle: string }> = {
     title: "Website Configuration",
     subtitle: "Switch public pages and their sections on or off.",
   },
+  gallery: {
+    title: "Gallery & Albums",
+    subtitle: "Create in-place albums, upload chapter photos to Cloud Storage, and manage featured covers.",
+  },
   users: {
     title: "Members & Permissions",
     subtitle: "Search student accounts, view points/badges, and assign administrative roles.",
@@ -109,7 +114,7 @@ export default function AdminPage() {
       if (tabParam === "analytics") {
         return "overview";
       }
-      if (tabParam && ["overview", "execom", "events", "events-list", "calendar", "certificates", "newsletter", "mailer", "website", "users", "applications", "funds", "audit"].includes(tabParam)) {
+      if (tabParam && ["overview", "execom", "events", "events-list", "calendar", "certificates", "newsletter", "mailer", "website", "gallery", "users", "applications", "funds", "audit"].includes(tabParam)) {
         return tabParam;
       }
     }
@@ -142,7 +147,7 @@ export default function AdminPage() {
       const tabParam = params.get("tab") as AdminTab;
       if (tabParam === "analytics") {
         setActiveTab("overview");
-      } else if (tabParam && ["overview", "execom", "events", "events-list", "calendar", "certificates", "newsletter", "mailer", "website", "users", "applications", "funds", "audit"].includes(tabParam)) {
+      } else if (tabParam && ["overview", "execom", "events", "events-list", "calendar", "certificates", "newsletter", "mailer", "website", "gallery", "users", "applications", "funds", "audit"].includes(tabParam)) {
         setActiveTab(tabParam);
       }
     }
@@ -626,6 +631,10 @@ export default function AdminPage() {
                   ) : (
                     <RestrictedAccessCard tab="website" onNavigateTab={setActiveTab} />
                   )
+                )}
+
+                {activeTab === "gallery" && (
+                  <GalleryTab adminName={adminName} />
                 )}
 
                 {activeTab === "users" && (

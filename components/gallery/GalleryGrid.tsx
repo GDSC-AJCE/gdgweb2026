@@ -47,7 +47,7 @@ export default function GalleryGrid({ items, onOpen, uniform = false, label }: G
               type="button"
               onClick={() => onOpen(i)}
               aria-label={`Open photo: ${item.caption}`}
-              className="site-card group relative flex h-full w-full flex-col overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-g-blue"
+              className="site-card group relative flex h-full w-full flex-col overflow-hidden rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-g-blue"
               data-interactive="true"
             >
               <span className="relative block min-h-0 flex-1 overflow-hidden bg-site-fill">
