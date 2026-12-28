@@ -26,6 +26,7 @@ const OUTCOME_REACTIONS: Record<ContactFormOutcome, Reaction> = {
   missing: { mood: "oops", say: "A field is still empty.", isSayAnnounced: false },
   invalidEmail: { mood: "oops", say: "Double-check that email?", isSayAnnounced: false },
   sent: { mood: "dance", say: "Woohoo, it's on its way!", isSayAnnounced: false },
+  savedEmailFailed: { mood: "think", say: "Saved! Email didn't go through though.", isSayAnnounced: false },
   failed: { mood: "oops", say: "That didn't send. Try email instead?", isSayAnnounced: false },
 };
 

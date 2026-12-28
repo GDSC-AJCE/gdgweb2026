@@ -16,14 +16,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { CHAPTER_EMAIL } from "./contactContent";
 
-export type ContactFormOutcome = "missing" | "invalidEmail" | "sent" | "failed";
+export type ContactFormOutcome = "missing" | "invalidEmail" | "sent" | "savedEmailFailed" | "failed";
 
 const OUTCOME_MESSAGES: Record<ContactFormOutcome, string> = {
   missing: "Please fill in all fields before submitting.",
   invalidEmail: "Please provide a valid email address.",
   sent: "Thanks, we have your message. Someone from the team will reply soon.",
-  failed: "Your message didn't send. Please try again or email us directly.",
+  savedEmailFailed: `Your message was saved, though we couldn't email the team automatically. Please also reach us at ${CHAPTER_EMAIL} if it's urgent.`,
+  failed: `Your message didn't send. Please try again or email ${CHAPTER_EMAIL} directly.`,
 };
 
 const FIELDS = ["name", "email", "subject", "message"] as const;
@@ -79,18 +81,45 @@ export default function ContactForm({ onOutcome }: ContactFormProps) {
     setOutcome(null);
     setInvalidField(null);
     setSubmitting(true);
+    const trimmed = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      subject: formData.subject.trim(),
+      message: formData.message.trim(),
+    };
+
     try {
       await addDoc(collection(db, "contactFormResponses"), {
-        name: formData.name.trim(),
-        email: formData.email.trim(),
-        subject: formData.subject,
-        message: formData.message.trim(),
+        name: trimmed.name,
+        email: trimmed.email,
+        subject: trimmed.subject,
+        message: trimmed.message,
         submittedAt: Timestamp.now(),
         isRead: false,
         replied: false,
       });
 
-      finish("sent");
+      let emailDelivered = false;
+      try {
+        const res = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(trimmed),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data?.ok) {
+          emailDelivered = true;
+        } else {
+          console.warn(
+            "Contact email delivery failed:",
+            typeof data?.error === "string" ? data.error : `HTTP ${res.status}`
+          );
+        }
+      } catch (emailError) {
+        console.error("Error delivering contact email:", emailError);
+      }
+
+      finish(emailDelivered ? "sent" : "savedEmailFailed");
       setFormData({ name: "", email: "", subject: "", message: "" });
     } catch (error) {
       console.error("Error submitting contact form:", error);
@@ -188,7 +217,11 @@ export default function ContactForm({ onOutcome }: ContactFormProps) {
             key={outcome}
             className={cn(
               "site-rise rounded-site-control px-4 py-3 text-[15px] leading-6 text-site-ink",
-              outcome === "sent" ? "bg-tag-green" : "bg-tag-red"
+              outcome === "sent"
+                ? "bg-tag-green"
+                : outcome === "savedEmailFailed"
+                  ? "bg-tag-yellow"
+                  : "bg-tag-red"
             )}
           >
             {OUTCOME_MESSAGES[outcome]}
