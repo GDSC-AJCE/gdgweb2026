@@ -44,13 +44,6 @@ function isAdminPath(pathname: string | null): boolean {
 }
 
 function readPreference(): Theme {
-  try {
-    const saved = window.localStorage.getItem(THEME_STORAGE_KEY) || window.localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (saved === "dark" || saved === "light") return saved;
-    if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) return "dark";
-  } catch {
-    /* storage or matchMedia unavailable */
-  }
   return "light";
 }
 
@@ -64,14 +57,15 @@ function applyToDocument(theme: Theme): void {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const canUseDark = isAdminPath(pathname);
+  const canUseDark = false;
+  void pathname;
   const [preference, setPreference] = useState<Theme>("light");
 
   useEffect(() => {
     setPreference(readPreference());
   }, []);
 
-  const theme: Theme = canUseDark ? preference : "light";
+  const theme: Theme = "light";
 
   useEffect(() => {
     applyToDocument(theme);
@@ -101,7 +95,7 @@ export function useTheme(): ThemeContextValue {
 }
 
 /** Inline script source for <head>: applies the theme before first paint. */
-export const THEME_INIT_SCRIPT = `(function(){try{var d=document.documentElement,p=location.pathname,t='light';if(p==='/admin'||p.indexOf('/admin/')===0){var s=localStorage.getItem('${THEME_STORAGE_KEY}')||localStorage.getItem('${LEGACY_STORAGE_KEY}');if(s==='dark'||s==='light'){t=s}else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches){t='dark'}}d.classList.remove('light','dark');d.classList.add(t);d.setAttribute('data-theme',t);d.style.colorScheme=t}catch(e){}})();`;
+export const THEME_INIT_SCRIPT = `(function(){try{var d=document.documentElement;d.classList.remove('dark');d.classList.add('light');d.setAttribute('data-theme','light');d.style.colorScheme='light'}catch(e){}})();`;
 
 /**
  * Injects the theme initialization script into the SSR HTML <head> via
