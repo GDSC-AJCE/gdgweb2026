@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import SiteSection from "@/components/site/SiteSection";
+import Mascot from "@/components/site/mascot/Mascot";
 import { Button } from "@/components/ui/Button";
 import { OFFICIAL_CHAPTER_URL, WHATSAPP_COMMUNITY_URL } from "./aboutContent";
 
@@ -15,12 +16,21 @@ export default function AboutIntro() {
   return (
     <>
       <SiteSection id="intro">
-        <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
-          <div>
-            <p className="site-kicker mb-4 text-site-muted">The chapter</p>
-            <h2 id="intro-heading" className="site-title text-[32px] leading-[1.05] sm:text-[52px]">
-              Build solutions using Google technology.
-            </h2>
+        <div
+          data-mascot-stage
+          className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-stretch lg:gap-16"
+        >
+          <div className="flex flex-col justify-between gap-8">
+            <div>
+              <p className="site-kicker mb-4 text-site-muted">The chapter</p>
+              <h2 id="intro-heading" className="site-title text-[32px] leading-[1.05] sm:text-[52px]">
+                Build solutions using Google technology.
+              </h2>
+            </div>
+            <Mascot
+              mood="wave"
+              className="mx-auto w-[190px] sm:w-[220px] lg:mx-0 lg:w-[240px]"
+            />
           </div>
           <div className="flex flex-col gap-6 text-[16px] leading-7 text-site-body lg:pt-10">
             <p>
