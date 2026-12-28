@@ -105,7 +105,6 @@ export default function LeaderboardTable() {
   const seasonEntries = entries.filter((e) => selectedSeason === ALL_TIME || e.season === selectedSeason);
   const stats = [
     { label: "Members ranked", value: seasonEntries.length.toLocaleString() },
-    { label: "Points earned", value: seasonEntries.reduce((s, e) => s + e.points, 0).toLocaleString() },
     { label: "Challenges solved", value: seasonEntries.reduce((s, e) => s + e.challengesSolved, 0).toLocaleString() },
     { label: "Longest streak", value: `${Math.max(0, ...seasonEntries.map((e) => e.streakDays || 0))} days` },
   ];
@@ -137,7 +136,7 @@ export default function LeaderboardTable() {
               );
             })}
           </div>
-          <dl className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <dl className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
             {stats.map((stat) => (
               <div key={stat.label} className="site-card p-5 sm:p-6">
                 <dt className="site-kicker text-site-muted">{stat.label}</dt>
@@ -171,7 +170,7 @@ export default function LeaderboardTable() {
       </VisibleSection>
 
       <VisibleSection page="leaderboard" id="pointsGuide">
-        <SiteSection id="contributions" kicker="Contribution categories" title="What earns points.">
+        <SiteSection id="contributions" kicker="Contribution categories" title="How you contribute.">
           <ContributionCategories />
         </SiteSection>
       </VisibleSection>
@@ -245,7 +244,7 @@ export default function LeaderboardTable() {
               title={entries.length === 0 ? "No rankings yet." : "No members match."}
               description={
                 entries.length === 0
-                  ? "Points appear here once chapter leads verify the first submissions of the season."
+                  ? "Rankings appear here once chapter leads verify the first submissions of the season."
                   : "Try another season, track or search term."
               }
               action={
@@ -278,7 +277,7 @@ export default function LeaderboardTable() {
         </SiteSection>
       </VisibleSection>
 
-      <SiteSection id="how-points-work" kicker="How points work" title="From first codelab to the podium.">
+      <SiteSection id="how-it-works" kicker="How it works" title="From first codelab to the podium.">
         <HowPointsWork />
       </SiteSection>
 
