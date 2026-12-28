@@ -11,7 +11,6 @@ import {
   Calendar,
   FileText,
   Wallet,
-  Plus,
   ArrowRight,
   ArrowUpRight,
   ArrowDownRight,
@@ -20,13 +19,10 @@ import {
   CheckCircle2,
   Lock,
   Mail,
-  Send,
   Globe,
   Activity,
   Layers,
   ChevronRight,
-  Database,
-  Server,
   BarChart2,
   BarChart3,
   PieChart as PieIcon,
@@ -178,24 +174,6 @@ function toJsDate(v: any): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-
-function QuickAction({ icon: Icon, title, hint, onClick }: { icon: React.ComponentType<{ className?: string }>; title: string; hint: string; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex min-w-0 items-center gap-2.5 rounded-2lg border border-separator-border bg-background-secondary-default px-3 py-2.5 text-left transition-colors hover:bg-background-secondary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
-    >
-      <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-text-primary text-background-primary-default">
-        <Icon className="size-4" />
-      </span>
-      <span className="min-w-0">
-        <span className="block truncate text-caption-1-semibold text-text-primary">{title}</span>
-        <span className="block truncate text-caption-2-regular text-text-tertiary">{hint}</span>
-      </span>
-    </button>
-  );
-}
 
 export default function OverviewTab({
   stats,
@@ -1800,10 +1778,10 @@ Prev
         )}
       </section>
 
-      {/* 5. BOARDUI SPLIT SECTION (ACTIVITY STREAM & QUICK ACTIONS HUB) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* LEFT: ACTIVITY & AUDIT TRAIL (2 COLS) */}
-        <div className="lg:col-span-2 p-5 sm:p-6 rounded-2xl bg-background-primary-default border border-separator-border/90 shadow-2xs space-y-4">
+      {/* 5. BOARDUI SPLIT SECTION (ACTIVITY STREAM) */}
+      <div>
+        {/* ACTIVITY & AUDIT TRAIL */}
+        <div className="p-5 sm:p-6 rounded-2xl bg-background-primary-default border border-separator-border/90 shadow-2xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-separator-border pb-3">
             <div>
               <h3 className="text-base font-bold text-text-primary">Activity & Audit Trail</h3>
@@ -1899,67 +1877,6 @@ Prev
             >
               View full security audit trail
             </LinkButton>
-          </div>
-        </div>
-
-        {/* RIGHT: QUICK OPERATIONS & STATUS (1 COL) */}
-        <div className="space-y-6">
-          {/* Quick Commands Grid */}
-          <div className="p-5 sm:p-6 rounded-2xl bg-background-primary-default border border-separator-border/90 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between border-b border-separator-border pb-3">
-              <h3 className="text-base font-bold text-text-primary">Quick Operations</h3>
-              <span className="text-xs font-mono text-text-tertiary">Shortcuts</span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5">
-              <QuickAction icon={Plus} title="Create Event" hint="Publish lab" onClick={onOpenCreateEvent} />
-
-              <QuickAction icon={Send} title="Mail Studio" hint="Broadcast" onClick={() => onNavigateTab("mailer")} />
-
-              <QuickAction icon={FileText} title="Recruitment" hint="Triage queue" onClick={() => onNavigateTab("applications")} />
-
-              {isSuperAdmin ? (
-                <QuickAction icon={Users} title="Add Execom" hint="New lead" onClick={onOpenAddExecom} />
-              ) : (
-                <QuickAction icon={Users} title="Execom" hint="View roster" onClick={() => onNavigateTab("execom")} />
-              )}
-            </div>
-          </div>
-
-          {/* Infrastructure Health & Status */}
-          <div className="p-5 sm:p-6 rounded-2xl bg-background-primary-default border border-separator-border/90 shadow-2xs space-y-3.5">
-            <div className="flex items-center justify-between border-b border-separator-border pb-3">
-              <h3 className="text-base font-bold text-text-primary">Infrastructure Health</h3>
-              <span className="text-[10px] font-mono font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                100% Online
-              </span>
-            </div>
-
-            <div className="space-y-2.5 text-xs">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Database className="w-3.5 h-3.5 text-blue-600" />
-                  <span className="font-medium text-text-secondary">Firestore DB</span>
-                </div>
-                <span className="font-mono text-emerald-600 text-[11px] font-semibold">Healthy (18ms)</span>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Send className="w-3.5 h-3.5 text-indigo-600" />
-                  <span className="font-medium text-text-secondary">Apps Script Mail Gateway</span>
-                </div>
-                <span className="font-mono text-emerald-600 text-[11px] font-semibold">Active</span>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Server className="w-3.5 h-3.5 text-amber-600" />
-                  <span className="font-medium text-text-secondary">Next.js Edge Runtime</span>
-                </div>
-                <span className="font-mono text-text-secondary text-[11px]">Next 16 (Turbopack)</span>
-              </div>
-            </div>
           </div>
         </div>
       </div>
