@@ -47,6 +47,16 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/base/buttons/button";
 import { IconButton } from "@/components/base/buttons/icon-button";
 import { NativeSelect, AdminTextArea } from "@/components/admin/controls";
+import {
+  buildGoogleCalendarUrl,
+  buildIcsCalendarString,
+  compareEventsByTime,
+  formatIstDateLabel,
+  getEventDateSpanKeys,
+  getLocalCalendarDateKey,
+  isDateKeyInSpan,
+  parseEventDate,
+} from "@/lib/event-scheduling";
 
 interface EventsManagementTabProps {
   events: any[];
@@ -168,41 +178,6 @@ function getItemType(item: any): "meeting" | "activity" | "event" {
   return "event";
 }
 
-// Robust date parser that handles Timestamps, ISO strings, and local dates safely
-function parseEventDate(val: any): Date | null {
-  if (!val) return null;
-  if (val instanceof Date) return isNaN(val.getTime()) ? null : val;
-  if (typeof val?.toDate === "function") {
-    try {
-      const d = val.toDate();
-      return isNaN(d.getTime()) ? null : d;
-    } catch {
-      // ignore
-    }
-  }
-  if (typeof val?.seconds === "number") {
-    const d = new Date(val.seconds * 1000);
-    return isNaN(d.getTime()) ? null : d;
-  }
-  if (typeof val === "string") {
-    const trimmed = val.trim();
-    const dateMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(trimmed);
-    if (dateMatch) {
-      const y = parseInt(dateMatch[1], 10);
-      const m = parseInt(dateMatch[2], 10) - 1;
-      const d = parseInt(dateMatch[3], 10);
-      return new Date(y, m, d);
-    }
-    const parsed = new Date(trimmed);
-    return isNaN(parsed.getTime()) ? null : parsed;
-  }
-  if (typeof val === "number") {
-    const d = new Date(val);
-    return isNaN(d.getTime()) ? null : d;
-  }
-  return null;
-}
-
 // Helper to pick consistent color palette for an event, meeting, or activity
 function getEventColor(event: any, isDark: boolean = true) {
   const itemType = getItemType(event);
@@ -249,72 +224,18 @@ function getEventColor(event: any, isDark: boolean = true) {
   return palettes[index];
 }
 
-// Helper to generate Google Calendar Web Intent URL
+// Helper to generate Google Calendar Web Intent URL (Asia/Kolkata aware)
 function getGoogleCalendarUrl(event: any) {
-  const title = encodeURIComponent(event.title || "GDG AJCE Event");
-  const details = encodeURIComponent(
-    `${event.description || "Organized by Google Developer Groups on Campus AJCE."}\n\nCategory: ${event.category || "Workshop"}\nVenue: ${event.location || "Amal Jyothi College of Engineering"}`
-  );
-  const location = encodeURIComponent(
-    event.location || "Amal Jyothi College of Engineering, Koovappally, Kerala"
-  );
-
-  let startIso = "";
-  let endIso = "";
-
-  try {
-    const eventDate = event.date ? new Date(event.date) : new Date();
-    const timeStr = event.time || "10:00";
-    const [hours, minutes] = timeStr.split(":").map(Number);
-    if (!isNaN(hours)) eventDate.setHours(hours, minutes || 0, 0);
-
-    const endDate = new Date(eventDate.getTime() + 2 * 60 * 60 * 1000); // 2 hrs
-
-    const formatGcalDate = (d: Date) =>
-      d.toISOString().replace(/-|:|\.\d\d\d/g, "");
-
-    startIso = formatGcalDate(eventDate);
-    endIso = formatGcalDate(endDate);
-  } catch {
-    const now = new Date();
-    startIso = now.toISOString().replace(/-|:|\.\d\d\d/g, "");
-    endIso = new Date(now.getTime() + 2 * 60 * 60 * 1000)
-      .toISOString()
-      .replace(/-|:|\.\d\d\d/g, "");
-  }
-
-  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startIso}/${endIso}&details=${details}&location=${location}`;
+  return buildGoogleCalendarUrl(event);
 }
 
-// Helper to trigger direct client-side .ICS download
+// Helper to trigger direct client-side .ICS download (Asia/Kolkata aware)
 function downloadIcsFile(event: any) {
   try {
-    const d = event.date ? new Date(event.date) : new Date();
-    const [h, m] = (event.time || "10:00").split(":").map(Number);
-    if (!isNaN(h)) d.setHours(h, m || 0, 0);
-    const end = new Date(d.getTime() + 2 * 60 * 60 * 1000);
-
-    const formatIcs = (date: Date) =>
-      date.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-
-    const icsContent = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//GDG on Campus AJCE//Events//EN",
-      "CALSCALE:GREGORIAN",
-      "METHOD:PUBLISH",
-      "BEGIN:VEVENT",
-      `UID:${event.id || Date.now()}@gdgajce.org`,
-      `DTSTAMP:${formatIcs(new Date())}`,
-      `DTSTART:${formatIcs(d)}`,
-      `DTEND:${formatIcs(end)}`,
-      `SUMMARY:${(event.title || "GDG Event").replace(/\n/g, " ")}`,
-      `DESCRIPTION:${(event.description || "Organized by GDG on Campus AJCE").replace(/\n/g, "\\n")}`,
-      `LOCATION:${(event.location || "Amal Jyothi College of Engineering").replace(/\n/g, " ")}`,
-      "STATUS:CONFIRMED",
-      "END:VEVENT",
-      "END:VCALENDAR",
-    ].join("\r\n");
+    const icsContent = buildIcsCalendarString([event], {
+      prodId: "-//GDG on Campus AJCE//Events//EN",
+      calendarName: event.title || "GDG Event",
+    });
 
     const blob = new Blob(["\ufeff" + icsContent], {
       type: "text/calendar;charset=utf-8",
@@ -546,42 +467,53 @@ export default function EventsManagementTab({
       });
     }
 
-    // Map all events, meetings, and activities into calendar days using robust date parsing
+    // Map all events, meetings, and activities across their inclusive Asia/Kolkata start..endDate span
     allCalendarEvents.forEach((ev) => {
-      const evDate = parseEventDate(ev.date || ev.startDate || ev.sessionDate || ev.scheduledAt);
-      if (!evDate) return;
+      const span = getEventDateSpanKeys(ev);
+      if (!span) return;
 
       days.forEach((cell) => {
-        if (
-          cell.date.getFullYear() === evDate.getFullYear() &&
-          cell.date.getMonth() === evDate.getMonth() &&
-          cell.date.getDate() === evDate.getDate()
-        ) {
+        const cellKey = getLocalCalendarDateKey(cell.date);
+        if (isDateKeyInSpan(cellKey, span)) {
           cell.events.push(ev);
         }
       });
     });
 
+    // Sort events inside each day cell by parsed start time ascending, then title ascending
+    days.forEach((cell) => {
+      if (cell.events.length > 1) {
+        cell.events.sort(compareEventsByTime);
+      }
+    });
+
     return days;
   }, [currentYear, currentMonth, allCalendarEvents]);
 
-  // Filtered events for cards view
+  // Filtered events for cards view (sorted by event date, latest first)
   const filteredEvents = useMemo(() => {
-    return events.filter((e) => {
-      const matchesSearch =
-        (e.title || "").toLowerCase().includes(search.toLowerCase()) ||
-        (e.location || "").toLowerCase().includes(search.toLowerCase()) ||
-        (e.category || "").toLowerCase().includes(search.toLowerCase());
+    const now = new Date();
+    return events
+      .filter((e) => {
+        const matchesSearch =
+          (e.title || "").toLowerCase().includes(search.toLowerCase()) ||
+          (e.location || "").toLowerCase().includes(search.toLowerCase()) ||
+          (e.category || "").toLowerCase().includes(search.toLowerCase());
 
-      if (!matchesSearch) return false;
+        if (!matchesSearch) return false;
 
-      const eventDate = e.date ? new Date(e.date) : null;
-      const now = new Date();
+        const eventDate = parseEventDate(e.date);
 
-      if (filter === "upcoming") return eventDate && eventDate >= now;
-      if (filter === "past") return eventDate && eventDate < now;
-      return true;
-    });
+        if (filter === "upcoming") return eventDate && eventDate >= now;
+        if (filter === "past") return eventDate && eventDate < now;
+        return true;
+      })
+      .sort((a, b) => {
+        const timeA = parseEventDate(a.date)?.getTime() ?? -Infinity;
+        const timeB = parseEventDate(b.date)?.getTime() ?? -Infinity;
+        if (timeA !== timeB) return timeB - timeA;
+        return (a.title || "").localeCompare(b.title || "");
+      });
   }, [events, search, filter]);
 
   // Upcoming events count for notification badge
@@ -1062,6 +994,10 @@ Certificates
                       const itemType = getItemType(ev);
                       const palette = getEventColor(ev, isDark);
                       const timeStr = ev.time || "10:00";
+                      const cellKey = getLocalCalendarDateKey(cell.date);
+                      const span = getEventDateSpanKeys(ev);
+                      const isMultiDay = Boolean(span && span.endKey > span.startKey);
+                      const isContinuation = Boolean(isMultiDay && span && cellKey > span.startKey);
 
                       return (
                         <div
@@ -1071,7 +1007,7 @@ Certificates
                             setSelectedEvent(ev);
                           }}
                           className={`rounded-lg px-2 py-1 text-[11px] font-medium border flex items-center justify-between gap-1 transition-all hover:scale-[1.02] shadow-2xs ${palette.bg} ${palette.text} ${palette.border}`}
-                          title={`${ev.title} (${timeStr})`}
+                          title={`${ev.title} (${isMultiDay && span ? `${span.startKey} to ${span.endKey} • ` : ""}${timeStr})`}
                         >
                           <div className="flex items-center gap-1.5 min-w-0">
                             {itemType === "meeting" ? (
@@ -1086,7 +1022,7 @@ Certificates
                             </span>
                           </div>
                           <span className="text-[10px] opacity-75 font-mono shrink-0">
-                            {timeStr}
+                            {isContinuation ? "Cont." : timeStr}
                           </span>
                         </div>
                       );
@@ -1369,9 +1305,13 @@ Certificates
                     Date & Time
                   </span>
                   <p className={`font-semibold mt-0.5 text-text-primary`}>
-                    {selectedEvent.date
-                      ? (parseEventDate(selectedEvent.date)?.toLocaleDateString() || selectedEvent.date)
-                      : "TBA"}{" "}
+                    {(() => {
+                      const span = getEventDateSpanKeys(selectedEvent);
+                      if (!span) return "TBA";
+                      const startLabel = formatIstDateLabel(span.startKey);
+                      const endLabel = span.endKey > span.startKey ? ` – ${formatIstDateLabel(span.endKey)}` : "";
+                      return `${startLabel}${endLabel}`;
+                    })()}{" "}
                     • {selectedEvent.time || "10:00 AM"}
                   </p>
                 </div>
