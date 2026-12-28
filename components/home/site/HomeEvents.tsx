@@ -85,7 +85,11 @@ export default function HomeEvents() {
 
   useEffect(load, [load]);
 
-  const featured = events?.find((e) => e.phase === "live") ?? events?.find((e) => e.phase === "upcoming");
+  // The list is latest-first, so search upcoming events from the end to get the soonest one.
+  const featured =
+    events?.find((e) => e.phase === "live") ??
+    events?.findLast((e) => e.phase === "upcoming" && e.date) ??
+    events?.find((e) => e.phase === "upcoming");
   const rest = (events ?? []).filter((e) => e.id !== featured?.id).slice(0, GRID_COUNT);
 
   return (
