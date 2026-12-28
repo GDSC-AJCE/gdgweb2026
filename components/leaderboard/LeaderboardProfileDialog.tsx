@@ -40,9 +40,8 @@ export default function LeaderboardProfileDialog({ entry, rank, cheers, onCheer,
               </blockquote>
             )}
 
-            <dl className="site-cells grid grid-cols-3">
+            <dl className="site-cells grid grid-cols-2">
               {[
-                { label: "Points", value: entry.points.toLocaleString() },
                 { label: "Solved", value: String(entry.challengesSolved) },
                 { label: "Streak", value: `${entry.streakDays ?? 0}d`, icon: <Flame className="h-4 w-4" aria-hidden="true" /> },
               ].map((stat, i) => (
