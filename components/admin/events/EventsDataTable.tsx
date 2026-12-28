@@ -61,11 +61,18 @@ import * as XLSX from "xlsx";
 import { Button } from "@/components/base/buttons/button";
 
 import { InputBase } from "@/components/base/input/input";
+import {
+  compareEventsByTime,
+  formatEventDateSpanLabel,
+  getEventLifecycleEnd,
+  parseEventDate,
+} from "@/lib/event-scheduling";
 export interface EventRowData {
   id: string;
   title: string;
   category: string;
   date: string;
+  dateMs: number;
   time: string;
   location: string;
   attendeesCount: number;
@@ -152,21 +159,26 @@ export default function EventsDataTable({
 
   // Transform events to structured rows
   const data: EventRowData[] = useMemo(() => {
+    const now = new Date();
     return events.map((event) => {
       const attendees = event.attendees || event.rsvps || [];
-      const eventDate = event.date ? new Date(event.date) : null;
-      const isPast = eventDate ? eventDate < new Date() : false;
+      const lifecycleEnd = getEventLifecycleEnd(event, now);
+      const isPast = lifecycleEnd !== null && lifecycleEnd < now;
       const status: "upcoming" | "past" | "active" = isPast
         ? "past"
         : event.isLive
         ? "active"
         : "upcoming";
+      const parsedDate = parseEventDate(
+        event.date ?? event.startDate ?? event.sessionDate ?? event.scheduledAt,
+      );
 
       return {
         id: event.id || event.slug || Math.random().toString(36).slice(2),
         title: event.title || "Untitled Event",
         category: event.category || "Workshop",
-        date: event.date || "",
+        date: formatEventDateSpanLabel(event),
+        dateMs: parsedDate ? parsedDate.getTime() : -Infinity,
         time: event.time || "10:00 AM",
         location: event.location || "Amal Jyothi Campus",
         attendeesCount: Math.max(attendees.length, event.participantsCount || 0),
@@ -335,6 +347,12 @@ export default function EventsDataTable({
       },
       {
         accessorKey: "date",
+        sortingFn: (rowA, rowB) => {
+          const timeA = rowA.original.dateMs;
+          const timeB = rowB.original.dateMs;
+          if (timeA !== timeB) return timeA < timeB ? -1 : 1;
+          return compareEventsByTime(rowA.original.rawEvent, rowB.original.rawEvent);
+        },
         header: ({ column }) => (
           <button
             type="button"
@@ -347,17 +365,10 @@ export default function EventsDataTable({
         ),
         cell: ({ row }) => {
           const item = row.original;
-          const formattedDate = item.date
-            ? new Date(item.date).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })
-            : "TBA";
           return (
             <div className="flex flex-col text-xs">
               <span className="font-semibold text-text-primary whitespace-nowrap">
-                {formattedDate}
+                {item.date}
               </span>
               <span className="text-[11px] text-text-tertiary flex items-center gap-1 mt-0.5">
                 <RiTimeLine className="size-3" />

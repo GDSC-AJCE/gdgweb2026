@@ -51,11 +51,13 @@ import {
   buildGoogleCalendarUrl,
   buildIcsCalendarString,
   compareEventsByTime,
-  formatIstDateLabel,
+  formatEventDateSpanLabel,
   getEventDateSpanKeys,
+  getEventLifecycleEnd,
   getLocalCalendarDateKey,
   isDateKeyInSpan,
   parseEventDate,
+  resolveEventScheduleWindow,
 } from "@/lib/event-scheduling";
 
 interface EventsManagementTabProps {
@@ -490,7 +492,7 @@ export default function EventsManagementTab({
     return days;
   }, [currentYear, currentMonth, allCalendarEvents]);
 
-  // Filtered events for cards view (sorted by event date, latest first)
+  // Filtered events for cards/table view (sorted by event date, latest first)
   const filteredEvents = useMemo(() => {
     const now = new Date();
     return events
@@ -502,26 +504,34 @@ export default function EventsManagementTab({
 
         if (!matchesSearch) return false;
 
-        const eventDate = parseEventDate(e.date);
+        const lifecycleEnd = getEventLifecycleEnd(e, now);
 
-        if (filter === "upcoming") return eventDate && eventDate >= now;
-        if (filter === "past") return eventDate && eventDate < now;
+        if (filter === "upcoming") return lifecycleEnd !== null && lifecycleEnd >= now;
+        if (filter === "past") return lifecycleEnd !== null && lifecycleEnd < now;
         return true;
       })
       .sort((a, b) => {
-        const timeA = parseEventDate(a.date)?.getTime() ?? -Infinity;
-        const timeB = parseEventDate(b.date)?.getTime() ?? -Infinity;
-        if (timeA !== timeB) return timeB - timeA;
-        return (a.title || "").localeCompare(b.title || "");
+        const timeA = parseEventDate(a.date ?? a.startDate ?? a.sessionDate ?? a.scheduledAt)?.getTime() ?? -Infinity;
+        const timeB = parseEventDate(b.date ?? b.startDate ?? b.sessionDate ?? b.scheduledAt)?.getTime() ?? -Infinity;
+        if (timeA !== timeB) return timeA > timeB ? -1 : 1;
+        return compareEventsByTime(a, b);
       });
   }, [events, search, filter]);
 
-  // Upcoming events count for notification badge
+  // Upcoming events count for notification badge (includes same-day & in-progress multi-day events)
   const upcomingEvents = useMemo(() => {
     const now = new Date();
     return events
-      .filter((e) => e.date && new Date(e.date) >= now)
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+      .filter((e) => {
+        const lifecycleEnd = getEventLifecycleEnd(e, now);
+        return lifecycleEnd !== null && lifecycleEnd >= now;
+      })
+      .sort((a, b) => {
+        const startA = resolveEventScheduleWindow(a, now).start.getTime();
+        const startB = resolveEventScheduleWindow(b, now).start.getTime();
+        if (startA !== startB) return startA - startB;
+        return compareEventsByTime(a, b);
+      });
   }, [events]);
   const upcomingEventsCount = upcomingEvents.length;
 
@@ -711,7 +721,7 @@ export default function EventsManagementTab({
                           >
                             <span className="block truncate text-caption-1-semibold text-text-primary">{ev.title}</span>
                             <span className="mt-0.5 block text-caption-2-regular text-text-secondary">
-                              {new Date(ev.date).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
+                              {formatEventDateSpanLabel(ev)}
                               {ev.time ? ` · ${ev.time}` : ""}
                             </span>
                           </button>
@@ -734,10 +744,7 @@ export default function EventsManagementTab({
 
             {/* Mail / Envelope Icon - Broadcast to Core Members */}
             <IconButton type="button" icon={Mail} size="medium" aria-label="Send Notification to Core Members" onClick={() => {
-                const upcoming = events.find(
-                  (e) => e.date && new Date(e.date) >= new Date()
-                );
-                setNotifyTargetEvent(upcoming || events[0] || null);
+                setNotifyTargetEvent(upcomingEvents[0] || events[0] || null);
                 setIsNotifyCoreOpen(true);
               }} title="Send Notification to Core Members" />
 
@@ -1064,7 +1071,9 @@ Certificates
                   (event.attendees || event.rsvps || []).length,
                   event.participantsCount || 0
                 );
-                const isPast = event.date && new Date(event.date) < new Date();
+                const now = new Date();
+                const lifecycleEnd = getEventLifecycleEnd(event, now);
+                const isPast = lifecycleEnd !== null && lifecycleEnd < now;
                 const gcalUrl = getGoogleCalendarUrl(event);
                 const resolvedPosterUrl =
                   event.posterUrl ||
@@ -1144,10 +1153,7 @@ Certificates
                         <div className="flex items-center gap-2">
                           <Clock className="w-3.5 h-3.5 text-[#ff705d]" />
                           <span>
-                            {event.date
-                              ? new Date(event.date).toLocaleDateString()
-                              : "TBA"}{" "}
-                            • {event.time || "10:00 AM"}
+                            {formatEventDateSpanLabel(event)} • {event.time || "10:00 AM"}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
@@ -1305,13 +1311,7 @@ Certificates
                     Date & Time
                   </span>
                   <p className={`font-semibold mt-0.5 text-text-primary`}>
-                    {(() => {
-                      const span = getEventDateSpanKeys(selectedEvent);
-                      if (!span) return "TBA";
-                      const startLabel = formatIstDateLabel(span.startKey);
-                      const endLabel = span.endKey > span.startKey ? ` – ${formatIstDateLabel(span.endKey)}` : "";
-                      return `${startLabel}${endLabel}`;
-                    })()}{" "}
+                    {formatEventDateSpanLabel(selectedEvent)}{" "}
                     • {selectedEvent.time || "10:00 AM"}
                   </p>
                 </div>
@@ -1336,12 +1336,16 @@ Certificates
                   <span className={`text-[10px] uppercase tracking-wider block text-text-tertiary font-semibold`}>
                     Status
                   </span>
-                  <p className="font-semibold text-emerald-500 mt-0.5">
-                    {selectedEvent.date &&
-                    new Date(selectedEvent.date) < new Date()
-                      ? "Completed"
-                      : "Upcoming / Scheduled"}
-                  </p>
+                  {(() => {
+                    const now = new Date();
+                    const lifecycleEnd = getEventLifecycleEnd(selectedEvent, now);
+                    const isCompleted = lifecycleEnd !== null && lifecycleEnd < now;
+                    return (
+                      <p className={`font-semibold mt-0.5 ${isCompleted ? "text-text-secondary" : "text-emerald-500"}`}>
+                        {isCompleted ? "Completed" : "Upcoming / Scheduled"}
+                      </p>
+                    );
+                  })()}
                 </div>
               </div>
 
@@ -1476,11 +1480,7 @@ Roster (.xlsx)
                   }} className="w-full">
                   {events.map((ev) => (
                     <option key={ev.id} value={ev.id}>
-                      {ev.title} (
-                      {ev.date
-                        ? new Date(ev.date).toLocaleDateString()
-                        : "TBA"}
-                      )
+                      {ev.title} ({formatEventDateSpanLabel(ev)})
                     </option>
                   ))}
                 </NativeSelect>

@@ -121,20 +121,43 @@ export function parseEventTimeRange(timeStr?: string | null): ParsedTimeRange {
     const endRaw = rangeParts[1];
     let startRaw = rangeParts[0];
 
-    // Inherit meridiem for shorthand ranges like "9 - 11 AM" or "2:00 - 4:30 PM"
+    // Inherit meridiem for shorthand ranges like "9 - 11 AM", "2:00 - 4:30 PM", or "11:00 - 1:00 PM"
     const endMeridiemMatch = /(a\.?m\.?|p\.?m\.?)$/i.exec(endRaw);
     const startHasMeridiem = /(a\.?m\.?|p\.?m\.?)$/i.test(startRaw);
-    if (endMeridiemMatch && !startHasMeridiem && !startRaw.includes(":") && !startRaw.includes(".")) {
-      startRaw = `${startRaw} ${endMeridiemMatch[1]}`;
-    } else if (endMeridiemMatch && !startHasMeridiem) {
-      const candidateHour = Number(startRaw.split(/[:.]/)[0]);
-      if (!Number.isNaN(candidateHour) && candidateHour >= 1 && candidateHour <= 12) {
-        startRaw = `${startRaw} ${endMeridiemMatch[1]}`;
+    const endParsed = parseClockTime(endRaw);
+
+    if (endMeridiemMatch && !startHasMeridiem) {
+      const startClockMatch = /^(\d{1,2})(?:[:.](\d{2}))?$/.exec(startRaw);
+      const startHour12 = startClockMatch ? Number(startClockMatch[1]) : NaN;
+      const startMinute = startClockMatch?.[2] ? Number(startClockMatch[2]) : 0;
+
+      if (
+        startClockMatch &&
+        startHour12 >= 1 &&
+        startHour12 <= 12 &&
+        startMinute >= 0 &&
+        startMinute <= 59
+      ) {
+        const endPeriod = endMeridiemMatch[1].replace(/\./g, "").toLowerCase();
+        let inferredPeriod = endPeriod;
+
+        if (endPeriod === "pm" && endParsed) {
+          const pmHour = startHour12 === 12 ? 12 : startHour12 + 12;
+          const amHour = startHour12 === 12 ? 0 : startHour12;
+          const pmMinutes = pmHour * 60 + startMinute;
+          const amMinutes = amHour * 60 + startMinute;
+          const endMinutes = endParsed.hours * 60 + endParsed.minutes;
+
+          if (pmMinutes > endMinutes && amMinutes < endMinutes) {
+            inferredPeriod = "am";
+          }
+        }
+
+        startRaw = `${startRaw} ${inferredPeriod}`;
       }
     }
 
     const startParsed = parseClockTime(startRaw);
-    const endParsed = parseClockTime(endRaw);
 
     if (startParsed) {
       return {
@@ -168,6 +191,15 @@ export function getLocalCalendarDateKey(date: Date): string {
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }
 
+function isValidUtcDateParts(dt: Date, year: number, month: number, day: number): boolean {
+  return (
+    !Number.isNaN(dt.getTime()) &&
+    dt.getUTCFullYear() === year &&
+    dt.getUTCMonth() === month - 1 &&
+    dt.getUTCDate() === day
+  );
+}
+
 /**
  * Converts an `Asia/Kolkata` date key (`YYYY-MM-DD`) and optional wall-clock time to a UTC Date instant.
  */
@@ -185,7 +217,13 @@ export function parseEventDate(val: unknown): Date | null {
   if (val instanceof Date) return Number.isNaN(val.getTime()) ? null : val;
 
   if (typeof val === "object" && val !== null) {
-    const maybeTs = val as { toDate?: () => Date; seconds?: number };
+    const maybeTs = val as {
+      toDate?: () => Date;
+      seconds?: number;
+      nanoseconds?: number;
+      _seconds?: number;
+      _nanoseconds?: number;
+    };
     if (typeof maybeTs.toDate === "function") {
       try {
         const d = maybeTs.toDate();
@@ -194,8 +232,21 @@ export function parseEventDate(val: unknown): Date | null {
         // fall through
       }
     }
-    if (typeof maybeTs.seconds === "number") {
-      const d = new Date(maybeTs.seconds * 1000);
+    const seconds =
+      typeof maybeTs.seconds === "number"
+        ? maybeTs.seconds
+        : typeof maybeTs._seconds === "number"
+          ? maybeTs._seconds
+          : undefined;
+    if (typeof seconds === "number" && Number.isFinite(seconds)) {
+      const nanos =
+        typeof maybeTs.nanoseconds === "number"
+          ? maybeTs.nanoseconds
+          : typeof maybeTs._nanoseconds === "number"
+            ? maybeTs._nanoseconds
+            : 0;
+      const ms = seconds * 1000 + (Number.isFinite(nanos) ? Math.floor(nanos / 1_000_000) : 0);
+      const d = new Date(ms);
       return Number.isNaN(d.getTime()) ? null : d;
     }
   }
@@ -211,7 +262,9 @@ export function parseEventDate(val: unknown): Date | null {
       const m = Number(dateOnlyMatch[2]);
       const d = Number(dateOnlyMatch[3]);
       if (m < 1 || m > 12 || d < 1 || d > 31) return null;
-      return istDateKeyToDate(`${dateOnlyMatch[1]}-${dateOnlyMatch[2]}-${dateOnlyMatch[3]}`, 0, 0);
+      const utcMidnight = new Date(Date.UTC(y, m - 1, d, 0, 0, 0, 0));
+      if (!isValidUtcDateParts(utcMidnight, y, m, d)) return null;
+      return new Date(utcMidnight.getTime() - IST_OFFSET_MS);
     }
 
     // Datetime without explicit timezone: YYYY-MM-DDTHH:mm(:ss) or YYYY-MM-DD HH:mm(:ss)
@@ -224,7 +277,20 @@ export function parseEventDate(val: unknown): Date | null {
       const mm = Number(naiveDateTimeMatch[5]);
       const ss = naiveDateTimeMatch[6] ? Number(naiveDateTimeMatch[6]) : 0;
       if (m < 1 || m > 12 || d < 1 || d > 31 || hh > 23 || mm > 59 || ss > 59) return null;
-      return new Date(Date.UTC(y, m - 1, d, hh, mm, ss, 0) - IST_OFFSET_MS);
+      const utcDateTime = new Date(Date.UTC(y, m - 1, d, hh, mm, ss, 0));
+      if (!isValidUtcDateParts(utcDateTime, y, m, d)) return null;
+      return new Date(utcDateTime.getTime() - IST_OFFSET_MS);
+    }
+
+    // Reject calendar-overflow ISO date prefixes (e.g. "2026-02-31T10:00:00Z")
+    const isoPrefixMatch = /^(\d{4})-(\d{2})-(\d{2})(?:[T ]|$)/.exec(trimmed);
+    if (isoPrefixMatch) {
+      const y = Number(isoPrefixMatch[1]);
+      const m = Number(isoPrefixMatch[2]);
+      const d = Number(isoPrefixMatch[3]);
+      if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+      const checkDt = new Date(Date.UTC(y, m - 1, d, 0, 0, 0, 0));
+      if (!isValidUtcDateParts(checkDt, y, m, d)) return null;
     }
 
     const parsed = new Date(trimmed);
@@ -376,7 +442,38 @@ export function formatIstWallClock(date: Date): string {
 }
 
 /**
- * Formats a date key (`YYYY-MM-DD`) in `en-IN` / `Asia/Kolkata`.
+ * Computes the lifecycle end instant used to classify an event as upcoming vs concluded.
+ *
+ * - Returns `null` if the event has no valid date.
+ * - Uses the resolved schedule end when an explicit `time` string is present.
+ * - When `time` is absent/unparseable, keeps the event active through end-of-day IST
+ *   (`23:59:59.999` on `endDateKey`) or `parsedStart + 2h` if late-evening start wraps past midnight.
+ */
+export function getEventLifecycleEnd(
+  event: EventScheduleInput,
+  fallbackNow: Date = new Date()
+): Date | null {
+  const span = getEventDateSpanKeys(event);
+  if (!span) return null;
+
+  const schedule = resolveEventScheduleWindow(event, fallbackNow);
+  if (!schedule.isFallbackTime) {
+    return schedule.end;
+  }
+
+  const startRaw = event.date ?? event.startDate ?? event.sessionDate ?? event.scheduledAt;
+  const parsedStart = parseEventDate(startRaw);
+  const endOfDayIst = istDateKeyToDate(span.endKey, 23, 59).getTime() + 59_999;
+  const fallbackFromParsedStart =
+    parsedStart && !schedule.isMultiDay
+      ? parsedStart.getTime() + DEFAULT_EVENT_DURATION_MINUTES * 60 * 1000
+      : 0;
+
+  return new Date(Math.max(endOfDayIst, schedule.end.getTime(), fallbackFromParsedStart));
+}
+
+/**
+ * Formats a date key (`YYYY-MM-DD`) or timestamp in `en-IN` / `Asia/Kolkata`.
  */
 export function formatIstDateLabel(value: unknown): string {
   const d = parseEventDate(value);
@@ -387,6 +484,18 @@ export function formatIstDateLabel(value: unknown): string {
     month: "short",
     year: "numeric",
   });
+}
+
+/**
+ * Formats single-day or multi-day event dates consistently in `Asia/Kolkata`.
+ */
+export function formatEventDateSpanLabel(event: EventScheduleInput): string {
+  const span = getEventDateSpanKeys(event);
+  if (!span) return "TBA";
+  const startLabel = formatIstDateLabel(span.startKey);
+  return span.endKey > span.startKey
+    ? `${startLabel} – ${formatIstDateLabel(span.endKey)}`
+    : startLabel;
 }
 
 /**
@@ -432,10 +541,35 @@ const IST_VTIMEZONE_LINES = [
   "END:VTIMEZONE",
 ];
 
+function buildIcsEventUid(
+  event: EventScheduleInput,
+  schedule: EventScheduleWindow,
+  index?: number
+): string {
+  if (event.id) {
+    const safeId = String(event.id).trim().replace(/[\r\n\s]+/g, "-");
+    if (safeId) return `${safeId}@gdgajce.org`;
+  }
+  const titleSlug =
+    (event.title || "event")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 40) || "event";
+  const timeTag = `${pad2(schedule.startTime.hours)}${pad2(schedule.startTime.minutes)}`;
+  const indexSuffix = typeof index === "number" ? `-${index}` : "";
+  return `${schedule.startDateKey}-${timeTag}-${titleSlug}${indexSuffix}@gdgajce.org`;
+}
+
 /**
  * Builds an RFC 5545 `VEVENT` block anchored to `TZID=Asia/Kolkata`.
  */
-export function buildIcsEventLines(event: EventScheduleInput, now: Date = new Date()): string[] {
+export function buildIcsEventLines(
+  event: EventScheduleInput,
+  now: Date = new Date(),
+  index?: number
+): string[] {
   const schedule = resolveEventScheduleWindow(event, now);
   const summary = escapeIcsText((event.title || "GDG Event").replace(/\r?\n/g, " "));
   const description = escapeIcsText(
@@ -447,7 +581,7 @@ export function buildIcsEventLines(event: EventScheduleInput, now: Date = new Da
 
   return [
     "BEGIN:VEVENT",
-    `UID:${event.id || Date.now()}@gdgajce.org`,
+    `UID:${buildIcsEventUid(event, schedule, index)}`,
     `DTSTAMP:${formatUtcBasicDateTime(now)}`,
     `DTSTART;TZID=${EVENT_TIME_ZONE}:${formatIstWallClock(schedule.start)}`,
     `DTEND;TZID=${EVENT_TIME_ZONE}:${formatIstWallClock(schedule.end)}`,
@@ -487,8 +621,8 @@ export function buildIcsCalendarString(
     ...IST_VTIMEZONE_LINES,
   ];
 
-  for (const ev of events) {
-    lines.push(...buildIcsEventLines(ev, now));
+  for (let i = 0; i < events.length; i++) {
+    lines.push(...buildIcsEventLines(events[i], now, i));
   }
 
   lines.push("END:VCALENDAR");
