@@ -67,9 +67,7 @@ function RankingCard({ entry, rank, ...actions }: RowActionsProps & { rank: numb
     <article className="site-card flex h-full flex-col gap-4 p-5">
       <div className="flex items-center justify-between gap-3">
         <RankLabel rank={rank} />
-        <span className="font-mono text-[18px] font-semibold text-site-ink">
-          {entry.points.toLocaleString()} <span className="font-sans text-[12px] font-medium text-site-muted">pts</span>
-        </span>
+        <Badge variant="tag-outline" className="px-2 py-0.5 text-[11px]">{entry.category}</Badge>
       </div>
       <div className="flex items-center gap-3">
         <CreativeProfileAvatar src={entry.avatar} name={entry.name} seed={entry.id || entry.name} size="custom" className="h-11 w-11 shrink-0 border border-site-line" />
@@ -81,8 +79,13 @@ function RankingCard({ entry, rank, ...actions }: RowActionsProps & { rank: numb
         </div>
       </div>
       <div className="flex flex-wrap gap-1.5">
-        <Badge variant="tag-outline" className="px-2 py-0.5 text-[11px]">{entry.category}</Badge>
         <Badge variant="tag-outline" className="px-2 py-0.5 text-[11px]">{entry.challengesSolved} solved</Badge>
+        {entry.badges.slice(0, 2).map((badge) => (
+          <Badge key={badge} variant="tag-lilac" className="px-2 py-0.5 text-[11px]">{badge}</Badge>
+        ))}
+        {entry.badges.length > 2 && (
+          <span className="self-center font-mono text-[11px] text-site-muted">+{entry.badges.length - 2}</span>
+        )}
       </div>
       <div className="mt-auto flex gap-2 border-t border-site-line pt-4">
         <Button variant="frame" size="square" className="h-9 flex-1 px-3 text-[13px]" onClick={() => actions.onSelect(entry)}>
@@ -154,7 +157,6 @@ export default function LeaderboardRankings({
                 <TableHead className="text-site-muted">Track</TableHead>
                 <TableHead className="text-center text-site-muted">Solved</TableHead>
                 <TableHead className="hidden text-site-muted lg:table-cell">Badges</TableHead>
-                <TableHead className="text-right text-site-muted">Points</TableHead>
                 <TableHead className="text-center text-site-muted">Cheer</TableHead>
               </TableRow>
             </TableHeader>
@@ -193,9 +195,6 @@ export default function LeaderboardRankings({
                         <span className="self-center font-mono text-[11px] text-site-muted">+{entry.badges.length - 2}</span>
                       )}
                     </div>
-                  </TableCell>
-                  <TableCell className="text-right font-mono text-[15px] font-semibold text-site-ink">
-                    {entry.points.toLocaleString()}
                   </TableCell>
                   <TableCell className="text-center" onClick={(e) => e.stopPropagation()}>
                     <CheerButton entry={entry} {...actions} />

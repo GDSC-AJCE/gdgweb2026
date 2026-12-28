@@ -28,18 +28,10 @@ export const ALL_TRACKS = "All Tracks";
 export const TRACKS: string[] = [ALL_TRACKS, "AI & ML", "Cloud", "Mobile & Web", "Open Source"];
 
 export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
-  { value: "points", label: "Points" },
+  { value: "points", label: "Overall rank" },
   { value: "solved", label: "Challenges solved" },
   { value: "streak", label: "Streak" },
 ];
-
-/** Point values per contribution (shared by the categories grid and the simulator). */
-export const POINT_RULES = {
-  codelab: 50,
-  hackathon: 250,
-  studyJam: 120,
-  streakDay: 15,
-} as const;
 
 export function toLeaderboardEntry(id: string, index: number, data: DocumentData): LeaderboardEntry {
   return {

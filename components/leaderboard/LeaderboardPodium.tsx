@@ -28,7 +28,7 @@ export default function LeaderboardPodium({ topThree, cheers, onCheer, onSelect 
         return (
           <li key={entry.id} className={cn(DESKTOP_ORDER[i])}>
             <article
-              aria-label={`${ordinal(rank)} place: ${entry.name}, ${entry.points.toLocaleString()} points`}
+              aria-label={`${ordinal(rank)} place: ${entry.name}`}
               className={cn(
                 "site-card relative flex flex-col p-6 sm:p-7",
                 isFirst ? "bg-tag-yellow md:min-h-[440px]" : "md:min-h-[380px]"
@@ -69,14 +69,12 @@ export default function LeaderboardPodium({ topThree, cheers, onCheer, onSelect 
 
               <dl className="mt-6 grid grid-cols-2 border-t border-site-line pt-5 md:mt-auto">
                 <div>
-                  <dt className="site-kicker text-site-muted">Points</dt>
-                  <dd className="mt-1 font-mono text-[24px] font-semibold text-site-ink">
-                    {entry.points.toLocaleString()}
-                  </dd>
-                </div>
-                <div>
                   <dt className="site-kicker text-site-muted">Solved</dt>
                   <dd className="mt-1 font-mono text-[24px] font-semibold text-site-ink">{entry.challengesSolved}</dd>
+                </div>
+                <div>
+                  <dt className="site-kicker text-site-muted">Badges</dt>
+                  <dd className="mt-1 font-mono text-[24px] font-semibold text-site-ink">{entry.badges.length}</dd>
                 </div>
               </dl>
 
