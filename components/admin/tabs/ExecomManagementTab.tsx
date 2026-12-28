@@ -10,8 +10,6 @@ import {
   LayoutGrid,
   List,
   UploadCloud,
-  ExternalLink,
-  Lock,
   Settings,
   ArrowUpDown,
   Users,
@@ -21,7 +19,7 @@ import {
 import { doc, deleteDoc, writeBatch, collection, Timestamp, addDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import Portrait from "@/components/site/Portrait";
-import { Badge } from "@/components/ui/Badge";
+import { Badge, Button as UiButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import CreativeProfileAvatar from "@/components/ui/CreativeProfileAvatar";
 import { FaLinkedin, FaGithub } from "react-icons/fa";
@@ -54,6 +52,27 @@ interface ExecomManagementTabProps {
   adminName?: string;
   isSuperAdmin?: boolean;
   onOpenDriveSettings?: () => void;
+}
+
+const CARD_TINTS = ["bg-tag-blue", "bg-tag-red", "bg-tag-yellow", "bg-tag-green"] as const;
+
+function getExecomMemberKey(member: ExecomMember): string {
+  return member.id || member.username || member.name;
+}
+
+function getSafeExternalHref(url?: string | null): string | undefined {
+  if (!url || typeof url !== "string") return undefined;
+  const trimmed = url.trim();
+  if (!trimmed) return undefined;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.toString();
+    }
+  } catch {
+    // Ignore malformed or unsupported protocol URLs
+  }
+  return undefined;
 }
 
 export default function ExecomManagementTab({
@@ -122,7 +141,7 @@ export default function ExecomManagementTab({
   // Handle Deleting Member
   const handleDelete = async (member: ExecomMember) => {
     if (!confirm(`Are you sure you want to remove ${member.name} from the Execom roster?`)) return;
-    setDeletingId(member.id || member.username || member.name);
+    setDeletingId(getExecomMemberKey(member));
 
     try {
       if (member.id) {
@@ -221,17 +240,21 @@ New year roster
           <div className="flex items-center p-1 rounded-xl bg-background-secondary-default border border-separator-border/80">
             <button type="button"
               onClick={() => setViewMode("grid")}
+              aria-label="Grid View"
+              aria-pressed={viewMode === "grid"}
               className={`p-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                 viewMode === "grid"
                   ? "bg-background-primary-default text-text-primary shadow-2xs"
                   : "text-text-secondary hover:text-text-primary"
               }`}
-              title="Google Labs Grid View"
+              title="Grid View"
             >
               <LayoutGrid className="w-3.5 h-3.5" />
             </button>
             <button type="button"
               onClick={() => setViewMode("table")}
+              aria-label="Table View"
+              aria-pressed={viewMode === "table"}
               className={`p-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                 viewMode === "table"
                   ? "bg-background-primary-default text-text-primary shadow-2xs"
@@ -378,25 +401,35 @@ Upload Past Execom
       ) : viewMode === "grid" ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {displayedMembers.map((member, idx) => {
-            const TINTS = ["bg-tag-blue", "bg-tag-red", "bg-tag-yellow", "bg-tag-green"];
-            const profileUrl = member.username
-              ? `/team/${member.username}`
-              : `/team/${encodeURIComponent(member.name.toLowerCase().replace(/\s+/g, "-"))}`;
-            const linkedinUrl = member.linkedin || (member.username ? `https://www.linkedin.com/in/${member.username}` : undefined);
-            const githubUrl = member.github || (member.username ? `https://github.com/${member.username}` : undefined);
+            const memberKey = getExecomMemberKey(member);
+            const reactKey = member.id || member.username ? memberKey : `${memberKey}-${idx}`;
+            const safeUsername = member.username?.trim();
+            const profileSlug =
+              safeUsername ||
+              member.name.toLowerCase().trim().replace(/\s+/g, "-") ||
+              "member";
+            const profileUrl = `/team/${encodeURIComponent(profileSlug)}`;
+            const linkedinUrl = member.linkedin?.trim()
+              ? getSafeExternalHref(member.linkedin)
+              : safeUsername
+                ? getSafeExternalHref(`https://www.linkedin.com/in/${encodeURIComponent(safeUsername)}`)
+                : undefined;
+            const githubUrl = member.github?.trim()
+              ? getSafeExternalHref(member.github)
+              : safeUsername
+                ? getSafeExternalHref(`https://github.com/${encodeURIComponent(safeUsername)}`)
+                : undefined;
 
             return (
               <div
-                key={member.id || member.username || idx}
-                className="site-card group flex h-full flex-col p-2.5 sm:p-3"
-                data-interactive="true"
+                key={reactKey}
+                className="site-card flex h-full flex-col p-2.5 sm:p-3"
               >
-                <div className={cn("relative aspect-[4/5] overflow-hidden rounded-site-media", TINTS[idx % TINTS.length])}>
+                <div className={cn("relative aspect-[4/5] overflow-hidden rounded-site-media", CARD_TINTS[idx % CARD_TINTS.length])}>
                   <Portrait
                     name={member.name}
                     src={member.image}
                     initialsClassName="text-[48px]"
-                    imageClassName="transition-transform duration-700 ease-site-out group-hover:scale-[1.04]"
                   />
                   {member.dept && (
                     <Badge
@@ -417,14 +450,17 @@ Upload Past Execom
                     )}
                   </div>
 
-                  <div className="mt-3 space-y-2 border-t border-site-line pt-3">
+                  <div className="mt-3 space-y-2.5 border-t border-site-line pt-3">
                     <div className="flex items-center justify-between gap-2">
                       <Link
                         href={profileUrl}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-site-ink hover:text-g-blue transition-colors"
+                        className="group/profile inline-flex items-center gap-1 rounded-sm text-xs font-medium text-site-ink transition-colors hover:text-g-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                       >
                         <span>View Profile</span>
-                        <ArrowUpRight className="site-card-arrow h-3.5 w-3.5 shrink-0" aria-hidden />
+                        <ArrowUpRight
+                          className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 ease-site-out group-hover/profile:translate-x-0.5 group-hover/profile:-translate-y-0.5"
+                          aria-hidden
+                        />
                       </Link>
                       <div className="flex items-center gap-1.5">
                         {linkedinUrl && (
@@ -434,9 +470,9 @@ Upload Past Execom
                             rel="noopener noreferrer"
                             title={`${member.name} on LinkedIn`}
                             aria-label={`${member.name} on LinkedIn`}
-                            className="flex h-7 w-7 items-center justify-center rounded-full border border-site-line bg-white text-site-body hover:border-site-ink hover:text-site-ink transition-colors"
+                            className="flex h-7 w-7 items-center justify-center rounded-full border border-site-line bg-white text-site-body transition-colors hover:border-site-ink hover:text-site-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                           >
-                            <FaLinkedin className="h-3.5 w-3.5" />
+                            <FaLinkedin className="h-3.5 w-3.5" aria-hidden />
                           </a>
                         )}
                         {githubUrl && (
@@ -446,38 +482,44 @@ Upload Past Execom
                             rel="noopener noreferrer"
                             title={`${member.name} on GitHub`}
                             aria-label={`${member.name} on GitHub`}
-                            className="flex h-7 w-7 items-center justify-center rounded-full border border-site-line bg-white text-site-body hover:border-site-ink hover:text-site-ink transition-colors"
+                            className="flex h-7 w-7 items-center justify-center rounded-full border border-site-line bg-white text-site-body transition-colors hover:border-site-ink hover:text-site-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                           >
-                            <FaGithub className="h-3.5 w-3.5" />
+                            <FaGithub className="h-3.5 w-3.5" aria-hidden />
                           </a>
                         )}
                       </div>
                     </div>
 
                     {isSuperAdmin && (
-                      <div className="flex items-center gap-2">
-                        <button
+                      <div className="flex items-center gap-2 pb-1">
+                        <UiButton
                           type="button"
+                          variant="frame"
+                          size="sm"
                           onClick={() => {
                             setEditingMember(member);
                             setIsModalOpen(true);
                           }}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-site-line bg-white px-2.5 py-1.5 text-[11px] font-semibold text-site-ink hover:bg-site-fill transition-colors"
+                          className="flex-1 [&_svg]:size-3.5"
                           title="Edit Member"
+                          aria-label={`Edit ${member.name}`}
                         >
-                          <Edit2 className="h-3 w-3" />
+                          <Edit2 className="h-3.5 w-3.5" aria-hidden />
                           <span>Edit</span>
-                        </button>
-                        <button
+                        </UiButton>
+                        <UiButton
                           type="button"
+                          variant="red"
+                          size="sm"
                           onClick={() => handleDelete(member)}
-                          disabled={deletingId === (member.id || member.username)}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-red-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#d93025] hover:bg-tag-red disabled:opacity-50 transition-colors"
+                          disabled={deletingId === memberKey}
+                          className="flex-1 [&_svg]:size-3.5"
                           title="Delete Member"
+                          aria-label={`Delete ${member.name}`}
                         >
-                          <Trash2 className="h-3 w-3" />
-                          <span>Delete</span>
-                        </button>
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                          <span>{deletingId === memberKey ? "Deleting..." : "Delete"}</span>
+                        </UiButton>
                       </div>
                     )}
                   </div>
@@ -502,76 +544,83 @@ Upload Past Execom
                 </tr>
               </thead>
               <tbody className="divide-y divide-separator-border">
-                {displayedMembers.map((member, idx) => (
-                  <tr key={member.id || idx} className="hover:bg-background-primary-hover/50 transition">
-                    <td className="px-6 py-4 flex items-center gap-3">
-                      <CreativeProfileAvatar
-                        src={member.image}
-                        name={member.name}
-                        variant={idx}
-                        size="sm"
-                        className="w-8 h-8 rounded-full border border-separator-border"
-                      />
-                      <div>
-                        <p className="font-bold text-text-primary">{member.name}</p>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[10px] text-text-tertiary font-mono">
-                            @{member.username || "gdg-lead"}
-                          </span>
-                          {member.linkedin && (
-                            <a
-                              href={member.linkedin}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-text-tertiary hover:text-[#0077b5] transition"
-                              title="LinkedIn"
-                            >
-                              <FaLinkedin className="w-3 h-3" />
-                            </a>
-                          )}
-                          {member.github && (
-                            <a
-                              href={member.github}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-text-tertiary hover:text-text-primary transition"
-                              title="GitHub"
-                            >
-                              <FaGithub className="w-3 h-3" />
-                            </a>
-                          )}
+                {displayedMembers.map((member, idx) => {
+                  const memberKey = getExecomMemberKey(member);
+                  const reactKey = member.id || member.username ? memberKey : `${memberKey}-${idx}`;
+                  const tableLinkedinUrl = getSafeExternalHref(member.linkedin);
+                  const tableGithubUrl = getSafeExternalHref(member.github);
+
+                  return (
+                    <tr key={reactKey} className="hover:bg-background-primary-hover/50 transition">
+                      <td className="px-6 py-4 flex items-center gap-3">
+                        <CreativeProfileAvatar
+                          src={member.image}
+                          name={member.name}
+                          variant={idx}
+                          size="sm"
+                          className="w-8 h-8 rounded-full border border-separator-border"
+                        />
+                        <div>
+                          <p className="font-bold text-text-primary">{member.name}</p>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[10px] text-text-tertiary font-mono">
+                              @{member.username || "gdg-lead"}
+                            </span>
+                            {tableLinkedinUrl && (
+                              <a
+                                href={tableLinkedinUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-text-tertiary hover:text-[#0077b5] transition"
+                                title="LinkedIn"
+                              >
+                                <FaLinkedin className="w-3 h-3" />
+                              </a>
+                            )}
+                            {tableGithubUrl && (
+                              <a
+                                href={tableGithubUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-text-tertiary hover:text-text-primary transition"
+                                title="GitHub"
+                              >
+                                <FaGithub className="w-3 h-3" />
+                              </a>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 font-semibold text-text-primary">{member.role}</td>
-                    <td className="px-6 py-4 text-text-tertiary">{member.track}</td>
-                    <td className="px-6 py-4">
-                      <span className="px-2.5 py-0.5 rounded-full bg-background-secondary-default border border-separator-border font-mono text-[10px] font-bold">
-                        {member.dept || "CSE"}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="px-2.5 py-0.5 rounded-full bg-background-secondary-default border border-separator-border font-mono text-[10px] font-bold">
-                        {member.year || "2026"}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-right space-x-2">
-                      {isSuperAdmin ? (
-                        <>
-                          <IconButton type="button" icon={Edit2} size="medium" aria-label="Edit" onClick={() => {
-                              setEditingMember(member);
-                              setIsModalOpen(true);
-                            }} title="Edit" />
-                          <IconButton type="button" icon={Trash2} size="medium" aria-label="Delete" onClick={() => handleDelete(member)} title="Delete" />
-                        </>
-                      ) : (
-                        <span className="text-[10px] font-mono text-[#34A853] bg-[#8ed462]/20 px-2.5 py-1 rounded-full font-semibold">
-                          Active Lead
+                      </td>
+                      <td className="px-6 py-4 font-semibold text-text-primary">{member.role}</td>
+                      <td className="px-6 py-4 text-text-tertiary">{member.track}</td>
+                      <td className="px-6 py-4">
+                        <span className="px-2.5 py-0.5 rounded-full bg-background-secondary-default border border-separator-border font-mono text-[10px] font-bold">
+                          {member.dept || "CSE"}
                         </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className="px-2.5 py-0.5 rounded-full bg-background-secondary-default border border-separator-border font-mono text-[10px] font-bold">
+                          {member.year || "2026"}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-right space-x-2">
+                        {isSuperAdmin ? (
+                          <>
+                            <IconButton type="button" icon={Edit2} size="medium" aria-label="Edit" onClick={() => {
+                                setEditingMember(member);
+                                setIsModalOpen(true);
+                              }} title="Edit" />
+                            <IconButton type="button" icon={Trash2} size="medium" aria-label="Delete" disabled={deletingId === memberKey} onClick={() => handleDelete(member)} title="Delete" />
+                          </>
+                        ) : (
+                          <span className="text-[10px] font-mono text-[#34A853] bg-[#8ed462]/20 px-2.5 py-1 rounded-full font-semibold">
+                            Active Lead
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
