@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Globe,
   History,
+  Images,
   LayoutDashboard,
   Lock,
   Send,
@@ -25,6 +26,7 @@ export type AdminTab =
   | "certificates"
   | "newsletter"
   | "mailer"
+  | "gallery"
   | "users"
   | "applications"
   | "funds"
@@ -154,6 +156,15 @@ export default function AdminSidebar({
       icon: Globe,
       tint: "bg-tag-blue",
       accentDot: "bg-g-blue",
+    },
+    {
+      id: "gallery",
+      matches: ["gallery"],
+      label: "Gallery",
+      description: "Albums & event photos",
+      icon: Images,
+      tint: "bg-tag-green",
+      accentDot: "bg-g-green",
     },
     {
       id: "audit",
