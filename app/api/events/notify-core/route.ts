@@ -3,47 +3,12 @@ import { collection, getDocs, addDoc, Timestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { GDG_EXECOM_2026 } from "@/lib/data/TeamData";
 import { getMailConfig, sendViaAppsScriptGateway, getTransporter } from "@/lib/mailer";
-
-// Helper to construct a Google Calendar Template URL
-function createGoogleCalendarUrl(event: {
-  title: string;
-  description?: string;
-  date?: string;
-  time?: string;
-  location?: string;
-}) {
-  const title = encodeURIComponent(event.title || "GDG AJCE Event");
-  const details = encodeURIComponent(
-    `${event.description || "Organized by GDG on Campus AJCE."}\n\nVenue / Location: ${event.location || "Amal Jyothi College of Engineering"}`
-  );
-  const location = encodeURIComponent(event.location || "Amal Jyothi College of Engineering / Online");
-
-  // Format dates: YYYYMMDDTHHMMSSZ
-  let startIso = "";
-  let endIso = "";
-
-  try {
-    const eventDate = event.date ? new Date(event.date) : new Date();
-    // Default time 10:00 AM if not parseable
-    const timeStr = event.time || "10:00";
-    const [hours, minutes] = timeStr.split(":").map(Number);
-    if (!isNaN(hours)) eventDate.setHours(hours, minutes || 0, 0);
-
-    const endDate = new Date(eventDate.getTime() + 2 * 60 * 60 * 1000); // 2 hours duration
-
-    const formatGcalDate = (d: Date) =>
-      d.toISOString().replace(/-|:|\.\d\d\d/g, "");
-
-    startIso = formatGcalDate(eventDate);
-    endIso = formatGcalDate(endDate);
-  } catch {
-    const now = new Date();
-    startIso = now.toISOString().replace(/-|:|\.\d\d\d/g, "");
-    endIso = new Date(now.getTime() + 2 * 60 * 60 * 1000).toISOString().replace(/-|:|\.\d\d\d/g, "");
-  }
-
-  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startIso}/${endIso}&details=${details}&location=${location}`;
-}
+import {
+  EVENT_TIME_ZONE,
+  buildGoogleCalendarUrl,
+  getEventDateSpanKeys,
+  istDateKeyToDate,
+} from "@/lib/event-scheduling";
 
 export async function POST(req: NextRequest) {
   try {
@@ -98,9 +63,22 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const gcalUrl = createGoogleCalendarUrl(event);
+    const gcalUrl = buildGoogleCalendarUrl(event);
     const eventWhatsapp = event.whatsappUrl || event.whatsappLink || event.whatsappGroup || event.postRegistrationLink;
-    const dateFormatted = event.date ? new Date(event.date).toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" }) : "Date TBA";
+    const span = getEventDateSpanKeys(event);
+    const formatLongIstDate = (dateKey: string) =>
+      istDateKeyToDate(dateKey).toLocaleDateString("en-US", {
+        timeZone: EVENT_TIME_ZONE,
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      });
+    const dateFormatted = span
+      ? span.endKey > span.startKey
+        ? `${formatLongIstDate(span.startKey)} – ${formatLongIstDate(span.endKey)}`
+        : formatLongIstDate(span.startKey)
+      : "Date TBA";
     const timeFormatted = event.time || "10:00 AM IST";
     const locationFormatted = event.location || "Auditorium / Online Meet";
 
