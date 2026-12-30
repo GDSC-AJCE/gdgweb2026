@@ -8,7 +8,7 @@ import { collectionGroup, collection, query, where, getDocs, doc, getDoc } from 
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import CertificateCard from "@/components/certificates/CertificateCard";
-import LoadingSpinner from "@/components/LoadingSpinner";
+import MascotHead from "@/components/site/mascot/MascotHead";
 import SkyHeader from "@/components/site/SkyHeader";
 import { SiteEmpty } from "@/components/site/States";
 import { Button } from "@/components/ui/Button";
@@ -192,8 +192,9 @@ export default function MyCertificatesPage() {
 
     if (authLoading || fetching) {
         return (
-            <main className="min-h-screen flex items-center justify-center">
-                <LoadingSpinner text="Getting your certificates..." />
+            <main className="grid min-h-screen place-items-center bg-white" role="status" aria-label="Loading certificates">
+                <MascotHead className="w-[104px]" />
+                <span className="sr-only">Getting your certificates...</span>
             </main>
         );
     }
